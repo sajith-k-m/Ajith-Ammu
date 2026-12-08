@@ -5,7 +5,7 @@
   "outputDirectory": "dist/wedding-app/browser",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|assets/|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]
