@@ -3734,6 +3734,7 @@ interface Blessing {
 })
 export class DetailsSectionComponent implements OnInit, OnDestroy {
   private timerId: number | null = null;
+  private audioPlayer: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
   private masterAudioGain: GainNode | null = null;
   private audioIntervalId: number | null = null;
@@ -3794,6 +3795,13 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
       this.timerId = window.setInterval(() => this.updateCountdown(), 1000);
       this.restoreSavedRsvp();
       this.restoreSavedBlessings();
+      if (typeof Audio !== 'undefined') {
+        const audio = new Audio('assets/audio/celebration-melody.wav');
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = 0.9;
+        this.audioPlayer = audio;
+      }
     }
   }
 
@@ -4040,7 +4048,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Romantic Royal Wedding Harp, Celesta & Warm String Pad Ensemble (100% Web Audio API)
+  // Celebration Melody Player: Mastered HTML5 Audio primary + Web Audio Synthesizer automatic fallback
   toggleAudio(): void {
     if (this.isAudioPlaying()) {
       this.stopAudio();
@@ -4053,6 +4061,38 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
     try {
       this.stopAudio();
 
+      if (typeof Audio !== 'undefined') {
+        if (!this.audioPlayer) {
+          const audio = new Audio('assets/audio/celebration-melody.wav');
+          audio.loop = true;
+          audio.preload = 'auto';
+          audio.volume = 0.9;
+          this.audioPlayer = audio;
+        }
+        this.audioPlayer.currentTime = 0;
+        const playPromise = this.audioPlayer.play();
+        this.isAudioPlaying.set(true);
+
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // Fallback to Web Audio synthesizer if HTMLAudio fails to load/play
+            if (this.isAudioPlaying()) {
+              this.audioPlayer = null;
+              this.startSynthFallback();
+            }
+          });
+        }
+        return;
+      }
+
+      this.startSynthFallback();
+    } catch {
+      this.startSynthFallback();
+    }
+  }
+
+  private startSynthFallback(): void {
+    try {
       const AudioClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioClass) return;
 
@@ -4062,10 +4102,9 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
       }
       this.audioCtx = ctx;
 
-      // Studio-grade master output chain with soft compressor & ambient hall reverb delay
       const masterGain = ctx.createGain();
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      masterGain.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 0.25);
+      masterGain.gain.linearRampToValueAtTime(0.65, ctx.currentTime + 0.2);
       this.masterAudioGain = masterGain;
 
       const compressor = ctx.createDynamicsCompressor();
@@ -4091,27 +4130,26 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
       wetGain.connect(compressor);
       compressor.connect(ctx.destination);
 
-      // Pachelbel-inspired romantic D-Major wedding progression (melody + warm chord root/fifth/third)
       const harpSequence = [
-        739.99, 587.33, 440.00, 587.33, // F#5 D5 A4 D5 (D major)
-        659.25, 554.37, 440.00, 659.25, // E5 C#5 A4 E5 (A major)
-        587.33, 493.88, 369.99, 587.33, // D5 B4 F#4 D5 (B minor)
-        554.37, 440.00, 369.99, 440.00, // C#5 A4 F#4 A4 (F# minor)
-        493.88, 392.00, 293.66, 392.00, // B4 G4 D4 G4 (G major)
-        440.00, 369.99, 293.66, 440.00, // A4 F#4 D4 A4 (D major)
-        493.88, 587.33, 783.99, 739.99, // B4 D5 G5 F#5 (G major lush climb)
-        659.25, 440.00, 554.37, 659.25  // E5 A4 C#5 E5 (A major cadence)
+        739.99, 587.33, 440.00, 587.33,
+        659.25, 554.37, 440.00, 659.25,
+        587.33, 493.88, 369.99, 587.33,
+        554.37, 440.00, 369.99, 440.00,
+        493.88, 392.00, 293.66, 392.00,
+        440.00, 369.99, 293.66, 440.00,
+        493.88, 587.33, 783.99, 739.99,
+        659.25, 440.00, 554.37, 659.25
       ];
 
       const chordPads: number[][] = [
-        [146.83, 220.00, 293.66], // D3, A3, D4
-        [110.00, 164.81, 220.00], // A2, E3, A3
-        [123.47, 185.00, 246.94], // B2, F#3, B3
-        [185.00, 220.00, 277.18], // F#3, A3, C#4
-        [196.00, 246.94, 293.66], // G3, B3, D4
-        [146.83, 220.00, 369.99], // D3, A3, F#4
-        [196.00, 246.94, 392.00], // G3, B3, G4
-        [110.00, 220.00, 277.18]  // A2, A3, C#4
+        [146.83, 220.00, 293.66],
+        [110.00, 164.81, 220.00],
+        [123.47, 185.00, 246.94],
+        [185.00, 220.00, 277.18],
+        [196.00, 246.94, 293.66],
+        [146.83, 220.00, 369.99],
+        [196.00, 246.94, 392.00],
+        [110.00, 220.00, 277.18]
       ];
 
       let step = 0;
@@ -4129,7 +4167,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
           osc.frequency.setValueAtTime(f, now);
 
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.11, now + 0.35);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.35);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 2.05);
 
           osc.connect(gain);
@@ -4146,13 +4184,11 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
         }
         const now = this.audioCtx.currentTime;
 
-        // Every 4th beat, swell a warm velvety string chord beneath the harp melody
         if (step % 4 === 0) {
           const barIdx = Math.floor(step / 4) % chordPads.length;
           playPadChord(chordPads[barIdx], now);
         }
 
-        // Plucked harp + celesta overtone bell note
         const freq = harpSequence[step % harpSequence.length];
         const oscFundamental = this.audioCtx.createOscillator();
         const oscHarmonic = this.audioCtx.createOscillator();
@@ -4166,11 +4202,11 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
         oscHarmonic.frequency.setValueAtTime(freq * 2, now);
 
         harpGain.gain.setValueAtTime(0.0001, now);
-        harpGain.gain.linearRampToValueAtTime(0.26, now + 0.025);
+        harpGain.gain.linearRampToValueAtTime(0.32, now + 0.025);
         harpGain.gain.exponentialRampToValueAtTime(0.0005, now + 1.55);
 
         harmonicGain.gain.setValueAtTime(0.0001, now);
-        harmonicGain.gain.linearRampToValueAtTime(0.06, now + 0.015);
+        harmonicGain.gain.linearRampToValueAtTime(0.08, now + 0.015);
         harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
 
         oscFundamental.connect(harpGain);
@@ -4195,6 +4231,13 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
   }
 
   private stopAudio(): void {
+    if (this.audioPlayer) {
+      try {
+        this.audioPlayer.pause();
+        this.audioPlayer.currentTime = 0;
+      } catch {}
+    }
+
     if (this.audioIntervalId !== null) {
       clearInterval(this.audioIntervalId);
       this.audioIntervalId = null;

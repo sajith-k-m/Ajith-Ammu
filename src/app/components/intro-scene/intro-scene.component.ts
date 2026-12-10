@@ -56,7 +56,6 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
         class="camera-rig"
         [style.transform]="cameraTransform()"
         [style.visibility]="exitProgress() >= 1 ? 'hidden' : 'visible'"
-        [style.pointer-events]="exitProgress() >= 1 ? 'none' : 'auto'"
       >
         <!-- Desktop Tilt & Unroll Micro-Bounce Stage -->
         <div
@@ -254,6 +253,7 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
       min-height: 100dvh;
       overflow: hidden;
       background: transparent;
+      pointer-events: none;
     }
 
     .scene-container {
@@ -265,6 +265,7 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      pointer-events: none;
 
       /* Mathematical sizing calculations based on royal scroll proportions */
       /* Mobile / Portrait: Rod is 92vw (handles clear edges with 4vw margin), height fits comfortably */

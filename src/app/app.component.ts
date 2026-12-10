@@ -104,7 +104,6 @@ import { FloatingDecorationsComponent } from './components/floating-decorations/
       <div
         class="intro-scene-fixed-layer"
         [class.hidden-after-exit]="exitProgress() >= 1"
-        [style.pointer-events]="introPointerEvents()"
       >
         <app-intro-scene
           [scrollRoll]="scrollRoll()"
@@ -277,6 +276,7 @@ import { FloatingDecorationsComponent } from './components/floating-decorations/
       z-index: 40;
       overflow: hidden;
       contain: layout paint;
+      pointer-events: none;
 
       &.hidden-after-exit {
         visibility: hidden;
@@ -382,13 +382,7 @@ export class AppComponent implements OnInit, OnDestroy {
   });
 
   readonly detailsInteractive = computed(() => {
-    return this.isScrollUnlocked() && this.scrollY() > 380;
-  });
-
-  readonly introPointerEvents = computed(() => {
-    if (this.exitProgress() >= 1) return 'none';
-    if (this.scrollY() > 380) return 'none';
-    return 'auto';
+    return this.isScrollUnlocked() && this.scrollY() > 120;
   });
 
   readonly ropeProgress = computed(() => {
