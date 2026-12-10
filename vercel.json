@@ -5,7 +5,7 @@
   "outputDirectory": "dist/wedding-app/browser",
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|assets/|favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png).*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|site\\.webmanifest|assets/|favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png).*)",
       "destination": "/index.html"
     }
   ]
