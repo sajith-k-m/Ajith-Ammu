@@ -65,13 +65,14 @@ interface Blessing {
           (mouseleave)="onCrestMouseLeave(crestRef)"
           #crestRef
         >
-          <svg viewBox="0 0 120 120" class="crest-svg" aria-hidden="true">
-            <circle cx="60" cy="60" r="54" stroke="url(#crestGoldGrad)" stroke-width="1.8" fill="none" opacity="0.6"/>
-            <circle cx="60" cy="60" r="48" stroke="url(#crestGoldGrad)" stroke-width="0.8" stroke-dasharray="3 3" fill="none" opacity="0.8"/>
-            <path d="M25 65 C22 45 35 30 55 24 C45 35 44 50 50 65" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.5"/>
-            <path d="M95 65 C98 45 85 30 65 24 C75 35 76 50 70 65" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.5"/>
-            <text x="60" y="68" text-anchor="middle" class="monogram-text">A &amp; A</text>
-          </svg>
+          <img
+            src="assets/images/logo-crest.webp"
+            alt="Ammu &amp; Ajith Royal Monogram Crest"
+            width="136"
+            height="136"
+            class="crest-logo-img"
+            decoding="async"
+          />
         </div>
 
         <p class="family-invitation">Together with our families, we invite you to celebrate</p>
@@ -976,11 +977,14 @@ interface Blessing {
       <!-- Section 9: Royal Grand Sign-off & Footer -->
       <footer class="grand-footer reveal-item">
         <div class="footer-crest-symbol" aria-hidden="true">
-          <svg viewBox="0 0 60 60" class="mini-crest">
-            <polygon points="30,5 55,30 30,55 5,30" stroke="url(#crestGoldGrad)" stroke-width="1.5" fill="none"/>
-            <polygon points="30,12 48,30 30,48 12,30" stroke="url(#crestGoldGrad)" stroke-width="0.8" fill="rgba(223, 178, 93, 0.1)"/>
-            <circle cx="30" cy="30" r="4" fill="url(#crestGoldGrad)"/>
-          </svg>
+          <img
+            src="assets/images/logo-crest.webp"
+            alt=""
+            width="68"
+            height="68"
+            class="mini-crest-img"
+            loading="lazy"
+          />
         </div>
 
         <p class="footer-blessing-text">We cannot wait to celebrate this milestone with you</p>
@@ -1148,23 +1152,22 @@ interface Blessing {
     }
 
     .monogram-crest {
-      width: 90px;
-      height: 90px;
+      width: 136px;
+      height: 136px;
       margin-bottom: 4px;
       cursor: pointer;
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
-      .crest-svg {
-        width: 100%;
-        height: 100%;
+      @media (max-width: 640px) {
+        width: 112px;
+        height: 112px;
       }
 
-      .monogram-text {
-        font-family: var(--font-royal);
-        font-size: 20px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        fill: url(#crestGoldGrad);
+      .crest-logo-img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
       }
     }
 
@@ -3389,13 +3392,15 @@ interface Blessing {
     }
 
     .footer-crest-symbol {
-      width: 36px;
-      height: 36px;
+      width: 68px;
+      height: 68px;
       margin-bottom: 4px;
 
-      .mini-crest {
+      .mini-crest-img {
         width: 100%;
         height: 100%;
+        display: block;
+        object-fit: contain;
       }
     }
 

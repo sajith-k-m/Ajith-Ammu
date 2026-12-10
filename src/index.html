@@ -45,7 +45,18 @@
           "name": "Ajith & Ammu Wedding Invitation",
           "alternateName": ["Ajith Ammu", "Ammu Ajith", "Ajith-Ammu", "Ammu & Ajith"],
           "description": "Official wedding invitation website of Ajith and Ammu — April 4, 2027 at St. Paul's Auditorium, Kottarakkara, Kerala.",
-          "inLanguage": "en-IN"
+          "inLanguage": "en-IN",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ajith & Ammu",
+            "url": "https://ajith-ammu.life/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://ajith-ammu.life/assets/images/logo-icon-512.png",
+              "width": 512,
+              "height": 512
+            }
+          }
         },
         {
           "@type": "Event",
@@ -89,7 +100,11 @@
   <!-- Preload hero asset for instant presentation -->
   <link rel="preload" as="image" href="assets/images/scroll-paper.webp" type="image/webp">
 
+  <!-- Official Ajith & Ammu Wedding Crest Icons (shared identically across ajith-ammu.vercel.app & ajith-ammu.life) -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
   <app-root></app-root>
