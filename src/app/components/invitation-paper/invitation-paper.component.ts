@@ -34,7 +34,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         
         <!-- Block 1: Caveat narrative -->
         <div class="text-block block-1">
-          <p class="reveal-line line-1">Once upon a time, Ammu met Ajith.</p>
+          <p class="reveal-line line-1">Once upon a time, Ajith met Ammu.</p>
           <p class="reveal-line line-2">They laughed together, made thousands of little memories,<br>annoyed each other a little,</p>
           <p class="reveal-line line-3">and finally decided</p>
           <p class="reveal-line line-4">&ldquo;Okay, let's do this forever.&rdquo;</p>
@@ -55,7 +55,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         <!-- Block 2: Caveat Announcement -->
         <div class="text-block block-2">
           <h1 class="reveal-line line-6 names-title">
-            Ammu
+            Ajith
             <span class="heart-wine" aria-hidden="true">
               <svg viewBox="0 0 24 24" class="wine-heart-svg">
                 <defs>
@@ -68,14 +68,13 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
                 <path fill="url(#wineHeartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
               </svg>
             </span>
-            Ajith
+            Ammu
           </h1>
           <p class="reveal-line line-7 getting-married">Yesss... We are getting married</p>
         </div>
 
-        <!-- Block 3: Caveat Closing + Subtle Wax Emblem -->
+        <!-- Subtle Wax Emblem Accent -->
         <div class="text-block block-5">
-          <p class="reveal-line line-8 sign-off">With love, Ammu &amp; Ajith</p>
           <div class="reveal-line line-8 bottom-ink-seal" aria-hidden="true">
             <svg viewBox="0 0 36 14" class="seal-ornament-svg" fill="none">
               <path d="M2 7 H12 M24 7 H34" stroke="rgba(78, 42, 20, 0.45)" stroke-width="1" stroke-linecap="round"/>

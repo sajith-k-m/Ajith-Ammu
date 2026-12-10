@@ -16,7 +16,7 @@ export interface InviteConfig {
 
 export const INVITE_CONFIG: InviteConfig = {
   mapsUrl: 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara',
-  whatsappRsvpUrl: 'https://wa.me/?text=Congratulations%20Ammu%20and%20Ajith!%20Delighted%20to%20attend.',
+  whatsappRsvpUrl: 'https://wa.me/?text=Congratulations%20Ajith%20and%20Ammu!%20Delighted%20to%20attend.',
   whatsappPhoneNumber: '', // Fill with bride/groom WhatsApp number e.g. '91XXXXXXXXXX'
   rsvpEndpointUrl: '',     // Fill with Google Sheet / Webhook URL if automatic online logging is desired
   musicEnabled: false,

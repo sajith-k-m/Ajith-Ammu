@@ -67,7 +67,7 @@ interface Blessing {
         >
           <img
             src="assets/images/logo-crest.webp"
-            alt="Ammu &amp; Ajith Royal Monogram Crest"
+            alt="Ajith &amp; Ammu Royal Monogram Crest"
             width="136"
             height="136"
             class="crest-logo-img"
@@ -76,7 +76,7 @@ interface Blessing {
         </div>
 
         <p class="family-invitation">Together with our families, we invite you to celebrate</p>
-        <h1 class="couple-title shiny-text blur-text-reveal">Ammu &amp; Ajith</h1>
+        <h1 class="couple-title shiny-text blur-text-reveal">Ajith &amp; Ammu</h1>
         <p class="wedding-tagline">A celebration of eternal love, quiet laughter &amp; two hearts becoming one</p>
 
         <div class="ornate-gold-divider" aria-hidden="true">
@@ -221,8 +221,8 @@ interface Blessing {
         
         <div class="velocity-track track-1">
           <div class="track-inner">
-            <span class="ribbon-phrase">✦ AMMU &amp; AJITH ✦ APRIL 4, 2027 ✦ MEENAM 21 ✦ KOTTARAKKARA ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦ TWO HEARTS BECOMING ONE ✦</span>
-            <span class="ribbon-phrase">✦ AMMU &amp; AJITH ✦ APRIL 4, 2027 ✦ MEENAM 21 ✦ KOTTARAKKARA ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦ TWO HEARTS BECOMING ONE ✦</span>
+            <span class="ribbon-phrase">✦ AJITH &amp; AMMU ✦ APRIL 4, 2027 ✦ MEENAM 21 ✦ KOTTARAKKARA ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦ TWO HEARTS BECOMING ONE ✦</span>
+            <span class="ribbon-phrase">✦ AJITH &amp; AMMU ✦ APRIL 4, 2027 ✦ MEENAM 21 ✦ KOTTARAKKARA ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦ TWO HEARTS BECOMING ONE ✦</span>
           </div>
         </div>
 
@@ -360,7 +360,7 @@ interface Blessing {
 
               <!-- Royal Hairline Note Input -->
               <div class="imperial-field-group">
-                <label class="imperial-field-label">Personal Blessing to Ammu &amp; Ajith (Optional)</label>
+                <label class="imperial-field-label">Personal Blessing to Ajith &amp; Ammu (Optional)</label>
                 <div class="hairline-input-wrap">
                   <input
                     type="text"
@@ -402,7 +402,7 @@ interface Blessing {
                   </div>
                   <div class="preview-quote-box">
                     <p class="preview-text">
-                      &ldquo;✨ <strong>WEDDING RSVP — AMMU &amp; AJITH</strong> ✨<br>
+                      &ldquo;✨ <strong>WEDDING RSVP — AJITH &amp; AMMU</strong> ✨<br>
                       👤 Guest: <em>{{ rsvpName ? rsvpName : '[Your Gracious Name]' }}</em><br>
                       👑 Attendance: <em>{{ rsvpAttendance() === 'attending' ? ('Joyfully Attending (' + rsvpGuestCount() + (rsvpGuestCount() === 1 ? ' Guest)' : ' Guests)')) : 'Sending Warm Love & Blessings from Afar' }}</em>
                       @if (rsvpNote) {
@@ -884,7 +884,7 @@ interface Blessing {
       <div class="guestbook-section reveal-item">
         <div class="section-title-wrap">
           <span class="section-eyebrow">WALL OF LOVE</span>
-          <h2 class="section-heading">Leave a Blessing for Ammu &amp; Ajith</h2>
+          <h2 class="section-heading">Leave a Blessing for Ajith &amp; Ammu</h2>
           <p class="section-subtext">Your warm words and prayers are the greatest gift on our special day.</p>
         </div>
 
@@ -924,7 +924,7 @@ interface Blessing {
           <textarea
             class="gold-textarea"
             [(ngModel)]="newGuestMessage"
-            placeholder="Write your heartfelt blessing, wishes or favorite memory for Ammu & Ajith..."
+            placeholder="Write your heartfelt blessing, wishes or favorite memory for Ajith & Ammu..."
             rows="3"
             maxlength="280"
             aria-label="Blessing Message"
@@ -965,7 +965,7 @@ interface Blessing {
                 type="button"
                 class="forward-wa-btn"
                 (click)="shareBlessingOnWa(b)"
-                title="Send this blessing to Ammu & Ajith on WhatsApp"
+                title="Send this blessing to Ajith & Ammu on WhatsApp"
               >
                 <span>Forward to WhatsApp &rsaquo;</span>
               </button>
@@ -988,7 +988,7 @@ interface Blessing {
         </div>
 
         <p class="footer-blessing-text">We cannot wait to celebrate this milestone with you</p>
-        <p class="footer-signoff-names">With love, Ammu &amp; Ajith</p>
+        <p class="footer-signoff-names">With love, Ajith &amp; Ammu</p>
         <p class="footer-coordinates">08&deg;59'N, 76&deg;46'E &bull; Puthoor &bull; Kottarakkara &bull; Kerala</p>
         <p class="footer-credit">Handcrafted with celebration &bull; April 2027</p>
       </footer>
@@ -3745,7 +3745,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
   private audioIntervalId: number | null = null;
 
   readonly mapsUrl = signal<string>(INVITE_CONFIG.mapsUrl || 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara');
-  readonly defaultWhatsappUrl = signal<string>(INVITE_CONFIG.whatsappRsvpUrl || 'https://wa.me/?text=Congratulations%20Ammu%20and%20Ajith!%20Delighted%20to%20attend.');
+  readonly defaultWhatsappUrl = signal<string>(INVITE_CONFIG.whatsappRsvpUrl || 'https://wa.me/?text=Congratulations%20Ajith%20and%20Ammu!%20Delighted%20to%20attend.');
 
   // Live countdown state
   private readonly diffMs = signal<number>(0);
@@ -3771,7 +3771,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
 
   // Photo gallery state
   readonly photos = signal<PhotoItem[]>([
-    { id: 1, title: 'The Bride & Groom', subtitle: 'Ammu & Ajith • Eternal Promise', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
+    { id: 1, title: 'The Groom & Bride', subtitle: 'Ajith & Ammu • Eternal Promise', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
     { id: 2, title: 'Where Destiny Began', subtitle: 'The first smile that changed everything', placeholderTag: 'Story Frame 02', aspect: 'landscape' },
     { id: 3, title: 'Golden Sunsets', subtitle: 'Quiet moments lost in time', placeholderTag: 'Memory Frame 03', aspect: 'square' },
     { id: 4, title: 'The Proposal', subtitle: 'Under the starlight canopy', placeholderTag: 'Romance Frame 04', aspect: 'landscape' },
@@ -3790,7 +3790,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
 
   readonly blessings = signal<Blessing[]>([
     { id: 1, name: 'Uncle George & Family', message: 'May your union be blessed with endless happiness, health and peace. Can’t wait to celebrate with you both!', reaction: '💖', dateStr: 'Recently' },
-    { id: 2, name: 'Anjali & Vivek', message: 'Huge congratulations Ammu and Ajith! You two are truly made for each other. Counting down the days to the grand feast!', reaction: '✨', dateStr: 'Yesterday' },
+    { id: 2, name: 'Anjali & Vivek', message: 'Huge congratulations Ajith and Ammu! You two are truly made for each other. Counting down the days to the grand feast!', reaction: '✨', dateStr: 'Yesterday' },
     { id: 3, name: 'Karthik & Friends', message: 'To a lifetime of adventures, late-night tea talks and unconditional laughter. Best wishes for the big day!', reaction: '🥂', dateStr: '2 days ago' }
   ]);
 
@@ -3885,7 +3885,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
     const noteLine = note ? `\n💬 Note: ${note}` : '';
 
     // Formatted structured WhatsApp RSVP Message
-    const message = `✨ WEDDING RSVP — AMMU & AJITH ✨\n\n👤 Name: ${name}\n🎉 Attendance: ${statusText}${noteLine}\n\n📍 Sunday, April 4, 2027 • St. Paul's Auditorium, Kottarakkara`;
+    const message = `✨ WEDDING RSVP — AJITH & AMMU ✨\n\n👤 Name: ${name}\n🎉 Attendance: ${statusText}${noteLine}\n\n📍 Sunday, April 4, 2027 • St. Paul's Auditorium, Kottarakkara`;
 
     // 1. Post to optional backend webhook / Google Sheet endpoint if configured in invite.config.ts
     if (INVITE_CONFIG.rsvpEndpointUrl) {
@@ -4044,8 +4044,8 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
 
   // Add to Calendar
   addToCalendar(): void {
-    const title = encodeURIComponent('Wedding: Ammu & Ajith');
-    const details = encodeURIComponent('Auspicious Wedding Muhurtham of Ammu and Ajith followed by traditional Kerala Sadhya feast.');
+    const title = encodeURIComponent('Wedding: Ajith & Ammu');
+    const details = encodeURIComponent('Auspicious Wedding Muhurtham of Ajith and Ammu followed by traditional Kerala Sadhya feast.');
     const location = encodeURIComponent('St. Paul\'s Auditorium, Puthoor, Kottarakkara, Kerala');
     const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=20270404T044500Z/20270404T093000Z&details=${details}&location=${location}`;
     if (typeof window !== 'undefined') {
@@ -4340,7 +4340,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
   }
 
   shareBlessingOnWa(b: Blessing): void {
-    const text = `Blessing for Ammu & Ajith (${b.reaction}):\n"${b.message}"\n- With love, ${b.name}`;
+    const text = `Blessing for Ajith & Ammu (${b.reaction}):\n"${b.message}"\n- With love, ${b.name}`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     if (typeof window !== 'undefined') {
       window.open(url, '_blank', 'noopener,noreferrer');
