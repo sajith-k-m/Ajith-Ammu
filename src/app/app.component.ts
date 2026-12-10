@@ -97,11 +97,8 @@ import { FloatingDecorationsComponent } from './components/floating-decorations/
         </div>
       </div>
 
-      <!-- Interactive 3D Floating Elements & Ambient Bokeh Engine (reacts to scroll & mouse) -->
-      <app-floating-decorations
-        [scrollY]="scrollY()"
-        [scrollVelocity]="scrollVelocity()"
-      />
+      <!-- Interactive 3D Floating Elements & Ambient Bokeh Engine -->
+      <app-floating-decorations />
 
       <!-- Fixed Intro Scene (Letter unrolls, then rolls up & floats off top screen) -->
       <div
@@ -125,10 +122,10 @@ import { FloatingDecorationsComponent } from './components/floating-decorations/
         aria-hidden="true"
       ></div>
 
-      <!-- Grand Luxury Wedding Content Experience (Flows naturally down the page) -->
+      <!-- Grand Luxury Wedding Content Experience (Flows naturally down the page below 100vh spacer) -->
       <div
         class="luxury-content-wrapper"
-        [class.visible]="detailsVisible()"
+        [class.visible]="isScrollUnlocked()"
         [class.interactive]="detailsInteractive()"
         [style.pointer-events]="detailsInteractive() ? 'auto' : 'none'"
       >
@@ -296,7 +293,7 @@ import { FloatingDecorationsComponent } from './components/floating-decorations/
       pointer-events: none;
     }
 
-    /* Luxury Content Container */
+    /* Luxury Content Container (No whole-document opacity transition or will-change layer promotion) */
     .luxury-content-wrapper {
       position: relative;
       width: 100%;
@@ -304,12 +301,10 @@ import { FloatingDecorationsComponent } from './components/floating-decorations/
       z-index: 20;
       box-sizing: border-box;
       pointer-events: none;
-      opacity: 0;
-      will-change: opacity;
-      transition: opacity 0.3s ease;
+      visibility: hidden;
 
       &.visible {
-        opacity: 1;
+        visibility: visible;
       }
 
       &.interactive {
@@ -383,11 +378,11 @@ export class AppComponent implements OnInit, OnDestroy {
   });
 
   readonly detailsVisible = computed(() => {
-    return this.isScrollUnlocked() && this.scrollY() > 220;
+    return this.isScrollUnlocked();
   });
 
   readonly detailsInteractive = computed(() => {
-    return this.detailsProgress() >= 0.85;
+    return this.isScrollUnlocked() && this.scrollY() > 380;
   });
 
   readonly introPointerEvents = computed(() => {

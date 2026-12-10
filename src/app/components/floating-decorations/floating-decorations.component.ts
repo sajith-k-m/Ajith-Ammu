@@ -188,7 +188,6 @@ interface FloatingElement {
       inset: -50px;
       width: calc(100% + 100px);
       height: calc(100% + 100px);
-      transform-style: preserve-3d;
       will-change: transform;
       pointer-events: none;
     }
@@ -242,7 +241,6 @@ interface FloatingElement {
     .svg-sparkle {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 0 6px rgba(255, 243, 196, 0.7));
       animation: sparkleTwinkle 3.2s ease-in-out infinite;
     }
 
@@ -289,7 +287,6 @@ interface FloatingElement {
     .svg-diya {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
       animation: diyaFloat 4.5s ease-in-out infinite alternate;
     }
 
@@ -307,7 +304,6 @@ interface FloatingElement {
     .svg-kerala-coin {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(0 2px 6px rgba(184, 107, 88, 0.25));
       animation: coinGlint 5s ease-in-out infinite alternate;
     }
 

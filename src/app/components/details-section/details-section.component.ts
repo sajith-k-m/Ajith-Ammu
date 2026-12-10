@@ -53,7 +53,7 @@ interface Blessing {
             <span class="bar bar-3"></span>
             <span class="bar bar-4"></span>
           </div>
-          <span class="audio-label">{{ isAudioPlaying() ? 'Melody Playing' : 'Play Celebration Melody' }}</span>
+          <span class="audio-label">{{ isAudioPlaying() ? 'Pause Celebration Melody' : 'Play Celebration Melody' }}</span>
         </button>
       </div>
 
@@ -638,7 +638,7 @@ interface Blessing {
                             <path d="M76 140 L76 75 L84 75 L84 140 Z" fill="url(#crestGoldGrad)" opacity="0.7"/>
                             <ellipse cx="80" cy="75" rx="30" ry="8" fill="url(#crestGoldGrad)" opacity="0.8"/>
                             <path d="M78 72 Q80 50 80 48 Q82 50 82 72 Z" fill="#dfb25d"/>
-                            <circle cx="80" cy="46" r="6" fill="#fae09a" filter="drop-shadow(0 0 8px #dfb25d)"/>
+                            <circle cx="80" cy="46" r="6" fill="#fae09a"/>
                             <!-- Jasmine Garland -->
                             <path d="M50 78 Q80 98 110 78" fill="none" stroke="#fff8db" stroke-width="3" stroke-dasharray="2 3"/>
                           </svg>
@@ -659,8 +659,8 @@ interface Blessing {
                         @case (5) {
                           <!-- Frame 5: Sacred Rings & Garland -->
                           <svg viewBox="0 0 160 160" class="art-svg">
-                            <circle cx="68" cy="80" r="22" fill="none" stroke="url(#crestGoldGrad)" stroke-width="3" filter="drop-shadow(0 0 6px rgba(223, 178, 93, 0.6))"/>
-                            <circle cx="92" cy="80" r="22" fill="none" stroke="url(#crestGoldGrad)" stroke-width="3" filter="drop-shadow(0 0 6px rgba(223, 178, 93, 0.6))"/>
+                            <circle cx="68" cy="80" r="22" fill="none" stroke="url(#crestGoldGrad)" stroke-width="3"/>
+                            <circle cx="92" cy="80" r="22" fill="none" stroke="url(#crestGoldGrad)" stroke-width="3"/>
                             <!-- Diamond Glint -->
                             <polygon points="68,54 71,58 75,58 72,61 73,65 68,62 63,65 64,61 61,58 65,58" fill="#fff8db"/>
                           </svg>
@@ -1103,8 +1103,11 @@ interface Blessing {
         box-shadow: 0 8px 24px rgba(37, 162, 107, 0.25);
 
         .sound-wave .bar {
-          animation: wavePulse 1s ease-in-out infinite alternate;
+          animation: wavePulse 0.65s ease-in-out infinite alternate;
         }
+        .sound-wave .bar-2 { animation-delay: 0.16s; }
+        .sound-wave .bar-3 { animation-delay: 0.32s; }
+        .sound-wave .bar-4 { animation-delay: 0.48s; }
       }
     }
 
@@ -1118,17 +1121,19 @@ interface Blessing {
         width: 3px;
         background: currentColor;
         border-radius: 2px;
-        height: 4px;
+        height: 14px;
+        transform-origin: bottom center;
+        will-change: transform;
       }
-      .bar-1 { height: 6px; }
-      .bar-2 { height: 12px; }
-      .bar-3 { height: 9px; }
-      .bar-4 { height: 14px; }
+      .bar-1 { transform: scaleY(0.42); }
+      .bar-2 { transform: scaleY(0.85); }
+      .bar-3 { transform: scaleY(0.64); }
+      .bar-4 { transform: scaleY(1); }
     }
 
     @keyframes wavePulse {
-      0% { height: 3px; }
-      100% { height: 14px; }
+      0% { transform: scaleY(0.25); }
+      100% { transform: scaleY(1); }
     }
 
     /* Section 1: Royal Monogram & Greeting */
@@ -1147,13 +1152,11 @@ interface Blessing {
       height: 90px;
       margin-bottom: 4px;
       cursor: pointer;
-      transform-style: preserve-3d;
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
       .crest-svg {
         width: 100%;
         height: 100%;
-        filter: drop-shadow(0 6px 16px rgba(184, 107, 88, 0.25));
       }
 
       .monogram-text {
@@ -1183,7 +1186,6 @@ interface Blessing {
       -webkit-text-fill-color: transparent;
       letter-spacing: 0.04em;
       line-height: 1.1;
-      filter: drop-shadow(0 4px 14px rgba(184, 107, 88, 0.15));
     }
 
     .wedding-tagline {
@@ -1433,7 +1435,6 @@ interface Blessing {
       border: 1.5px solid rgba(212, 155, 80, 0.45);
       box-shadow: 0 24px 60px rgba(184, 107, 88, 0.16), 0 0 35px rgba(223, 178, 93, 0.18), inset 0 1.5px 0 #ffffff;
       text-align: center;
-      transform-style: preserve-3d;
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease-out;
 
       &:hover {
@@ -1759,7 +1760,6 @@ interface Blessing {
       align-items: flex-start;
       gap: 16px;
       text-align: left;
-      transform-style: preserve-3d;
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease-out;
       position: relative;
 
@@ -2682,7 +2682,8 @@ interface Blessing {
       overflow: hidden;
       cursor: pointer;
       min-height: 350px;
-      transform-style: preserve-3d;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 350px;
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease, opacity 0.3s ease;
 
       &:hover {
@@ -2837,9 +2838,10 @@ interface Blessing {
       border-radius: 28px;
       background: rgba(255, 255, 255, 0.95);
       border: 1.5px solid rgba(212, 155, 80, 0.42);
-      box-shadow: 0 24px 60px rgba(184, 107, 88, 0.14), inset 0 1.5px 0 #ffffff;
+      box-shadow: 0 20px 44px rgba(184, 107, 88, 0.14), inset 0 1.5px 0 #ffffff;
       text-align: center;
-      transform-style: preserve-3d;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 420px;
       transition: transform 0.25s ease-out;
     }
 
@@ -2968,6 +2970,8 @@ interface Blessing {
       align-items: center;
       margin-bottom: 34px;
       width: 50%;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 130px;
 
       &.left-item {
         left: 0;
@@ -3120,7 +3124,8 @@ interface Blessing {
       flex-direction: column;
       gap: 10px;
       text-align: left;
-      transform-style: preserve-3d;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 240px;
       transition: transform 0.25s ease-out, border-color 0.25s ease;
 
       &:hover {
@@ -3167,10 +3172,12 @@ interface Blessing {
       border-radius: 24px;
       background: rgba(255, 255, 255, 0.88);
       border: 1.5px solid rgba(212, 155, 80, 0.4);
-      box-shadow: 0 20px 48px rgba(184, 107, 88, 0.14), inset 0 1px 0 #ffffff;
+      box-shadow: 0 16px 36px rgba(184, 107, 88, 0.14), inset 0 1px 0 #ffffff;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 280px;
     }
 
     .form-row {
@@ -3310,6 +3317,8 @@ interface Blessing {
       flex-direction: column;
       gap: 8px;
       text-align: left;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 150px;
     }
 
     .bubble-header {
@@ -3375,6 +3384,8 @@ interface Blessing {
       border-top: 1px solid rgba(181, 116, 36, 0.3);
       width: 100%;
       max-width: 600px;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 240px;
     }
 
     .footer-crest-symbol {
@@ -3385,7 +3396,6 @@ interface Blessing {
       .mini-crest {
         width: 100%;
         height: 100%;
-        filter: drop-shadow(0 0 10px rgba(181, 116, 36, 0.3));
       }
     }
 
@@ -3725,6 +3735,7 @@ interface Blessing {
 export class DetailsSectionComponent implements OnInit, OnDestroy {
   private timerId: number | null = null;
   private audioCtx: AudioContext | null = null;
+  private masterAudioGain: GainNode | null = null;
   private audioIntervalId: number | null = null;
 
   readonly mapsUrl = signal<string>(INVITE_CONFIG.mapsUrl || 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara');
@@ -4029,7 +4040,7 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Ambient Web Audio Synthesizer
+  // Romantic Royal Wedding Harp, Celesta & Warm String Pad Ensemble (100% Web Audio API)
   toggleAudio(): void {
     if (this.isAudioPlaying()) {
       this.stopAudio();
@@ -4040,41 +4051,146 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
 
   private startMelody(): void {
     try {
+      this.stopAudio();
+
       const AudioClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioClass) return;
-      this.audioCtx = new AudioClass();
 
-      const notes = [370.0, 466.16, 554.37, 622.25, 739.99, 830.61];
+      const ctx = new AudioClass();
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+      this.audioCtx = ctx;
+
+      // Studio-grade master output chain with soft compressor & ambient hall reverb delay
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 0.25);
+      this.masterAudioGain = masterGain;
+
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-16, ctx.currentTime);
+      compressor.ratio.setValueAtTime(3, ctx.currentTime);
+
+      const delayNode = ctx.createDelay(1.0);
+      delayNode.delayTime.setValueAtTime(0.32, ctx.currentTime);
+      const delayFeedback = ctx.createGain();
+      delayFeedback.gain.setValueAtTime(0.34, ctx.currentTime);
+      const delayFilter = ctx.createBiquadFilter();
+      delayFilter.type = 'lowpass';
+      delayFilter.frequency.setValueAtTime(1900, ctx.currentTime);
+      const wetGain = ctx.createGain();
+      wetGain.gain.setValueAtTime(0.32, ctx.currentTime);
+
+      masterGain.connect(compressor);
+      masterGain.connect(delayNode);
+      delayNode.connect(delayFilter);
+      delayFilter.connect(delayFeedback);
+      delayFeedback.connect(delayNode);
+      delayFilter.connect(wetGain);
+      wetGain.connect(compressor);
+      compressor.connect(ctx.destination);
+
+      // Pachelbel-inspired romantic D-Major wedding progression (melody + warm chord root/fifth/third)
+      const harpSequence = [
+        739.99, 587.33, 440.00, 587.33, // F#5 D5 A4 D5 (D major)
+        659.25, 554.37, 440.00, 659.25, // E5 C#5 A4 E5 (A major)
+        587.33, 493.88, 369.99, 587.33, // D5 B4 F#4 D5 (B minor)
+        554.37, 440.00, 369.99, 440.00, // C#5 A4 F#4 A4 (F# minor)
+        493.88, 392.00, 293.66, 392.00, // B4 G4 D4 G4 (G major)
+        440.00, 369.99, 293.66, 440.00, // A4 F#4 D4 A4 (D major)
+        493.88, 587.33, 783.99, 739.99, // B4 D5 G5 F#5 (G major lush climb)
+        659.25, 440.00, 554.37, 659.25  // E5 A4 C#5 E5 (A major cadence)
+      ];
+
+      const chordPads: number[][] = [
+        [146.83, 220.00, 293.66], // D3, A3, D4
+        [110.00, 164.81, 220.00], // A2, E3, A3
+        [123.47, 185.00, 246.94], // B2, F#3, B3
+        [185.00, 220.00, 277.18], // F#3, A3, C#4
+        [196.00, 246.94, 293.66], // G3, B3, D4
+        [146.83, 220.00, 369.99], // D3, A3, F#4
+        [196.00, 246.94, 392.00], // G3, B3, G4
+        [110.00, 220.00, 277.18]  // A2, A3, C#4
+      ];
+
       let step = 0;
 
-      const playChime = () => {
-        if (!this.audioCtx || this.audioCtx.state === 'closed') return;
+      const playPadChord = (freqs: number[], now: number) => {
+        const padFilter = ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.setValueAtTime(750, now);
+        padFilter.connect(masterGain);
+
+        freqs.forEach((f) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.05);
+
+          osc.connect(gain);
+          gain.connect(padFilter);
+          osc.start(now);
+          osc.stop(now + 2.1);
+        });
+      };
+
+      const playStep = () => {
+        if (!this.audioCtx || this.audioCtx.state === 'closed' || !this.masterAudioGain) return;
+        if (this.audioCtx.state === 'suspended') {
+          void this.audioCtx.resume();
+        }
         const now = this.audioCtx.currentTime;
-        const osc = this.audioCtx.createOscillator();
-        const gain = this.audioCtx.createGain();
 
-        const freq = notes[step % notes.length];
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
+        // Every 4th beat, swell a warm velvety string chord beneath the harp melody
+        if (step % 4 === 0) {
+          const barIdx = Math.floor(step / 4) % chordPads.length;
+          playPadChord(chordPads[barIdx], now);
+        }
 
-        gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+        // Plucked harp + celesta overtone bell note
+        const freq = harpSequence[step % harpSequence.length];
+        const oscFundamental = this.audioCtx.createOscillator();
+        const oscHarmonic = this.audioCtx.createOscillator();
+        const harpGain = this.audioCtx.createGain();
+        const harmonicGain = this.audioCtx.createGain();
 
-        osc.connect(gain);
-        gain.connect(this.audioCtx.destination);
+        oscFundamental.type = 'sine';
+        oscFundamental.frequency.setValueAtTime(freq, now);
 
-        osc.start(now);
-        osc.stop(now + 2.3);
+        oscHarmonic.type = 'triangle';
+        oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+        harpGain.gain.setValueAtTime(0.0001, now);
+        harpGain.gain.linearRampToValueAtTime(0.26, now + 0.025);
+        harpGain.gain.exponentialRampToValueAtTime(0.0005, now + 1.55);
+
+        harmonicGain.gain.setValueAtTime(0.0001, now);
+        harmonicGain.gain.linearRampToValueAtTime(0.06, now + 0.015);
+        harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        oscFundamental.connect(harpGain);
+        oscHarmonic.connect(harmonicGain);
+        harpGain.connect(this.masterAudioGain);
+        harmonicGain.connect(this.masterAudioGain);
+
+        oscFundamental.start(now);
+        oscHarmonic.start(now);
+        oscFundamental.stop(now + 1.6);
+        oscHarmonic.stop(now + 0.5);
 
         step++;
       };
 
-      playChime();
-      this.audioIntervalId = window.setInterval(playChime, 1800);
+      playStep();
+      this.audioIntervalId = window.setInterval(playStep, 430);
       this.isAudioPlaying.set(true);
     } catch {
-      // Audio autoplay restrictions gracefully handled
+      this.isAudioPlaying.set(false);
     }
   }
 
@@ -4083,9 +4199,28 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
       clearInterval(this.audioIntervalId);
       this.audioIntervalId = null;
     }
-    if (this.audioCtx) {
-      this.audioCtx.close().catch(() => {});
-      this.audioCtx = null;
+
+    const ctx = this.audioCtx;
+    const master = this.masterAudioGain;
+    this.audioCtx = null;
+    this.masterAudioGain = null;
+
+    if (ctx) {
+      try {
+        if (master && ctx.state !== 'closed') {
+          const now = ctx.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(master.gain.value, now);
+          master.gain.linearRampToValueAtTime(0.0001, now + 0.09);
+          window.setTimeout(() => {
+            ctx.close().catch(() => {});
+          }, 110);
+        } else {
+          ctx.close().catch(() => {});
+        }
+      } catch {
+        ctx.close().catch(() => {});
+      }
     }
     this.isAudioPlaying.set(false);
   }

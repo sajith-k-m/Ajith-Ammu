@@ -9,7 +9,9 @@ import {
   output,
   input,
   ChangeDetectionStrategy,
-  NgZone
+  NgZone,
+  ViewChild,
+  ElementRef
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InvitationPaperComponent } from '../invitation-paper/invitation-paper.component';
@@ -27,8 +29,7 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
       [class.scene-completed]="step() === 'completed'"
       [class.is-animating]="isAnimating()"
     >
-      <!-- Background Faint Static Grain & Golden Halo behind letter (hardware-cached static texture) -->
-      <div class="bg-grain" aria-hidden="true"></div>
+      <!-- Ambient Golden Halo behind letter (pure GPU radial gradient, zero SVG filter overhead) -->
       <div class="golden-glow" aria-hidden="true"></div>
 
       <!-- Skip Button -->
@@ -57,148 +58,172 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
         [style.visibility]="exitProgress() >= 1 ? 'hidden' : 'visible'"
         [style.pointer-events]="exitProgress() >= 1 ? 'none' : 'auto'"
       >
-        <!-- Desktop Tilt Stage -->
+        <!-- Desktop Tilt & Unroll Micro-Bounce Stage -->
         <div
           class="tilt-stage"
-          [style.transform]="tiltTransform()"
+          [style.transform]="stageCombinedTransform()"
         >
           <!-- Scroll Assembly (Paper + Rods) -->
           <div class="scroll-assembly">
 
-            <!-- Top Rod -->
+            <!-- Top Rod Mover (100% GPU compositor translate3d) -->
             <div
-              class="rod rod-top"
-              [style.transform]="topRodTransform()"
+              class="rod-mover"
+              [style.transform]="topRodMoverTransform()"
               [style.opacity]="rodsOpacity()"
             >
-              <div class="rod-roller roller-top">
-                <img
-                  src="assets/images/scroll-rod-top.webp"
-                  alt=""
-                  width="924"
-                  height="160"
-                  class="rod-img"
-                  aria-hidden="true"
-                />
+              <div class="rod rod-top">
+                <div class="rod-ambient-cast cast-top" aria-hidden="true"></div>
+                <div class="rod-roller roller-top">
+                  <img
+                    src="assets/images/scroll-rod-top.webp"
+                    alt=""
+                    width="924"
+                    height="160"
+                    class="rod-img"
+                    aria-hidden="true"
+                  />
+                  <!-- Rotating Cylindrical Wood/Parchment Sheen -->
+                  <div class="roller-spin-clip" aria-hidden="true">
+                    <div class="roller-spin-band" [style.transform]="topSpoolSpinTransform()"></div>
+                  </div>
+                </div>
+                <!-- Realistic 3D Cylindrical Parchment Curl Crease + Specular Catchlight -->
+                <div class="rod-curl-shadow curl-below" aria-hidden="true"></div>
               </div>
-              <!-- Dynamic Parchment Curl Shadow traveling synchronously under top rod -->
-              <div class="rod-curl-shadow curl-below" aria-hidden="true"></div>
             </div>
 
-            <!-- Paper with synchronized clip-path from center outward and scroll-up roll from bottom -->
+            <!-- 3-Layer Pure GPU Compositor Paper Clipper (Zero clip-path Paint invalidations) -->
             <div
-              class="paper-reveal-window"
-              [style.clip-path]="paperClipPath()"
+              class="paper-clip-top"
+              [style.transform]="paperTopClipTransform()"
               [style.opacity]="rodsOpacity()"
             >
-              <app-invitation-paper
-                [animateText]="step() === 'text'"
-                [textVisible]="isTextVisible()"
-                [curling]="step() === 'unrolling'"
-              />
-            </div>
-
-            <!-- Bottom Rod (rolls back up on user scroll) -->
-            <div
-              class="rod rod-bottom"
-              [style.transform]="bottomRodTransform()"
-              [style.opacity]="rodsOpacity()"
-            >
-              <!-- Dynamic Parchment Curl Shadow traveling synchronously above bottom rod -->
-              <div class="rod-curl-shadow curl-above" aria-hidden="true"></div>
-
-              <div class="rod-roller roller-bottom">
-                <img
-                  src="assets/images/scroll-rod-bottom.webp"
-                  alt=""
-                  width="924"
-                  height="138"
-                  class="rod-img"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <!-- Royal Golden Rope hanging from bottom rod center with dynamic physics -->
               <div
-                class="golden-rope-container"
-                [style.transform]="goldenRopeTransform()"
-                [style.opacity]="ropeOpacity()"
-                (pointerdown)="onTasselPointerDown($event)"
-                aria-label="Golden Royal Tassel"
+                class="paper-clip-bottom"
+                [style.transform]="paperBottomClipTransform()"
               >
-                <svg viewBox="0 0 100 84" width="100" height="84" class="golden-rope-svg">
-                  <defs>
-                    <!-- Metallic Royal Gold Gradient for cords and bells -->
-                    <linearGradient id="tasselGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#fff3c4"/>
-                      <stop offset="25%" stop-color="#fae09a"/>
-                      <stop offset="50%" stop-color="#dfb25d"/>
-                      <stop offset="75%" stop-color="#c6953f"/>
-                      <stop offset="100%" stop-color="#7a4f10"/>
-                    </linearGradient>
-
-                    <!-- Silk Cord Shading Gradient -->
-                    <linearGradient id="cordShadeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#fae09a"/>
-                      <stop offset="35%" stop-color="#ffd56b"/>
-                      <stop offset="70%" stop-color="#c6953f"/>
-                      <stop offset="100%" stop-color="#69420d"/>
-                    </linearGradient>
-                  </defs>
-
-                  <!-- Upper Anchor Loops (wrap firmly around bottom roller cylinder) -->
-                  <path
-                    d="M28 0 C28 14 44 20 50 25"
-                    stroke="url(#tasselGoldGrad)"
-                    stroke-width="3.2"
-                    fill="none"
-                    stroke-linecap="round"
+                <div
+                  class="paper-counter-shift"
+                  [style.transform]="paperCounterTransform()"
+                >
+                  <app-invitation-paper
+                    [animateText]="step() === 'text'"
+                    [textVisible]="isTextVisible()"
+                    [curling]="step() === 'unrolling'"
                   />
-                  <path
-                    d="M72 0 C72 14 56 20 50 25"
-                    stroke="url(#tasselGoldGrad)"
-                    stroke-width="3.2"
-                    fill="none"
-                    stroke-linecap="round"
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Rod Mover (100% GPU compositor translate3d, rolls back up smoothly on scroll) -->
+            <div
+              class="rod-mover"
+              [style.transform]="bottomRodMoverTransform()"
+              [style.opacity]="rodsOpacity()"
+            >
+              <div class="rod rod-bottom">
+                <div class="rod-ambient-cast cast-bottom" aria-hidden="true"></div>
+                <!-- Realistic 3D Cylindrical Parchment Wrap Crease + Specular Catchlight above rolling spool -->
+                <div class="rod-curl-shadow curl-above" aria-hidden="true"></div>
+
+                <div class="rod-roller roller-bottom">
+                  <img
+                    src="assets/images/scroll-rod-bottom.webp"
+                    alt=""
+                    width="924"
+                    height="138"
+                    class="rod-img"
+                    aria-hidden="true"
                   />
+                  <!-- Rotating Cylindrical Spool Sheen reacting live to scroll rolling -->
+                  <div class="roller-spin-clip" aria-hidden="true">
+                    <div class="roller-spin-band" [style.transform]="bottomSpoolSpinTransform()"></div>
+                  </div>
+                </div>
 
-                  <!-- Hanging Tassel Arm (swings smoothly from anchor) -->
-                  <g class="articulated-tassel-arm">
-                    <!-- Top Antique Knot Ring / Rosette -->
-                    <circle cx="50" cy="27" r="5" fill="url(#tasselGoldGrad)"/>
-                    <circle cx="50" cy="27" r="2.4" fill="#180a0c"/>
-                    <!-- Ring highlight collar -->
-                    <ellipse cx="50" cy="32" rx="4.2" ry="2.2" fill="url(#tasselGoldGrad)"/>
+                <!-- Royal Golden Rope hanging from bottom rod center with dynamic physics (updated directly outside Angular) -->
+                <div
+                  #ropeContainer
+                  class="golden-rope-container"
+                  [style.opacity]="ropeOpacity()"
+                  (pointerdown)="onTasselPointerDown($event)"
+                  aria-label="Golden Royal Tassel"
+                >
+                  <svg viewBox="0 0 100 84" width="100" height="84" class="golden-rope-svg">
+                    <defs>
+                      <!-- Metallic Royal Gold Gradient for cords and bells -->
+                      <linearGradient id="tasselGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fff3c4"/>
+                        <stop offset="25%" stop-color="#fae09a"/>
+                        <stop offset="50%" stop-color="#dfb25d"/>
+                        <stop offset="75%" stop-color="#c6953f"/>
+                        <stop offset="100%" stop-color="#7a4f10"/>
+                      </linearGradient>
 
-                    <!-- Braided Connecting Stem Cord (solidly joins knot collar at y=32 to bell at y=52) -->
-                    <rect x="48" y="31" width="4" height="23" rx="2" fill="url(#cordShadeGrad)"/>
-                    <!-- Textured braid ridges -->
-                    <path d="M48.5 36 L50 37.5 L51.5 36" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
-                    <path d="M48.5 41 L50 42.5 L51.5 41" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
-                    <path d="M48.5 46 L50 47.5 L51.5 46" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
-                    <path d="M48.5 51 L50 52.5 L51.5 51" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
+                      <!-- Silk Cord Shading Gradient -->
+                      <linearGradient id="cordShadeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#fae09a"/>
+                        <stop offset="35%" stop-color="#ffd56b"/>
+                        <stop offset="70%" stop-color="#c6953f"/>
+                        <stop offset="100%" stop-color="#69420d"/>
+                      </linearGradient>
+                    </defs>
 
-                    <!-- Articulated Tassel Bell & Silk Fringe (swings at cord junction) -->
-                    <g class="tassel-bell-group" [style.transform]="tasselBellTransform()">
-                      <!-- Fluted Golden Tassel Bell Cap -->
-                      <path
-                        d="M45.5 52 C45.5 50.5 54.5 50.5 54.5 52 L57 66 C57 67.5 43 67.5 43 66 Z"
-                        fill="url(#tasselGoldGrad)"
-                      />
-                      <ellipse cx="50" cy="53" rx="4.8" ry="1.8" fill="#fff3c4" opacity="0.8"/>
-                      <ellipse cx="50" cy="65.5" rx="6.8" ry="2.2" fill="#7a4f10" opacity="0.7"/>
+                    <!-- Upper Anchor Loops (wrap firmly around bottom roller cylinder) -->
+                    <path
+                      d="M28 0 C28 14 44 20 50 25"
+                      stroke="url(#tasselGoldGrad)"
+                      stroke-width="3.2"
+                      fill="none"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M72 0 C72 14 56 20 50 25"
+                      stroke="url(#tasselGoldGrad)"
+                      stroke-width="3.2"
+                      fill="none"
+                      stroke-linecap="round"
+                    />
 
-                      <!-- Cascading Silk Fringe Threads with Dynamic Aerodynamic Flex -->
-                      <g class="fringe-threads-group" [style.transform]="fringeFlexTransform()">
-                        <path d="M44.5 66 C44.5 76 46 79 47 80" stroke="url(#tasselGoldGrad)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                        <path d="M47 66 C47 77 48.5 80 49 81" stroke="url(#tasselGoldGrad)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-                        <path d="M50 66 L50 83" stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M53 66 C53 77 51.5 80 51 81" stroke="url(#tasselGoldGrad)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-                        <path d="M55.5 66 C55.5 76 54 79 53 80" stroke="url(#tasselGoldGrad)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                    <!-- Hanging Tassel Arm (swings smoothly from anchor) -->
+                    <g class="articulated-tassel-arm">
+                      <!-- Top Antique Knot Ring / Rosette -->
+                      <circle cx="50" cy="27" r="5" fill="url(#tasselGoldGrad)"/>
+                      <circle cx="50" cy="27" r="2.4" fill="#180a0c"/>
+                      <!-- Ring highlight collar -->
+                      <ellipse cx="50" cy="32" rx="4.2" ry="2.2" fill="url(#tasselGoldGrad)"/>
+
+                      <!-- Braided Connecting Stem Cord (solidly joins knot collar at y=32 to bell at y=52) -->
+                      <rect x="48" y="31" width="4" height="23" rx="2" fill="url(#cordShadeGrad)"/>
+                      <!-- Textured braid ridges -->
+                      <path d="M48.5 36 L50 37.5 L51.5 36" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
+                      <path d="M48.5 41 L50 42.5 L51.5 41" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
+                      <path d="M48.5 46 L50 47.5 L51.5 46" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
+                      <path d="M48.5 51 L50 52.5 L51.5 51" stroke="#7a4f10" stroke-width="0.8" fill="none" opacity="0.6"/>
+
+                      <!-- Articulated Tassel Bell & Silk Fringe (swings at cord junction) -->
+                      <g #tasselBell class="tassel-bell-group">
+                        <!-- Fluted Golden Tassel Bell Cap -->
+                        <path
+                          d="M45.5 52 C45.5 50.5 54.5 50.5 54.5 52 L57 66 C57 67.5 43 67.5 43 66 Z"
+                          fill="url(#tasselGoldGrad)"
+                        />
+                        <ellipse cx="50" cy="53" rx="4.8" ry="1.8" fill="#fff3c4" opacity="0.8"/>
+                        <ellipse cx="50" cy="65.5" rx="6.8" ry="2.2" fill="#7a4f10" opacity="0.7"/>
+
+                        <!-- Cascading Silk Fringe Threads with Dynamic Aerodynamic Flex -->
+                        <g #fringeThreads class="fringe-threads-group">
+                          <path d="M44.5 66 C44.5 76 46 79 47 80" stroke="url(#tasselGoldGrad)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                          <path d="M47 66 C47 77 48.5 80 49 81" stroke="url(#tasselGoldGrad)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                          <path d="M50 66 L50 83" stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round"/>
+                          <path d="M53 66 C53 77 51.5 80 51 81" stroke="url(#tasselGoldGrad)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                          <path d="M55.5 66 C55.5 76 54 79 53 80" stroke="url(#tasselGoldGrad)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                        </g>
                       </g>
                     </g>
-                  </g>
-                </svg>
+                  </svg>
+                </div>
               </div>
             </div>
 
@@ -273,29 +298,16 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
 
     .golden-glow {
       position: absolute;
-      width: min(90vw, 850px);
-      height: min(90vh, 850px);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(212, 165, 90, 0.25) 0%, rgba(212, 165, 90, 0.1) 45%, transparent 75%);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse 68% 48% at 50% 48%, rgba(212, 165, 90, 0.24) 0%, rgba(212, 165, 90, 0.08) 46%, transparent 74%);
       pointer-events: none;
       z-index: 2;
 
       @media (min-width: 769px) {
-        width: min(90vw, 1100px);
-        height: min(92vh, 1000px);
-        background: radial-gradient(ellipse 65% 60% at 50% 50%, rgba(220, 170, 95, 0.28) 0%, rgba(212, 165, 90, 0.12) 48%, transparent 75%);
+        background: radial-gradient(ellipse 52% 62% at 50% 50%, rgba(220, 170, 95, 0.28) 0%, rgba(212, 165, 90, 0.1) 48%, transparent 74%);
       }
-    }
-
-    .bg-grain {
-      position: absolute;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-      opacity: 0.05;
-      pointer-events: none;
-      z-index: 3;
     }
 
     /* Skip Button */
@@ -378,15 +390,36 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
       justify-content: center;
     }
 
-    /* Paper Reveal Window */
-    .paper-reveal-window {
+    /* 3-Layer Pure GPU Compositor Paper Clipper (Zero clip-path Paint cost) */
+    .paper-clip-top,
+    .paper-clip-bottom,
+    .paper-counter-shift {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      will-change: transform;
+    }
+
+    .paper-clip-top {
       z-index: 10;
-      contain: paint;
-      will-change: clip-path;
+      overflow: hidden;
+    }
+
+    .paper-clip-bottom {
+      overflow: hidden;
+    }
+
+    /* Pure translate3d Rod Movers (no calc(var(--paper-h)) per-frame layout resolution) */
+    .rod-mover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      will-change: transform;
+      transition: opacity 0.25s ease;
     }
 
     /* Rods (Top and Bottom) */
@@ -394,19 +427,37 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
       position: absolute;
       left: 50%;
       width: var(--rod-w);
-      z-index: 20;
+      transform: translate3d(-50%, 0, 0);
       pointer-events: none;
-      transition: opacity 0.3s ease;
-      will-change: transform;
 
       &.rod-top {
-        top: 0;
+        top: calc(var(--overlap) - var(--rod-top-h));
         height: var(--rod-top-h);
       }
 
       &.rod-bottom {
-        bottom: 0;
+        bottom: calc(var(--overlap) - var(--rod-bot-h));
         height: var(--rod-bot-h);
+      }
+
+      /* Soft hardware ambient shadow under wooden spools (zero GPU drop-shadow filter shader) */
+      .rod-ambient-cast {
+        position: absolute;
+        left: 4%;
+        width: 92%;
+        height: 36px;
+        pointer-events: none;
+        z-index: 0;
+
+        &.cast-top {
+          bottom: -14px;
+          background: radial-gradient(ellipse 52% 85% at 50% 45%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 80%);
+        }
+
+        &.cast-bottom {
+          bottom: -16px;
+          background: radial-gradient(ellipse 52% 85% at 50% 45%, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.22) 55%, transparent 80%);
+        }
       }
 
       .rod-roller {
@@ -421,38 +472,67 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
         height: 100%;
         display: block;
         object-fit: fill;
-        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
       }
 
-      /* 3D Parchment Curl Shadows moving synchronously with the rods */
+      /* Rotating cylindrical specular highlight simulating real wood/parchment spool rotation */
+      .roller-spin-clip {
+        position: absolute;
+        top: 12%;
+        bottom: 12%;
+        left: 14.5%;
+        right: 14.5%;
+        overflow: hidden;
+        pointer-events: none;
+        border-radius: 6px;
+        opacity: 0.65;
+      }
+
+      .roller-spin-band {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 22px;
+        top: 0;
+        background: linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(255, 248, 224, 0.35) 50%,
+          transparent 100%
+        );
+        will-change: transform;
+      }
+
+      /* 3D Cylindrical Parchment Curl Shadows + Specular Catchlight Ridge */
       .rod-curl-shadow {
         position: absolute;
         left: 50%;
-        transform: translateX(-50%);
+        transform: translate3d(-50%, 0, 0);
         width: var(--paper-w);
         pointer-events: none;
         z-index: 1;
 
         &.curl-below {
           top: calc(100% - var(--overlap));
-          height: 38px;
+          height: 44px;
           background: linear-gradient(
             to bottom,
-            rgba(15, 6, 2, 0.75) 0%,
-            rgba(35, 15, 6, 0.4) 35%,
-            rgba(50, 22, 10, 0.12) 70%,
+            rgba(12, 4, 1, 0.85) 0%,
+            rgba(34, 14, 5, 0.52) 20%,
+            rgba(255, 244, 214, 0.24) 36%,
+            rgba(56, 24, 10, 0.14) 60%,
             transparent 100%
           );
         }
 
         &.curl-above {
           bottom: calc(100% - var(--overlap));
-          height: 38px;
+          height: 46px;
           background: linear-gradient(
             to top,
-            rgba(15, 6, 2, 0.75) 0%,
-            rgba(35, 15, 6, 0.4) 35%,
-            rgba(50, 22, 10, 0.12) 70%,
+            rgba(12, 4, 1, 0.88) 0%,
+            rgba(34, 14, 5, 0.56) 20%,
+            rgba(255, 244, 214, 0.28) 38%,
+            rgba(56, 24, 10, 0.14) 62%,
             transparent 100%
           );
         }
@@ -536,6 +616,10 @@ type SceneStep = 'loading' | 'rolled' | 'unrolling' | 'text' | 'completed';
   `]
 })
 export class IntroSceneComponent implements OnInit, OnDestroy {
+  @ViewChild('ropeContainer') ropeContainerRef?: ElementRef<HTMLDivElement>;
+  @ViewChild('tasselBell') tasselBellRef?: ElementRef<SVGGElement>;
+  @ViewChild('fringeThreads') fringeThreadsRef?: ElementRef<SVGGElement>;
+
   readonly sceneCompleted = output<void>();
 
   // Scroll interactive inputs
@@ -547,6 +631,8 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
 
   readonly step = signal<SceneStep>('loading');
   readonly unrollProgress = signal<number>(0);
+  readonly unrollSettleY = signal<number>(0);
+  readonly unrollTiltX = signal<number>(0);
 
   private mouseX = 0;
   private mouseY = 0;
@@ -596,46 +682,63 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
     return null;
   });
 
-  readonly paperClipPath = computed(() => {
-    if (this.step() === 'loading' || this.step() === 'rolled') {
-      return 'inset(50% 0 50% 0)';
+  // Normalized top & bottom clip percentages (0..50 on unroll, 0..100 on scroll roll)
+  private readonly clipPercentages = computed(() => {
+    const s = this.step();
+    if (s === 'loading' || s === 'rolled') {
+      return { top: 50, bottom: 50 };
     }
-    if (this.step() === 'unrolling') {
-      const insetY = ((1 - this.unrollProgress()) * 50).toFixed(4);
-      return `inset(${insetY}% 0 ${insetY}% 0)`;
+    if (s === 'unrolling') {
+      const half = (1 - this.unrollProgress()) * 50;
+      return { top: half, bottom: half };
     }
-    if (this.step() === 'completed' && this.scrollRoll() > 0) {
-      return `inset(0% 0% ${(this.scrollRoll() * 100).toFixed(4)}% 0%)`;
+    const roll = this.scrollRoll();
+    if (s === 'completed' && roll > 0) {
+      return { top: 0, bottom: roll * 100 };
     }
-    return null;
+    return { top: 0, bottom: 0 };
   });
 
-  readonly topRodTransform = computed(() => {
-    if (this.step() === 'loading' || this.step() === 'rolled') {
-      return `translate(-50%, calc(-100% + var(--overlap) + (var(--paper-h) / 2)))`;
-    }
-    if (this.step() === 'unrolling') {
-      const offset = (1 - this.unrollProgress()).toFixed(4);
-      return `translate(-50%, calc(-100% + var(--overlap) + ${offset} * (var(--paper-h) / 2)))`;
-    }
-    return `translate(-50%, calc(-100% + var(--overlap)))`;
+  readonly paperTopClipTransform = computed(() => {
+    const top = this.clipPercentages().top;
+    return top === 0 ? 'translate3d(0, 0, 0)' : `translate3d(0, ${top.toFixed(4)}%, 0)`;
   });
 
-  readonly bottomRodTransform = computed(() => {
-    if (this.step() === 'loading' || this.step() === 'rolled') {
-      return `translate(-50%, calc(100% - var(--overlap) - (var(--paper-h) / 2)))`;
-    }
-    if (this.step() === 'unrolling') {
-      const offset = (1 - this.unrollProgress()).toFixed(4);
-      return `translate(-50%, calc(100% - var(--overlap) - ${offset} * (var(--paper-h) / 2)))`;
-    }
-    if (this.step() === 'completed' && this.scrollRoll() > 0) {
-      return `translate(-50%, calc(100% - var(--overlap) - (${this.scrollRoll().toFixed(4)} * var(--paper-h))))`;
-    }
-    return `translate(-50%, calc(100% - var(--overlap)))`;
+  readonly paperBottomClipTransform = computed(() => {
+    const c = this.clipPercentages();
+    const total = c.top + c.bottom;
+    return total === 0 ? 'translate3d(0, 0, 0)' : `translate3d(0, ${(-total).toFixed(4)}%, 0)`;
   });
 
-  // Physical pendulum and elastic simulation for the hanging string/tassel
+  readonly paperCounterTransform = computed(() => {
+    const bottom = this.clipPercentages().bottom;
+    return bottom === 0 ? 'translate3d(0, 0, 0)' : `translate3d(0, ${bottom.toFixed(4)}%, 0)`;
+  });
+
+  readonly topRodMoverTransform = computed(() => {
+    const top = this.clipPercentages().top;
+    return top === 0 ? 'translate3d(0, 0, 0)' : `translate3d(0, ${top.toFixed(4)}%, 0)`;
+  });
+
+  readonly bottomRodMoverTransform = computed(() => {
+    const bottom = this.clipPercentages().bottom;
+    return bottom === 0 ? 'translate3d(0, 0, 0)' : `translate3d(0, ${(-bottom).toFixed(4)}%, 0)`;
+  });
+
+  readonly topSpoolSpinTransform = computed(() => {
+    const p = this.step() === 'unrolling' ? this.unrollProgress() : (this.step() === 'rolled' ? 0 : 1);
+    const cycle = ((p * 3.5) % 1) * 180 - 40;
+    return `translate3d(0, ${cycle.toFixed(1)}%, 0)`;
+  });
+
+  readonly bottomSpoolSpinTransform = computed(() => {
+    const s = this.step();
+    const p = s === 'unrolling' ? this.unrollProgress() : (s === 'completed' ? 1 - this.scrollRoll() : 0);
+    const cycle = ((p * 5.0 + 10) % 1) * 180 - 40;
+    return `translate3d(0, ${cycle.toFixed(1)}%, 0)`;
+  });
+
+  // Physical pendulum and elastic simulation for the hanging string/tassel (direct DOM mutations for 0 Angular overhead)
   private ropeAngle = 0;
   private ropeAngleVel = 0;
   private ropeSecondaryAngle = 0;
@@ -647,42 +750,23 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
   private lastPhysicsTime = 0;
   private physicsAnimId: number | null = null;
 
-  readonly ropeAngleSignal = signal<number>(0);
-  readonly ropeSecondaryAngleSignal = signal<number>(0);
-  readonly ropeStretchSignal = signal<number>(1);
-  readonly ropeUnfurlProgress = signal<number>(0);
-
   readonly ropeOpacity = computed(() => {
     if (this.step() === 'loading' || this.step() === 'rolled') return 0;
     if (this.step() === 'unrolling') {
       const p = this.unrollProgress();
-      if (p <= 0.75) return 0;
-      return Math.min(1, (p - 0.75) / 0.25);
+      if (p <= 0.72) return 0;
+      return Math.min(1, (p - 0.72) / 0.28);
     }
     return 1;
   });
 
-  readonly goldenRopeTransform = computed(() => {
-    const angle = this.ropeAngleSignal();
-    const unfurl = this.ropeUnfurlProgress();
-    const stretch = this.ropeStretchSignal();
-    const stretchY = unfurl * stretch;
-    const stretchX = stretchY > 0.05 ? Math.max(0.65, Math.min(1.35, 1 / Math.sqrt(stretchY))) : 1;
-    return `translateX(-50%) rotate(${angle.toFixed(2)}deg) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)})`;
-  });
-
-  readonly tasselBellTransform = computed(() => {
-    const secondaryAngle = this.ropeSecondaryAngleSignal();
-    return `rotate(${secondaryAngle.toFixed(2)}deg)`;
-  });
-
-  readonly fringeFlexTransform = computed(() => {
-    const diff = this.ropeSecondaryAngleSignal() - this.ropeAngleSignal();
-    const flexSkew = Math.max(-14, Math.min(14, diff * 0.45));
-    return `skewX(${flexSkew.toFixed(2)}deg)`;
-  });
-
-  readonly tiltTransform = computed(() => {
+  readonly stageCombinedTransform = computed(() => {
+    if (this.step() === 'unrolling') {
+      const rx = this.unrollTiltX();
+      const sy = this.unrollSettleY();
+      if (rx === 0 && sy === 0) return '';
+      return `perspective(1200px) rotateX(${rx.toFixed(2)}deg) translate3d(0, ${sy.toFixed(2)}px, 0)`;
+    }
     if (this.step() !== 'completed') {
       return '';
     }
@@ -848,29 +932,51 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
   }
 
   private startUnrollAnimation(): void {
-    const duration = 1500;
+    const duration = 1550;
     const startTime = performance.now();
 
-    const animateFrame = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const t = Math.min(1, elapsed / duration);
-      // Physical cubic ease-out
-      const p = 1 - Math.pow(1 - t, 3);
-      this.unrollProgress.set(p);
+    this.ngZone.runOutsideAngular(() => {
+      const animateFrame = (currentTime: number) => {
+        const elapsed = currentTime - startTime;
+        const t = Math.min(1, elapsed / duration);
 
-      if (t < 1) {
-        this.unrollAnimId = requestAnimationFrame(animateFrame);
-      } else {
-        this.unrollProgress.set(1);
-        this.step.set('text');
-        // Allow text reveal to complete (1200ms) before unlocking scroll
-        this.schedule(() => {
-          this.finishIntro();
-        }, 1200);
-      }
-    };
+        // Weighted physical scroll unseal -> smooth unfurl -> gentle bottom-rod cushion
+        let p: number;
+        if (t < 0.18) {
+          const u = t / 0.18;
+          p = 0.08 * (u * u * (3 - 2 * u));
+        } else {
+          const u = (t - 0.18) / 0.82;
+          p = 0.08 + 0.92 * (1 - Math.pow(1 - u, 3.2));
+        }
 
-    this.unrollAnimId = requestAnimationFrame(animateFrame);
+        // Subtle 3D tilt pitch (leans slightly forward as heavy bottom rod drops open) & micro settle
+        const pitchDeg = Math.sin(t * Math.PI) * 3.8;
+        const settleBounce = t > 0.76 ? Math.sin(((t - 0.76) / 0.24) * Math.PI) * 4.5 : 0;
+
+        this.unrollProgress.set(p);
+        this.unrollTiltX.set(pitchDeg);
+        this.unrollSettleY.set(settleBounce);
+
+        if (t < 1) {
+          this.unrollAnimId = requestAnimationFrame(animateFrame);
+        } else {
+          this.unrollProgress.set(1);
+          this.unrollTiltX.set(0);
+          this.unrollSettleY.set(0);
+          // Natural physical pendulum kick when bottom wooden rod finishes unfurling
+          this.ropeAngleVel += 20;
+          this.ropeStretchVel += 0.9;
+          this.step.set('text');
+          // Match 1200ms with the completed 1.28s handwriting flow
+          this.schedule(() => {
+            this.finishIntro();
+          }, 1250);
+        }
+      };
+
+      this.unrollAnimId = requestAnimationFrame(animateFrame);
+    });
   }
 
   skip(): void {
@@ -880,6 +986,8 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
     }
     this.clearAllTimers();
     this.unrollProgress.set(1);
+    this.unrollTiltX.set(0);
+    this.unrollSettleY.set(0);
     this.finishIntro();
   }
 
@@ -899,10 +1007,10 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
   }
 
   private ngZone = inject(NgZone);
-  private lastRenderedRopeAngle = 0;
-  private lastRenderedSecondaryAngle = 0;
-  private lastRenderedStretch = 1;
-  private lastRenderedUnfurl = 0;
+  private lastRenderedRopeAngle = -999;
+  private lastRenderedSecondaryAngle = -999;
+  private lastRenderedStretch = -999;
+  private lastRenderedUnfurl = -999;
 
   private startPhysicsLoop(): void {
     if (typeof window === 'undefined') return;
@@ -929,8 +1037,8 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
     // 1. Unfurl progress when unrolling
     if (this.step() === 'unrolling') {
       const u = this.unrollProgress();
-      if (u > 0.75) {
-        const target = Math.min(1, (u - 0.75) / 0.25);
+      if (u > 0.72) {
+        const target = Math.min(1, (u - 0.72) / 0.28);
         this.ropeUnfurl += (target - this.ropeUnfurl) * Math.min(1, dt * 14);
       }
     } else if (this.step() === 'text' || this.step() === 'completed') {
@@ -941,6 +1049,10 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
 
     if (this.ropeUnfurl <= 0.01) {
       this.lastScrollRoll = this.scrollRoll();
+      if (this.ropeContainerRef && this.lastRenderedUnfurl !== 0) {
+        this.ropeContainerRef.nativeElement.style.transform = 'translateX(-50%) scale(1, 0)';
+        this.lastRenderedUnfurl = 0;
+      }
       return;
     }
 
@@ -996,17 +1108,29 @@ export class IntroSceneComponent implements OnInit, OnDestroy {
       this.ropeStretch = Math.max(0.85, Math.min(1.35, this.ropeStretch));
     }
 
-    // 8. Update Angular signals only on meaningful delta to prevent continuous change detection churn
+    // 8. Apply compositor transforms directly to DOM nodes outside Angular (0% ChangeDetection overhead)
     const angleDiff = Math.abs(this.ropeAngle - this.lastRenderedRopeAngle);
     const secDiff = Math.abs(this.ropeSecondaryAngle - this.lastRenderedSecondaryAngle);
     const stretchDiff = Math.abs(this.ropeStretch - this.lastRenderedStretch);
     const unfurlDiff = Math.abs(this.ropeUnfurl - this.lastRenderedUnfurl);
 
-    if (angleDiff > 0.05 || secDiff > 0.05 || stretchDiff > 0.005 || unfurlDiff > 0.01) {
-      this.ropeAngleSignal.set(this.ropeAngle);
-      this.ropeSecondaryAngleSignal.set(this.ropeSecondaryAngle);
-      this.ropeStretchSignal.set(this.ropeStretch);
-      this.ropeUnfurlProgress.set(this.ropeUnfurl);
+    if (angleDiff > 0.04 || secDiff > 0.04 || stretchDiff > 0.004 || unfurlDiff > 0.01) {
+      const stretchY = this.ropeUnfurl * this.ropeStretch;
+      const stretchX = stretchY > 0.05 ? Math.max(0.65, Math.min(1.35, 1 / Math.sqrt(stretchY))) : 1;
+
+      if (this.ropeContainerRef) {
+        this.ropeContainerRef.nativeElement.style.transform =
+          `translateX(-50%) rotate(${this.ropeAngle.toFixed(2)}deg) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)})`;
+      }
+      if (this.tasselBellRef) {
+        this.tasselBellRef.nativeElement.style.transform =
+          `rotate(${this.ropeSecondaryAngle.toFixed(2)}deg)`;
+      }
+      if (this.fringeThreadsRef) {
+        const flexSkew = Math.max(-14, Math.min(14, (this.ropeSecondaryAngle - this.ropeAngle) * 0.45));
+        this.fringeThreadsRef.nativeElement.style.transform = `skewX(${flexSkew.toFixed(2)}deg)`;
+      }
+
       this.lastRenderedRopeAngle = this.ropeAngle;
       this.lastRenderedSecondaryAngle = this.ropeSecondaryAngle;
       this.lastRenderedStretch = this.ropeStretch;

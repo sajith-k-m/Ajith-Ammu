@@ -21,6 +21,10 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         fetchpriority="high"
       />
 
+      <!-- 3D Cylindrical Parchment Curvature & Candlelight Shading Layer -->
+      <div class="paper-curvature-lighting" aria-hidden="true"></div>
+      <div class="paper-inner-crease-frame" aria-hidden="true"></div>
+
       <!-- Real HTML Handwritten Text (strictly hidden until unroll finishes) -->
       <div
         class="paper-content"
@@ -37,6 +41,17 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
           <p class="reveal-line line-5">So now, with happy hearts and a whole lot of excitement</p>
         </div>
 
+        <!-- Delicate Sepia Ink Calligraphic Flourish -->
+        <div class="reveal-line line-5 ink-flourish-divider" aria-hidden="true">
+          <svg viewBox="0 0 220 22" class="flourish-svg" fill="none">
+            <path d="M12 11 C42 11, 56 4, 82 11 C94 14, 102 11, 106 11" stroke="rgba(78, 42, 20, 0.55)" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M208 11 C178 11, 164 4, 138 11 C126 14, 118 11, 114 11" stroke="rgba(78, 42, 20, 0.55)" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M110 4 L116 11 L110 18 L104 11 Z" fill="rgba(122, 34, 42, 0.72)"/>
+            <circle cx="94" cy="11" r="1.6" fill="rgba(130, 82, 32, 0.6)"/>
+            <circle cx="126" cy="11" r="1.6" fill="rgba(130, 82, 32, 0.6)"/>
+          </svg>
+        </div>
+
         <!-- Block 2: Caveat Announcement -->
         <div class="text-block block-2">
           <h1 class="reveal-line line-6 names-title">
@@ -47,7 +62,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
                   <linearGradient id="wineHeartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#992332"/>
                     <stop offset="50%" stop-color="#761621"/>
-                    <stop offset="100%" stop-color="#540f17"/>
+                    <stop offset="100%" stop-color="#4e0b13"/>
                   </linearGradient>
                 </defs>
                 <path fill="url(#wineHeartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -58,9 +73,16 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
           <p class="reveal-line line-7 getting-married">Yesss... We are getting married</p>
         </div>
 
-        <!-- Block 3: Caveat Closing -->
+        <!-- Block 3: Caveat Closing + Subtle Wax Emblem -->
         <div class="text-block block-5">
           <p class="reveal-line line-8 sign-off">With love, Ammu &amp; Ajith</p>
+          <div class="reveal-line line-8 bottom-ink-seal" aria-hidden="true">
+            <svg viewBox="0 0 36 14" class="seal-ornament-svg" fill="none">
+              <path d="M2 7 H12 M24 7 H34" stroke="rgba(78, 42, 20, 0.45)" stroke-width="1" stroke-linecap="round"/>
+              <circle cx="18" cy="7" r="3.2" fill="rgba(128, 30, 38, 0.72)"/>
+              <circle cx="18" cy="7" r="1.2" fill="rgba(235, 198, 128, 0.9)"/>
+            </svg>
+          </div>
         </div>
 
       </div>
@@ -80,7 +102,8 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
       height: var(--paper-h);
       aspect-ratio: 664 / 914;
       user-select: text;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
     }
 
     .paper-bg {
@@ -92,6 +115,41 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
       pointer-events: none;
     }
 
+    /* Realistic 3D Cylindrical Curvature & Candlelight Shading across Vellum Sheet */
+    .paper-curvature-lighting {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(38, 16, 6, 0.24) 0%,
+          rgba(75, 38, 16, 0.08) 7%,
+          rgba(255, 248, 232, 0.08) 24%,
+          rgba(255, 252, 242, 0.16) 50%,
+          rgba(255, 248, 232, 0.08) 76%,
+          rgba(75, 38, 16, 0.08) 93%,
+          rgba(38, 16, 6, 0.24) 100%
+        ),
+        radial-gradient(
+          ellipse 78% 72% at 50% 44%,
+          rgba(255, 250, 235, 0.14) 0%,
+          rgba(160, 110, 56, 0.06) 65%,
+          rgba(42, 18, 6, 0.2) 100%
+        );
+    }
+
+    /* Fine aged letterpress edge shadow inside the scroll border */
+    .paper-inner-crease-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      box-shadow:
+        inset 3px 0 8px rgba(38, 16, 6, 0.25),
+        inset -3px 0 8px rgba(38, 16, 6, 0.25);
+    }
 
     /* Text Container & Positioning - framed within the baroque flourishes */
     .paper-content {
@@ -103,14 +161,16 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
       justify-content: space-between;
       align-items: center;
       text-align: center;
-      padding: 9% 11% 8.5% 11%;
-      color: #24130c;
-      text-shadow: 0 0.5px 1px rgba(255, 245, 220, 0.45);
+      padding: 8.5% 11% 7% 11%;
+      color: #271209;
+      text-shadow:
+        0 0.7px 0 rgba(255, 246, 224, 0.52),
+        0 0 1px rgba(42, 16, 6, 0.18);
       box-sizing: border-box;
       pointer-events: auto;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.3s ease-in, visibility 0.3s;
+      transition: opacity 0.25s ease-in, visibility 0.25s;
       text-wrap: balance;
 
       &.show-content {
@@ -124,6 +184,36 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+
+    /* Delicate Calligraphic Flourish & Seal */
+    .ink-flourish-divider {
+      width: 56%;
+      max-width: 220px;
+      margin: -1.5% 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+
+      .flourish-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+    }
+
+    .bottom-ink-seal {
+      margin-top: 2px;
+      width: 36px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+
+      .seal-ornament-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
     }
 
     /* Common handwriting style */
@@ -144,7 +234,6 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         width: 0.74em;
         height: 0.74em;
         display: block;
-        filter: drop-shadow(0 1.2px 2px rgba(60, 10, 15, 0.35));
       }
     }
 
@@ -164,6 +253,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         font-size: clamp(32px, 11cqw, 60px);
         font-weight: 700;
         line-height: 1.05;
+        color: #210e07;
       }
 
       .getting-married {
@@ -186,44 +276,41 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
       }
     }
 
-    /* Line-by-Line Reveal Animations */
+    /* 100% GPU Compositor Line-by-Line Ink Flow Reveal (Zero clip-path Paint cost) */
     .reveal-line {
-      clip-path: inset(0 100% 0 0);
       opacity: 0;
+      transform: translate3d(-4px, 6px, 0);
     }
 
     .paper-container.text-visible:not(.animate-text) .reveal-line {
-      clip-path: inset(0 0% 0 0);
       opacity: 1;
-      transition: opacity 0.4s ease-out;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.35s ease-out, transform 0.35s ease-out;
     }
 
     .paper-container.animate-text .reveal-line {
-      animation: handwritingReveal 0.42s cubic-bezier(0.35, 0, 0.25, 1) forwards;
-      will-change: clip-path, opacity;
+      animation: handwritingReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
     }
 
     .paper-container.animate-text {
       .line-1 { animation-delay: 0.00s; }
-      .line-2 { animation-delay: 0.15s; }
-      .line-3 { animation-delay: 0.30s; }
-      .line-4 { animation-delay: 0.45s; }
-      .line-5 { animation-delay: 0.60s; }
-      .line-6 { animation-delay: 0.80s; }
-      .line-7 { animation-delay: 1.00s; }
-      .line-8 { animation-delay: 1.25s; }
+      .line-2 { animation-delay: 0.11s; }
+      .line-3 { animation-delay: 0.22s; }
+      .line-4 { animation-delay: 0.33s; }
+      .line-5 { animation-delay: 0.44s; }
+      .line-6 { animation-delay: 0.58s; }
+      .line-7 { animation-delay: 0.72s; }
+      .line-8 { animation-delay: 0.86s; }
     }
 
     @keyframes handwritingReveal {
       0% {
-        clip-path: inset(0 100% 0 0);
+        transform: translate3d(-6px, 7px, 0);
         opacity: 0;
       }
-      10% {
-        opacity: 1;
-      }
       100% {
-        clip-path: inset(0 0% 0 0);
+        transform: translate3d(0, 0, 0);
         opacity: 1;
       }
     }
