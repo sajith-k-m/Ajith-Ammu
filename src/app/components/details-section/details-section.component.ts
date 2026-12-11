@@ -716,7 +716,7 @@ interface Blessing {
       </div>
 
       <!-- Section 5: The Sacred Muhurtham & Event Details -->
-      <div class="ceremony-details-section reveal-item">
+      <div id="ceremony-functions" class="ceremony-details-section reveal-item">
         <div
           class="ceremony-card spotlight-card"
           (mousemove)="onCardTilt($event, ceremonyRef)"
@@ -990,11 +990,11 @@ interface Blessing {
         </div>
       </div>
 
-      <!-- Section 8.5: Scroll-Driven "OUR PROMISE" Split Choreography (Before Final Crest Logo) -->
+      <!-- Section 8.5: Scroll-Driven "OUR" -> Functions / Photos Choreography (Before Final Crest Logo) -->
       <section
         #promiseRunway
         class="our-promise-runway"
-        aria-label="Our Promise"
+        aria-label="Our Functions and Photos"
       >
         <div class="promise-sticky-stage">
           <!-- Subtle circular medallion motif peeking during split & row hover -->
@@ -1015,50 +1015,43 @@ interface Blessing {
           </div>
 
           <div class="promise-composition-frame">
-            <!-- Flanking Split Headline Words: start centered together ("OUR PROMISE"), split Left & Right -->
+            <!-- Hero Scroll Word: "OUR" rises to exact center, then glides to the right -->
             <div #promiseWordsRow class="promise-words-row">
-              <span #promiseLeftWord class="promise-split-word word-left">OUR</span>
-              <span #promiseRightWord class="promise-split-word word-right">PROMISE</span>
+              <span #promiseOurWord class="promise-split-word word-our">OUR</span>
             </div>
 
-            <!-- Centered Vertical Hairline-Framed Pillars (Rise up cleanly into the split gap) -->
+            <!-- Revealed Hairline-Framed Links: Functions & Photos -->
             <div #promiseCenterCol class="promise-center-column">
-              <div
+              <button
                 #promiseRow1
+                type="button"
                 class="promise-pillar-row has-top-rule"
                 (mouseenter)="hoveredPillar.set(0)"
                 (mouseleave)="hoveredPillar.set(null)"
+                (click)="scrollToFunctions()"
               >
-                <span class="pillar-label">TWO HEARTS</span>
-              </div>
+                <span class="pillar-label">FUNCTIONS</span>
+              </button>
 
-              <div
+              <a
                 #promiseRow2
+                routerLink="/photos"
                 class="promise-pillar-row"
                 (mouseenter)="hoveredPillar.set(1)"
                 (mouseleave)="hoveredPillar.set(null)"
               >
-                <span class="pillar-label">ONE LIFETIME</span>
-              </div>
+                <span class="pillar-label">PHOTOS</span>
+              </a>
 
-              <div
-                #promiseRow3
-                class="promise-pillar-row"
-                (mouseenter)="hoveredPillar.set(2)"
-                (mouseleave)="hoveredPillar.set(null)"
-              >
-                <span class="pillar-label">ENDLESS LOVE</span>
+              <div #promiseCtaWrap class="promise-cta-wrap">
+                <button
+                  type="button"
+                  class="promise-pill-btn"
+                  (click)="scrollToRsvp()"
+                >
+                  <span>CONFIRM YOUR RSVP</span>
+                </button>
               </div>
-            </div>
-
-            <div #promiseCtaWrap class="promise-cta-wrap">
-              <button
-                type="button"
-                class="promise-pill-btn"
-                (click)="scrollToRsvp()"
-              >
-                <span>CONFIRM YOUR RSVP</span>
-              </button>
             </div>
           </div>
         </div>
@@ -3623,10 +3616,14 @@ interface Blessing {
 
     .promise-pillar-row {
       width: 100%;
-      padding: 15px 12px;
+      display: block;
+      background: transparent;
+      border: none;
       border-bottom: 1px solid rgba(145, 92, 42, 0.28);
+      padding: 16px 12px;
       text-align: center;
-      cursor: default;
+      text-decoration: none;
+      cursor: pointer;
       opacity: 0;
       transform: translate3d(0, 74px, 0);
       will-change: transform, opacity;
@@ -3722,9 +3719,10 @@ interface Blessing {
       }
 
       .promise-pill-btn {
-        padding: 9px 22px;
-        font-size: 10px;
-        letter-spacing: 0.16em;
+        padding: 9px 18px;
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+        white-space: nowrap;
       }
     }
 
@@ -4101,12 +4099,10 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   @ViewChild('promiseRunway') private promiseRunwayRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseHalo') private promiseHaloRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseWordsRow') private promiseWordsRowRef?: ElementRef<HTMLElement>;
-  @ViewChild('promiseLeftWord') private promiseLeftWordRef?: ElementRef<HTMLElement>;
-  @ViewChild('promiseRightWord') private promiseRightWordRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseOurWord') private promiseOurWordRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseCenterCol') private promiseCenterColRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow1') private promiseRow1Ref?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow2') private promiseRow2Ref?: ElementRef<HTMLElement>;
-  @ViewChild('promiseRow3') private promiseRow3Ref?: ElementRef<HTMLElement>;
   @ViewChild('promiseCtaWrap') private promiseCtaWrapRef?: ElementRef<HTMLElement>;
 
   private promiseObserver: IntersectionObserver | null = null;
@@ -4114,8 +4110,8 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   private promiseInView = false;
   private promiseScrollUnlisten: (() => void) | null = null;
   private promiseResizeUnlisten: (() => void) | null = null;
-  private cachedLeftShift = -220;
-  private cachedRightShift = 220;
+  private cachedOurRightShift = 165;
+  private cachedColLeftShift = -75;
   private currentProgress = 0;
   private targetProgress = 0;
   private currentEntryReveal = 0;
@@ -4221,6 +4217,14 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   scrollToRsvp(): void {
     if (typeof document === 'undefined') return;
     const el = document.getElementById('rsvp-missive');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  scrollToFunctions(): void {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('ceremony-functions');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -4332,40 +4336,31 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   private measureSplitOffsets(): void {
-    const leftEl = this.promiseLeftWordRef?.nativeElement;
-    const rightEl = this.promiseRightWordRef?.nativeElement;
+    const ourEl = this.promiseOurWordRef?.nativeElement;
     const centerEl = this.promiseCenterColRef?.nativeElement;
-    const wordsRow = this.promiseWordsRowRef?.nativeElement;
     const runwayEl = this.promiseRunwayRef?.nativeElement;
-    if (!leftEl || !rightEl || !centerEl || !wordsRow || typeof window === 'undefined') return;
+    if (!ourEl || !centerEl || typeof window === 'undefined') return;
 
-    const w1 = leftEl.offsetWidth || 100;
-    const w2 = rightEl.offsetWidth || 200;
-    const centerW = centerEl.offsetWidth || 260;
+    const wOur = ourEl.offsetWidth || 100;
+    const colW = centerEl.offsetWidth || 260;
     const stageW = Math.min(runwayEl?.offsetWidth || window.innerWidth, window.innerWidth || 1200);
-    const fontSize = parseFloat(window.getComputedStyle(wordsRow).fontSize) || 44;
-    const initialGap = fontSize * 0.34;
-    const totalW = w1 + initialGap + w2;
 
-    // Fit evenly beside center column without clipping runway or viewport edges
-    const maxSafeSideGap = Math.max(8, (stageW - centerW - Math.max(w1, w2) * 2) / 2 - 14);
-    const desiredSideGap = stageW < 720 ? Math.min(16, maxSafeSideGap) : Math.min(48, maxSafeSideGap);
+    const maxSafeGap = Math.max(12, stageW - colW - wOur - 28);
+    const desiredGap = stageW < 720 ? Math.min(20, maxSafeGap) : Math.min(48, maxSafeGap);
 
-    const initialLeftRightEdge = -(totalW / 2) + w1;
-    const initialRightLeftEdge = -(totalW / 2) + w1 + initialGap;
-
-    this.cachedLeftShift = -(centerW / 2 + desiredSideGap) - initialLeftRightEdge;
-    this.cachedRightShift = +(centerW / 2 + desiredSideGap) - initialRightLeftEdge;
+    // Center the final composed pair ([Functions / Photos] + [OUR]) cleanly on screen
+    const totalComposedW = colW + desiredGap + wOur;
+    this.cachedColLeftShift = -(totalComposedW / 2) + colW / 2;
+    this.cachedOurRightShift = -(totalComposedW / 2) + colW + desiredGap + wOur / 2;
   }
 
   private applyPromiseTransforms(p: number, entryReveal: number): void {
     const wordsRow = this.promiseWordsRowRef?.nativeElement;
-    const leftEl = this.promiseLeftWordRef?.nativeElement;
-    const rightEl = this.promiseRightWordRef?.nativeElement;
+    const ourEl = this.promiseOurWordRef?.nativeElement;
+    const centerCol = this.promiseCenterColRef?.nativeElement;
     const haloEl = this.promiseHaloRef?.nativeElement;
     const row1 = this.promiseRow1Ref?.nativeElement;
     const row2 = this.promiseRow2Ref?.nativeElement;
-    const row3 = this.promiseRow3Ref?.nativeElement;
     const ctaWrap = this.promiseCtaWrapRef?.nativeElement;
 
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -4379,34 +4374,32 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     };
 
     const entryT = easeOutCubic(entryReveal);
-    // Split opens early (0.08 -> 0.44) so side words clear center before pillars rise
-    const splitT = smoothstep((p - 0.08) / 0.36);
+    // Stage 2: once "OUR" reaches center, it glides smoothly to the right (p = 0.08 -> 0.44)
+    const moveRightT = smoothstep((p - 0.08) / 0.36);
 
     if (wordsRow) {
       wordsRow.style.opacity = entryT.toFixed(3);
       wordsRow.style.transform = `translate3d(0, ${((1 - entryT) * 26).toFixed(1)}px, 0)`;
     }
 
-    const sideAlpha = (1 - 0.56 * splitT).toFixed(3);
-    if (leftEl) {
-      leftEl.style.transform = `translate3d(${(this.cachedLeftShift * splitT).toFixed(1)}px, 0, 0)`;
-      leftEl.style.opacity = sideAlpha;
+    if (ourEl) {
+      ourEl.style.transform = `translate3d(${(this.cachedOurRightShift * moveRightT).toFixed(1)}px, 0, 0)`;
+      ourEl.style.opacity = (1 - 0.54 * moveRightT).toFixed(3);
     }
-    if (rightEl) {
-      rightEl.style.transform = `translate3d(${(this.cachedRightShift * splitT).toFixed(1)}px, 0, 0)`;
-      rightEl.style.opacity = sideAlpha;
+
+    if (centerCol) {
+      centerCol.style.transform = `translate3d(${this.cachedColLeftShift.toFixed(1)}px, 0, 0)`;
     }
 
     if (haloEl && !haloEl.classList.contains('hover-bloom')) {
-      const haloAlpha = Math.sin(clamp01(splitT * 1.15) * Math.PI) * 0.14 + splitT * 0.05;
+      const haloAlpha = Math.sin(clamp01(moveRightT * 1.15) * Math.PI) * 0.14 + moveRightT * 0.05;
       haloEl.style.opacity = haloAlpha.toFixed(3);
-      haloEl.style.transform = `translate3d(0, 0, 0) scale(${(0.84 + 0.16 * splitT).toFixed(3)})`;
+      haloEl.style.transform = `translate3d(${(this.cachedColLeftShift * 0.5).toFixed(1)}px, 0, 0) scale(${(0.84 + 0.16 * moveRightT).toFixed(3)})`;
     }
 
     const r1 = easeOutCubic((p - 0.24) / 0.26);
-    const r2 = easeOutCubic((p - 0.33) / 0.26);
-    const r3 = easeOutCubic((p - 0.42) / 0.26);
-    const ctaT = easeOutCubic((p - 0.60) / 0.22);
+    const r2 = easeOutCubic((p - 0.36) / 0.26);
+    const ctaT = easeOutCubic((p - 0.54) / 0.22);
 
     if (row1) {
       row1.style.opacity = r1.toFixed(3);
@@ -4414,11 +4407,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     }
     if (row2) {
       row2.style.opacity = r2.toFixed(3);
-      row2.style.transform = `translate3d(0, ${((1 - r2) * 84).toFixed(1)}px, 0)`;
-    }
-    if (row3) {
-      row3.style.opacity = r3.toFixed(3);
-      row3.style.transform = `translate3d(0, ${((1 - r3) * 96).toFixed(1)}px, 0)`;
+      row2.style.transform = `translate3d(0, ${((1 - r2) * 86).toFixed(1)}px, 0)`;
     }
     if (ctaWrap) {
       ctaWrap.style.opacity = ctaT.toFixed(3);
