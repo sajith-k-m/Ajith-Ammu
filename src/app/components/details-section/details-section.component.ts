@@ -14,7 +14,6 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { INVITE_CONFIG } from '../../invite.config';
 import { CelebrationAudioService } from '../../services/celebration-audio.service';
@@ -29,18 +28,10 @@ interface PhotoItem {
   aspect: 'portrait' | 'landscape' | 'square';
 }
 
-interface Blessing {
-  id: number;
-  name: string;
-  message: string;
-  reaction: string;
-  dateStr: string;
-}
-
 @Component({
   selector: 'app-details-section',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SaveTheDatePhoneComponent],
+  imports: [CommonModule, RouterLink, SaveTheDatePhoneComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="luxury-details-container" aria-label="Event Details, Countdown & Gallery">
@@ -244,244 +235,16 @@ interface Blessing {
 
         <div class="velocity-track track-2">
           <div class="track-inner">
-            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ 24-DISH KERALA SADHYA ✦ TWO SOULS UNITED ✦ SAVING THE AUSPICIOUS DATE ✦ ETERNAL DEVOTION ✦</span>
-            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ 24-DISH KERALA SADHYA ✦ TWO SOULS UNITED ✦ SAVING THE AUSPICIOUS DATE ✦ ETERNAL DEVOTION ✦</span>
+            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ TWO SOULS UNITED ✦ SAVING THE AUSPICIOUS DATE ✦ ETERNAL DEVOTION ✦</span>
+            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ TWO SOULS UNITED ✦ SAVING THE AUSPICIOUS DATE ✦ ETERNAL DEVOTION ✦</span>
           </div>
         </div>
 
         <div class="ribbon-glow-line bottom-line"></div>
       </div>
 
-      <!-- Section 3: Redesigned Action Suite (Imperial Wax-Sealed RSVP Missive & Cathedral Sanctuary) -->
+      <!-- Section 3: Cathedral Sanctuary Venue & Navigation -->
       <div class="action-suite-grid reveal-item">
-        
-        <!-- Imperial Wax-Sealed RSVP Missive Card -->
-        <div
-          id="rsvp-missive"
-          class="suite-card rsvp-suite-card wax-sealed-card spotlight-card"
-          (mousemove)="onCardTilt($event, rsvpRef)"
-          (mouseleave)="onCardLeave(rsvpRef)"
-          #rsvpRef
-        >
-          <!-- ReactBits Spotlight, Glare & Border Beam -->
-          <div class="card-spotlight-layer" aria-hidden="true"></div>
-          <div class="card-glare-overlay" aria-hidden="true"></div>
-          <div class="border-beam-ring" aria-hidden="true"></div>
-
-          <!-- 3D Sculpted Royal Wax Seal & Silk Ribbon Tails -->
-          <div class="wax-seal-ornament" aria-hidden="true">
-            <div class="wax-seal-ribbons">
-              <span class="wax-ribbon ribbon-left"></span>
-              <span class="wax-ribbon ribbon-right"></span>
-            </div>
-            <div class="wax-seal-stamp">
-              <div class="wax-outer-rim"></div>
-              <div class="wax-inner-bed">
-                <svg viewBox="0 0 44 44" class="wax-crest-svg">
-                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255, 235, 180, 0.7)" stroke-width="1" stroke-dasharray="2 1.5"/>
-                  <text x="22" y="27" text-anchor="middle" class="wax-monogram">A&amp;A</text>
-                </svg>
-              </div>
-              <div class="wax-gloss-highlight"></div>
-            </div>
-          </div>
-
-          <div class="suite-badge emerald-badge">
-            <svg viewBox="0 0 24 24" class="badge-icon" fill="currentColor">
-              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2Z" fill="currentColor"/>
-            </svg>
-            <span>{{ isRsvpSubmitted() ? 'RSVP Confirmed' : 'Imperial Protocol & RSVP' }}</span>
-          </div>
-
-          <h3 class="suite-title shiny-text">Will You Grace Us With Your Presence?</h3>
-
-          <!-- Form View (when not yet submitted or when editing) -->
-          @if (!isRsvpSubmitted()) {
-            <p class="suite-desc">Kindly record your royal response so we may reserve your seats for the auspicious muhurtham and traditional Kerala Sadhya.</p>
-
-            <form class="rsvp-inline-form" (ngSubmit)="submitRsvp()">
-              
-              <!-- Royal Hairline Name Input -->
-              <div class="imperial-field-group">
-                <label class="imperial-field-label">Honored Guest / Family Name *</label>
-                <div class="hairline-input-wrap">
-                  <input
-                    type="text"
-                    class="imperial-hairline-input"
-                    [(ngModel)]="rsvpName"
-                    name="rsvpName"
-                    placeholder="e.g. Rahul &amp; Sneha"
-                    maxlength="50"
-                    required
-                  />
-                  <span class="hairline-glow-bar" aria-hidden="true"></span>
-                </div>
-                @if (rsvpError()) {
-                  <span class="field-error">{{ rsvpError() }}</span>
-                }
-              </div>
-
-              <!-- Attendance Velvet Badges -->
-              <div class="imperial-field-group">
-                <label class="imperial-field-label">Ceremonial Attendance</label>
-                <div class="velvet-badge-toggle">
-                  <button
-                    type="button"
-                    class="velvet-badge-btn emerald-velvet"
-                    [class.active]="rsvpAttendance() === 'attending'"
-                    (click)="rsvpAttendance.set('attending')"
-                  >
-                    <span class="velvet-icon">👑</span>
-                    <span class="velvet-text">Graciously Attending</span>
-                    <span class="velvet-glow-border" aria-hidden="true"></span>
-                  </button>
-                  <button
-                    type="button"
-                    class="velvet-badge-btn rose-velvet"
-                    [class.active]="rsvpAttendance() === 'regret'"
-                    (click)="rsvpAttendance.set('regret')"
-                  >
-                    <span class="velvet-icon">🕊️</span>
-                    <span class="velvet-text">Sending Royal Blessings</span>
-                    <span class="velvet-glow-border" aria-hidden="true"></span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Sovereign Minted Gold Coin Guest Counters (Shown when attending) -->
-              @if (rsvpAttendance() === 'attending') {
-                <div class="imperial-field-group">
-                  <div class="count-label-row">
-                    <label class="imperial-field-label">Number of Royal Seats Reserved</label>
-                    <span class="seat-count-tag">{{ rsvpGuestCount() }} {{ rsvpGuestCount() === 1 ? 'Guest Seat' : 'Guest Seats' }}</span>
-                  </div>
-                  <div class="sovereign-coins-row">
-                    @for (count of [1, 2, 3, 4, 5]; track count) {
-                      <button
-                        type="button"
-                        class="sovereign-coin-btn"
-                        [class.active]="rsvpGuestCount() === count"
-                        (click)="rsvpGuestCount.set(count)"
-                        [attr.aria-label]="count === 5 ? '5 or more guests' : count + ' guests'"
-                      >
-                        <span class="coin-rim" aria-hidden="true"></span>
-                        <span class="coin-face">
-                          <span class="coin-num">{{ count === 5 ? '5+' : count }}</span>
-                        </span>
-                        <span class="coin-sub">{{ count === 1 ? 'Guest' : (count === 5 ? 'Seats' : 'Guests') }}</span>
-                      </button>
-                    }
-                  </div>
-                </div>
-              }
-
-              <!-- Royal Hairline Note Input -->
-              <div class="imperial-field-group">
-                <label class="imperial-field-label">Personal Blessing to Ajith &amp; Ammu (Optional)</label>
-                <div class="hairline-input-wrap">
-                  <input
-                    type="text"
-                    class="imperial-hairline-input"
-                    [(ngModel)]="rsvpNote"
-                    name="rsvpNote"
-                    placeholder="e.g. Can't wait to celebrate your forever!"
-                    maxlength="120"
-                  />
-                  <span class="hairline-glow-bar" aria-hidden="true"></span>
-                </div>
-              </div>
-
-              <!-- Grand Emerald Velvet WhatsApp CTA with ReactBits StarBorder -->
-              <div class="rsvp-submit-actions">
-                <div class="grand-cta-border-wrap">
-                  <div class="star-border-beam" aria-hidden="true"></div>
-                  <button
-                    type="submit"
-                    class="grand-emerald-cta-btn specular-btn"
-                    [disabled]="isSubmittingRsvp()"
-                    (mousemove)="onBtnMouseMove($event, submitRsvpRef)"
-                    (mouseleave)="onBtnMouseLeave(submitRsvpRef)"
-                    #submitRsvpRef
-                  >
-                    <div class="btn-shine-sweep" aria-hidden="true"></div>
-                    <svg viewBox="0 0 24 24" class="wa-btn-icon" fill="currentColor">
-                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2Z" fill="currentColor"/>
-                    </svg>
-                    <span class="cta-text">{{ isSubmittingRsvp() ? 'Recording Royal RSVP...' : 'Confirm Attendance via WhatsApp ✨' }}</span>
-                  </button>
-                </div>
-
-                <!-- Live Parchment Message Preview -->
-                <div class="live-scroll-preview">
-                  <div class="preview-badge">
-                    <span class="preview-dot"></span>
-                    <span>Live WhatsApp Dispatch Preview</span>
-                  </div>
-                  <div class="preview-quote-box">
-                    <p class="preview-text">
-                      &ldquo;✨ <strong>WEDDING RSVP — AJITH &amp; AMMU</strong> ✨<br>
-                      👤 Guest: <em>{{ rsvpName ? rsvpName : '[Your Gracious Name]' }}</em><br>
-                      👑 Attendance: <em>{{ rsvpAttendance() === 'attending' ? ('Joyfully Attending (' + rsvpGuestCount() + (rsvpGuestCount() === 1 ? ' Guest)' : ' Guests)')) : 'Sending Warm Love & Blessings from Afar' }}</em>
-                      @if (rsvpNote) {
-                        <br>💬 Note: <em>&ldquo;{{ rsvpNote }}&rdquo;</em>
-                      }
-                      &rdquo;
-                    </p>
-                  </div>
-                </div>
-
-                <a
-                  [href]="defaultWhatsappUrl()"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="quick-tap-rsvp-link"
-                >
-                  Or quick 1-tap direct WhatsApp message &rsaquo;
-                </a>
-              </div>
-
-            </form>
-          } @else {
-            <!-- Submitted State View -->
-            <div class="rsvp-confirmed-panel">
-              <div class="confirmed-header">
-                <div class="confirmed-check-icon">✓</div>
-                <div>
-                  <h4 class="confirmed-title">Royal RSVP Recorded!</h4>
-                  <p class="confirmed-subtitle">Thank you, {{ rsvpName }}</p>
-                </div>
-              </div>
-
-              <div class="confirmed-summary-box">
-                <div class="summary-line">
-                  <span class="sum-label">Status:</span>
-                  <span class="sum-val">{{ rsvpAttendance() === 'attending' ? '👑 Joyfully Attending' : '🕊️ Sending Love from Afar' }}</span>
-                </div>
-                @if (rsvpAttendance() === 'attending') {
-                  <div class="summary-line">
-                    <span class="sum-label">Seats:</span>
-                    <span class="sum-val">{{ rsvpGuestCount() }} {{ rsvpGuestCount() === 1 ? 'Guest Seat Reserved' : 'Guest Seats Reserved' }}</span>
-                  </div>
-                }
-                @if (rsvpNote) {
-                  <div class="summary-line">
-                    <span class="sum-label">Note:</span>
-                    <span class="sum-val">&ldquo;{{ rsvpNote }}&rdquo;</span>
-                  </div>
-                }
-              </div>
-
-              <div class="confirmed-action-row">
-                <button type="button" class="resend-wa-btn" (click)="submitRsvp()">
-                  <span>Resend via WhatsApp</span>
-                </button>
-                <button type="button" class="edit-rsvp-btn" (click)="editRsvp()">
-                  <span>Edit Response &rsaquo;</span>
-                </button>
-              </div>
-            </div>
-          }
-        </div>
 
         <!-- Cathedral Sanctuary Venue & Navigation Card -->
         <div
@@ -511,7 +274,7 @@ interface Blessing {
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
-            <span>Ceremony Venue &bull; 8.9989&deg; N, 76.7725&deg; E</span>
+            <span>Ceremony Venue</span>
           </div>
 
           <h3 class="suite-title shiny-text">St. Paul's Auditorium</h3>
@@ -523,10 +286,6 @@ interface Blessing {
             <div class="venue-hl-row">
               <span class="hl-badge">10:15 AM</span>
               <span class="hl-desc">Sacred Thali Kettu &amp; Wedding Muhurtham</span>
-            </div>
-            <div class="venue-hl-row">
-              <span class="hl-badge">12:30 PM</span>
-              <span class="hl-desc">Grand 24-Dish Kerala Wedding Sadhya Feast</span>
             </div>
             <div class="venue-hl-row">
               <span class="hl-badge">SANCTUARY</span>
@@ -572,7 +331,7 @@ interface Blessing {
             </div>
 
             <button type="button" class="copy-address-btn" (click)="copyAddress()">
-              <span>{{ addressCopied() ? '✓ Coordinates Copied!' : 'Copy Venue Address' }}</span>
+              <span>{{ addressCopied() ? '✓ Address Copied!' : 'Copy Venue Address' }}</span>
             </button>
           </div>
         </div>
@@ -783,218 +542,6 @@ interface Blessing {
         </div>
       </div>
 
-      <!-- Section 6: Celebration Itinerary / Schedule of the Day -->
-      <div class="itinerary-section reveal-item">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">ORDER OF CELEBRATION</span>
-          <h2 class="section-heading">The Day's Journey</h2>
-          <p class="section-subtext">A celebration woven with love, sacred customs &amp; joy</p>
-        </div>
-
-        <div class="timeline-container">
-          <div class="timeline-line" aria-hidden="true"></div>
-
-          <div class="timeline-item left-item">
-            <div class="timeline-dot">
-              <span class="inner-dot"></span>
-            </div>
-            <div class="timeline-content">
-              <span class="time-badge">09:30 AM</span>
-              <h4 class="node-title">Royal Welcome &amp; Panineer</h4>
-              <p class="node-desc">Traditional welcoming with fragrant panineer, sandalwood paste &amp; live melody.</p>
-            </div>
-          </div>
-
-          <div class="timeline-item right-item">
-            <div class="timeline-dot special-gold-dot">
-              <span class="inner-dot"></span>
-            </div>
-            <div class="timeline-content highlight-content">
-              <span class="time-badge gold-time">10:15 AM</span>
-              <h4 class="node-title">Auspicious Wedding Muhurtham</h4>
-              <p class="node-desc">The sacred exchange of vows, tying of the sacred knot &amp; garlanding ceremony.</p>
-            </div>
-          </div>
-
-          <div class="timeline-item left-item">
-            <div class="timeline-dot">
-              <span class="inner-dot"></span>
-            </div>
-            <div class="timeline-content">
-              <span class="time-badge">11:45 AM</span>
-              <h4 class="node-title">Blessings &amp; Royal Portraits</h4>
-              <p class="node-desc">Family blessings, photography with friends &amp; capturing unforgettable memories.</p>
-            </div>
-          </div>
-
-          <div class="timeline-item right-item">
-            <div class="timeline-dot">
-              <span class="inner-dot"></span>
-            </div>
-            <div class="timeline-content">
-              <span class="time-badge">12:30 PM</span>
-              <h4 class="node-title">The Grand Traditional Sadhya</h4>
-              <p class="node-desc">A lavish multi-course Kerala wedding feast served with authentic payasam.</p>
-            </div>
-          </div>
-
-          <div class="timeline-item left-item">
-            <div class="timeline-dot">
-              <span class="inner-dot"></span>
-            </div>
-            <div class="timeline-content">
-              <span class="time-badge">02:30 PM</span>
-              <h4 class="node-title">Joyous Celebrations &amp; Send-Off</h4>
-              <p class="node-desc">Sweet goodbyes, warm hugs &amp; beginning our new journey as husband and wife.</p>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Section 7: Love Story Milestones -->
-      <div class="story-milestones-section reveal-item">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">OUR PATHWAY TO FOREVER</span>
-          <h2 class="section-heading">How Two Worlds Met</h2>
-        </div>
-
-        <div class="story-cards-grid">
-          <div
-            class="story-card spotlight-card"
-            (mousemove)="onCardTilt($event, s1)"
-            (mouseleave)="onCardLeave(s1)"
-            #s1
-          >
-            <div class="card-spotlight-layer" aria-hidden="true"></div>
-            <div class="card-glare-overlay" aria-hidden="true"></div>
-            <div class="story-chapter-num">CHAPTER I</div>
-            <h4 class="story-heading shiny-text">The Unplanned Hello</h4>
-            <p class="story-text">What started as a simple conversation turned into endless hours of laughing, understanding each other's quirks, and realizing some people just feel like home.</p>
-          </div>
-
-          <div
-            class="story-card spotlight-card"
-            (mousemove)="onCardTilt($event, s2)"
-            (mouseleave)="onCardLeave(s2)"
-            #s2
-          >
-            <div class="card-spotlight-layer" aria-hidden="true"></div>
-            <div class="card-glare-overlay" aria-hidden="true"></div>
-            <div class="story-chapter-num">CHAPTER II</div>
-            <h4 class="story-heading shiny-text">A Thousand Little Moments</h4>
-            <p class="story-text">From celebrating the smallest wins to standing strong through every storm, every cup of tea and late-night chat brought our souls closer together.</p>
-          </div>
-
-          <div
-            class="story-card spotlight-card"
-            (mousemove)="onCardTilt($event, s3)"
-            (mouseleave)="onCardLeave(s3)"
-            #s3
-          >
-            <div class="card-spotlight-layer" aria-hidden="true"></div>
-            <div class="card-glare-overlay" aria-hidden="true"></div>
-            <div class="story-chapter-num">CHAPTER III</div>
-            <h4 class="story-heading shiny-text">The Forever Promise</h4>
-            <p class="story-text">Surrounded by love and dreams of tomorrow, we chose each other. Not just for today, but for every sunrise and starlit night that follows.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 8: Interactive Blessings & Guestbook Wall -->
-      <div class="guestbook-section reveal-item">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">WALL OF LOVE</span>
-          <h2 class="section-heading">Leave a Blessing for Ajith &amp; Ammu</h2>
-          <p class="section-subtext">Your warm words and prayers are the greatest gift on our special day.</p>
-        </div>
-
-        <!-- Input Box -->
-        <div
-          class="blessing-form-card spotlight-card"
-          (mousemove)="onCardTilt($event, gbRef)"
-          (mouseleave)="onCardLeave(gbRef)"
-          #gbRef
-        >
-          <div class="card-spotlight-layer" aria-hidden="true"></div>
-          <div class="card-glare-overlay" aria-hidden="true"></div>
-          <div class="form-row">
-            <input
-              type="text"
-              class="gold-input"
-              [(ngModel)]="newGuestName"
-              placeholder="Your Full Name"
-              maxlength="40"
-              aria-label="Your Name"
-            />
-            
-            <div class="reaction-picker">
-              @for (emoji of reactions; track emoji) {
-                <button
-                  type="button"
-                  class="reaction-btn"
-                  [class.active]="selectedReaction() === emoji"
-                  (click)="selectedReaction.set(emoji)"
-                >
-                  {{ emoji }}
-                </button>
-              }
-            </div>
-          </div>
-
-          <textarea
-            class="gold-textarea"
-            [(ngModel)]="newGuestMessage"
-            placeholder="Write your heartfelt blessing, wishes or favorite memory for Ajith & Ammu..."
-            rows="3"
-            maxlength="280"
-            aria-label="Blessing Message"
-          ></textarea>
-
-          <div class="form-submit-row">
-            <button
-              type="button"
-              class="send-blessing-btn specular-btn star-border-btn"
-              [disabled]="!canSubmitBlessing()"
-              (click)="submitBlessing()"
-              (mousemove)="onBtnMouseMove($event, sendBlessingRef)"
-              (mouseleave)="onBtnMouseLeave(sendBlessingRef)"
-              #sendBlessingRef
-            >
-              <div class="btn-shine-sweep" aria-hidden="true"></div>
-              <span>Send Royal Blessing ✨</span>
-            </button>
-            
-            @if (blessingSubmitted()) {
-              <span class="blessing-toast">Thank you! Your blessing was added to our wall of love 💖</span>
-            }
-          </div>
-        </div>
-
-        <!-- Live Blessing Cards Carousel / Wall -->
-        <div class="blessings-wall-grid">
-          @for (b of blessings(); track b.id) {
-            <div class="blessing-bubble">
-              <div class="bubble-header">
-                <span class="bubble-reaction">{{ b.reaction }}</span>
-                <span class="bubble-author">{{ b.name }}</span>
-                <span class="bubble-date">{{ b.dateStr }}</span>
-              </div>
-              <p class="bubble-msg">&ldquo;{{ b.message }}&rdquo;</p>
-              
-              <button
-                type="button"
-                class="forward-wa-btn"
-                (click)="shareBlessingOnWa(b)"
-                title="Send this blessing to Ajith & Ammu on WhatsApp"
-              >
-                <span>Forward to WhatsApp &rsaquo;</span>
-              </button>
-            </div>
-          }
-        </div>
-      </div>
-
       <!-- Section 8.5: Scroll-Driven "OUR" -> Functions / Photos Choreography (Before Final Crest Logo) -->
       <section
         #promiseRunway
@@ -1026,16 +573,6 @@ interface Blessing {
               >
                 <span class="pillar-label">PHOTOS</span>
               </a>
-
-              <div #promiseCtaWrap class="promise-cta-wrap">
-                <button
-                  type="button"
-                  class="promise-pill-btn"
-                  (click)="scrollToRsvp()"
-                >
-                  <span>CONFIRM YOUR RSVP</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -1848,13 +1385,13 @@ interface Blessing {
       100% { transform: translate3d(0, 0, 0); }
     }
 
-    /* Section 3: Redesigned Action Suite */
+    /* Section 3: Cathedral Sanctuary Venue */
     .action-suite-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 28px;
       width: 100%;
-      max-width: 960px;
+      max-width: 580px;
     }
 
     .suite-card {
@@ -4090,7 +3627,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   @ViewChild('promiseCenterCol') private promiseCenterColRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow1') private promiseRow1Ref?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow2') private promiseRow2Ref?: ElementRef<HTMLElement>;
-  @ViewChild('promiseCtaWrap') private promiseCtaWrapRef?: ElementRef<HTMLElement>;
 
   private promiseObserver: IntersectionObserver | null = null;
   private promiseRafId: number | null = null;
@@ -4107,7 +3643,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   readonly hoveredPillar = signal<number | null>(null);
 
   readonly mapsUrl = signal<string>(INVITE_CONFIG.mapsUrl || 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara');
-  readonly defaultWhatsappUrl = signal<string>(INVITE_CONFIG.whatsappRsvpUrl || 'https://wa.me/?text=Congratulations%20Ajith%20and%20Ammu!%20Delighted%20to%20attend.');
 
   // Live countdown state
   private readonly diffMs = signal<number>(0);
@@ -4122,15 +3657,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   // Audio melody state (shared singleton across Home and /photos)
   readonly isAudioPlaying = this.audioService.isPlaying;
 
-  // RSVP Form & Submit state
-  rsvpName = '';
-  readonly rsvpAttendance = signal<'attending' | 'regret'>('attending');
-  readonly rsvpGuestCount = signal<number>(2);
-  rsvpNote = '';
-  readonly isRsvpSubmitted = signal<boolean>(false);
-  readonly isSubmittingRsvp = signal<boolean>(false);
-  readonly rsvpError = signal<string>('');
-
   // Photo gallery state
   readonly photos = signal<PhotoItem[]>([
     { id: 1, title: 'The Groom & Bride', subtitle: 'Ajith & Ammu • Eternal Promise', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
@@ -4143,25 +3669,10 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   readonly selectedPhoto = signal<PhotoItem | null>(null);
   readonly hoveredPhotoId = signal<number | null>(null);
 
-  // Guestbook & Blessings state
-  readonly reactions = ['💖', '🌸', '🥂', '✨', '💍'];
-  readonly selectedReaction = signal<string>('💖');
-  newGuestName = '';
-  newGuestMessage = '';
-  readonly blessingSubmitted = signal<boolean>(false);
-
-  readonly blessings = signal<Blessing[]>([
-    { id: 1, name: 'Uncle George & Family', message: 'May your union be blessed with endless happiness, health and peace. Can’t wait to celebrate with you both!', reaction: '💖', dateStr: 'Recently' },
-    { id: 2, name: 'Anjali & Vivek', message: 'Huge congratulations Ajith and Ammu! You two are truly made for each other. Counting down the days to the grand feast!', reaction: '✨', dateStr: 'Yesterday' },
-    { id: 3, name: 'Karthik & Friends', message: 'To a lifetime of adventures, late-night tea talks and unconditional laughter. Best wishes for the big day!', reaction: '🥂', dateStr: '2 days ago' }
-  ]);
-
   ngOnInit(): void {
     this.updateCountdown();
     if (typeof window !== 'undefined') {
       this.timerId = window.setInterval(() => this.updateCountdown(), 1000);
-      this.restoreSavedRsvp();
-      this.restoreSavedBlessings();
     }
   }
 
@@ -4190,14 +3701,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     if (this.promiseResizeUnlisten) {
       this.promiseResizeUnlisten();
       this.promiseResizeUnlisten = null;
-    }
-  }
-
-  scrollToRsvp(): void {
-    if (typeof document === 'undefined') return;
-    const el = document.getElementById('rsvp-missive');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
@@ -4339,7 +3842,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     const centerCol = this.promiseCenterColRef?.nativeElement;
     const row1 = this.promiseRow1Ref?.nativeElement;
     const row2 = this.promiseRow2Ref?.nativeElement;
-    const ctaWrap = this.promiseCtaWrapRef?.nativeElement;
 
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const smoothstep = (v: number) => {
@@ -4371,7 +3873,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
     const r1 = easeOutCubic((p - 0.24) / 0.26);
     const r2 = easeOutCubic((p - 0.36) / 0.26);
-    const ctaT = easeOutCubic((p - 0.54) / 0.22);
 
     if (row1) {
       row1.style.opacity = r1.toFixed(3);
@@ -4380,10 +3881,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     if (row2) {
       row2.style.opacity = r2.toFixed(3);
       row2.style.transform = `translate3d(0, ${((1 - r2) * 86).toFixed(1)}px, 0)`;
-    }
-    if (ctaWrap) {
-      ctaWrap.style.opacity = ctaT.toFixed(3);
-      ctaWrap.style.transform = `translate3d(0, ${((1 - ctaT) * 28).toFixed(1)}px, 0)`;
     }
   }
 
@@ -4395,118 +3892,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     const target = new Date(INVITE_CONFIG.weddingDateISO).getTime();
     const now = Date.now();
     this.diffMs.set(Math.max(0, target - now));
-  }
-
-  // Restore saved RSVP from localStorage
-  private restoreSavedRsvp(): void {
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const saved = localStorage.getItem('wedding_rsvp_ammu_ajith');
-        if (saved) {
-          const data = JSON.parse(saved);
-          if (data && data.name) {
-            this.rsvpName = data.name;
-            if (data.attendance) this.rsvpAttendance.set(data.attendance);
-            if (data.guests) this.rsvpGuestCount.set(data.guests);
-            if (data.note) this.rsvpNote = data.note;
-            this.isRsvpSubmitted.set(true);
-          }
-        }
-      }
-    } catch {
-      // Graceful localstorage fallback
-    }
-  }
-
-  // Restore saved blessings from localStorage
-  private restoreSavedBlessings(): void {
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const saved = localStorage.getItem('wedding_blessings_ammu_ajith');
-        if (saved) {
-          const customBlessings = JSON.parse(saved);
-          if (Array.isArray(customBlessings) && customBlessings.length > 0) {
-            this.blessings.update(defaults => [...customBlessings, ...defaults]);
-          }
-        }
-      }
-    } catch {
-      // Graceful fallback
-    }
-  }
-
-  // Submit RSVP Logic
-  submitRsvp(): void {
-    const name = this.rsvpName.trim();
-    if (!name) {
-      this.rsvpError.set('Please enter your full name to submit RSVP.');
-      return;
-    }
-    this.rsvpError.set('');
-    this.isSubmittingRsvp.set(true);
-
-    const count = this.rsvpGuestCount();
-    const isAttending = this.rsvpAttendance() === 'attending';
-    const statusText = isAttending
-      ? `Joyfully Attending (${count} ${count === 1 ? 'Guest' : 'Guests'})`
-      : `Sending Warm Love & Blessings from Afar`;
-
-    const note = this.rsvpNote.trim();
-    const noteLine = note ? `\n💬 Note: ${note}` : '';
-
-    // Formatted structured WhatsApp RSVP Message
-    const message = `✨ WEDDING RSVP — AJITH & AMMU ✨\n\n👤 Name: ${name}\n🎉 Attendance: ${statusText}${noteLine}\n\n📍 Sunday, April 4, 2027 • St. Paul's Auditorium, Kottarakkara`;
-
-    // 1. Post to optional backend webhook / Google Sheet endpoint if configured in invite.config.ts
-    if (INVITE_CONFIG.rsvpEndpointUrl) {
-      try {
-        fetch(INVITE_CONFIG.rsvpEndpointUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            attendance: this.rsvpAttendance(),
-            guests: isAttending ? count : 0,
-            note,
-            submittedAt: new Date().toISOString()
-          }),
-          mode: 'no-cors'
-        }).catch(() => {});
-      } catch {
-        // Non-blocking background sync
-      }
-    }
-
-    // 2. Open WhatsApp with formatted RSVP text
-    const phone = INVITE_CONFIG.whatsappPhoneNumber?.trim() || '';
-    const baseWa = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-    const waUrl = `${baseWa}?text=${encodeURIComponent(message)}`;
-
-    if (typeof window !== 'undefined') {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    }
-
-    // 3. Save to localStorage
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const payload = {
-          name,
-          attendance: this.rsvpAttendance(),
-          guests: count,
-          note,
-          submittedAt: Date.now()
-        };
-        localStorage.setItem('wedding_rsvp_ammu_ajith', JSON.stringify(payload));
-      }
-    } catch {}
-
-    this.isRsvpSubmitted.set(true);
-    this.isSubmittingRsvp.set(false);
-  }
-
-  // Edit existing RSVP
-  editRsvp(): void {
-    this.isRsvpSubmitted.set(false);
   }
 
   // ReactBits 3D Tilt + Cursor-Tracking Spotlight Position
@@ -4658,47 +4043,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     if (current) {
       current.customImgUrl = undefined;
       this.photos.update(list => list.map(p => p.id === current.id ? { ...p, customImgUrl: undefined } : p));
-    }
-  }
-
-  // Guestbook Submission Logic
-  canSubmitBlessing(): boolean {
-    return this.newGuestName.trim().length > 1 && this.newGuestMessage.trim().length > 3;
-  }
-
-  submitBlessing(): void {
-    if (!this.canSubmitBlessing()) return;
-
-    const newBlessing: Blessing = {
-      id: Date.now(),
-      name: this.newGuestName.trim(),
-      message: this.newGuestMessage.trim(),
-      reaction: this.selectedReaction(),
-      dateStr: 'Just now'
-    };
-
-    this.blessings.update(prev => [newBlessing, ...prev]);
-
-    // Save to localStorage
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const existing = JSON.parse(localStorage.getItem('wedding_blessings_ammu_ajith') || '[]');
-        existing.unshift(newBlessing);
-        localStorage.setItem('wedding_blessings_ammu_ajith', JSON.stringify(existing.slice(0, 30)));
-      }
-    } catch {}
-
-    this.newGuestName = '';
-    this.newGuestMessage = '';
-    this.blessingSubmitted.set(true);
-    setTimeout(() => this.blessingSubmitted.set(false), 4500);
-  }
-
-  shareBlessingOnWa(b: Blessing): void {
-    const text = `Blessing for Ajith & Ammu (${b.reaction}):\n"${b.message}"\n- With love, ${b.name}`;
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    if (typeof window !== 'undefined') {
-      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 }
