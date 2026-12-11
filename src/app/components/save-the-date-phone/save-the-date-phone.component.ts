@@ -36,58 +36,81 @@ import { CommonModule } from '@angular/common';
           </div>
         </div>
 
-        <!-- Centered Luxury Smartphone Mockup sitting IN FRONT (z-index: 6) -->
+        <!-- Centered Flagship Sleek Titanium-Black iPhone Mockup IN FRONT (z-index: 6) -->
         <div #phoneRigRef class="phone-chassis-rig">
           <div class="phone-bezel">
-            <!-- Side Hardware Buttons -->
+            <!-- Precision Brushed Titanium Side Hardware Buttons -->
+            <span class="hw-btn hw-action" aria-hidden="true"></span>
             <span class="hw-btn hw-vol-up" aria-hidden="true"></span>
             <span class="hw-btn hw-vol-dn" aria-hidden="true"></span>
             <span class="hw-btn hw-power" aria-hidden="true"></span>
 
-            <!-- OLED Velvet Display -->
+            <!-- Jet-Black OLED Display -->
             <div class="phone-screen-viewport">
-              <!-- Realistic Dynamic Island & Subtle Top Status -->
+              <!-- Realistic Status Bar + Dynamic Island -->
               <div class="phone-top-chrome" aria-hidden="true">
-                <span class="chrome-label">A&amp;A</span>
+                <span class="chrome-time">9:41</span>
                 <div class="dynamic-island">
+                  <span class="island-sensor"></span>
                   <span class="island-cam"></span>
                 </div>
-                <span class="chrome-label">✦</span>
+                <span class="chrome-status-dots">
+                  <span class="sig-bars">
+                    <i></i><i></i><i></i>
+                  </span>
+                  <span class="batt-pill"><i></i></span>
+                </span>
               </div>
 
-              <!-- Subtle Metallic Foil Shimmer inside Screen -->
+              <!-- Fine Architectural Arch Hairline Frame inside Glass -->
+              <div class="screen-inner-frame" aria-hidden="true"></div>
+
+              <!-- Tactile Gorilla-Glass Diagonal Specular Sheen -->
               <div class="screen-ambient-sheen" aria-hidden="true"></div>
 
               <!-- State A (Visible while phone enters & background text passes): ONLY "SAVE THE DATE" -->
               <div #screenIntroRef class="phone-screen-panel panel-intro">
-                <span class="screen-ornament-line">✦</span>
+                <span class="intro-micro-tag">A &amp; A &bull; CORDIALLY INVITE YOU</span>
+                <span class="intro-hairline" aria-hidden="true"></span>
                 <div class="save-date-stacked">
                   <span class="sd-word">SAVE</span>
-                  <span class="sd-word mid">THE</span>
+                  <span class="sd-word mid">the</span>
                   <span class="sd-word">DATE</span>
                 </div>
-                <span class="screen-ornament-line">✦</span>
-                <span class="screen-hint-pill">SCROLL TO REVEAL</span>
+                <span class="intro-hairline" aria-hidden="true"></span>
+                <div class="scroll-prompt-micro" aria-hidden="true">
+                  <span class="prompt-label">KEEP SCROLLING</span>
+                  <span class="prompt-chevron">&darr;</span>
+                </div>
               </div>
 
-              <!-- State B (Reveals smoothly AFTER background "FOURTH APRIL 2027" passes): SAVE THE DATE + 4TH APRIL 2027 -->
+              <!-- State B (Reveals cleanly AFTER background "FOURTH APRIL 2027" passes): SAVE THE DATE + 4TH APRIL 2027 -->
               <div #screenRevealRef class="phone-screen-panel panel-reveal">
                 <div class="reveal-crest-badge" aria-hidden="true">
                   <img
                     src="assets/images/logo-crest.webp"
                     alt=""
-                    width="44"
-                    height="44"
+                    width="42"
+                    height="42"
                     class="mini-crest-img"
                   />
                 </div>
                 <span class="reveal-kicker">SAVE THE DATE</span>
-                <span class="reveal-rule" aria-hidden="true"></span>
-                <div class="reveal-date-hero">
+
+                <div class="reveal-date-card">
                   <span class="hero-day-month">4TH APRIL</span>
                   <span class="hero-year">2027</span>
+
+                  <!-- Crisp Minimalist Calendar Strip highlighting Sunday 04 -->
+                  <div class="mini-cal-strip" aria-hidden="true">
+                    <span class="cal-col"><small>FRI</small><b>02</b></span>
+                    <span class="cal-col"><small>SAT</small><b>03</b></span>
+                    <span class="cal-col active"><small>SUN</small><b>04</b></span>
+                    <span class="cal-col"><small>MON</small><b>05</b></span>
+                  </div>
                 </div>
-                <span class="reveal-venue-tag">SUNDAY &bull; KOTTARAKKARA</span>
+
+                <span class="reveal-venue-tag">KOTTARAKKARA &bull; KERALA</span>
                 <span class="reveal-couple-sig">Ajith &amp; Ammu</span>
               </div>
 
@@ -183,123 +206,204 @@ import { CommonModule } from '@angular/common';
       }
     }
 
-    /* Smartphone Centered Rig in Foreground */
+    /* Smartphone Centered Rig in Foreground — Slim Obsidian Titanium Pro */
     .phone-chassis-rig {
       position: relative;
       z-index: 6;
       will-change: transform, opacity;
-      filter: drop-shadow(0 30px 60px rgba(34, 14, 10, 0.28));
+      filter: drop-shadow(0 32px 54px rgba(10, 6, 5, 0.36));
     }
 
     .phone-bezel {
       position: relative;
-      width: clamp(232px, 24vw, 290px);
-      aspect-ratio: 9 / 18.6;
-      padding: 10px;
-      border-radius: 42px;
-      background: linear-gradient(145deg, #d7b26d 0%, #3a231b 24%, #1a0f0c 55%, #3f261c 82%, #c9a15a 100%);
+      width: clamp(232px, 23vw, 282px);
+      aspect-ratio: 9 / 19.2;
+      padding: 6px;
+      border-radius: 44px;
+      background: linear-gradient(
+        138deg,
+        #736c63 0%,
+        #22201e 18%,
+        #0f0e0d 52%,
+        #2a2623 84%,
+        #8a7e6e 100%
+      );
       box-shadow:
-        inset 0 0 0 1.5px rgba(255, 240, 206, 0.38),
-        0 18px 42px rgba(20, 8, 6, 0.35);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+        inset 0 1px 2px rgba(255, 245, 224, 0.28),
+        0 20px 44px rgba(12, 8, 6, 0.38),
+        0 4px 12px rgba(12, 8, 6, 0.18);
 
       @media (max-width: 640px) {
-        width: clamp(214px, 58vw, 256px);
-        border-radius: 36px;
-        padding: 8px;
+        width: clamp(210px, 56vw, 248px);
+        border-radius: 38px;
+        padding: 5.5px;
       }
     }
 
     .hw-btn {
       position: absolute;
-      width: 3px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #c9a15a, #5c3d28);
+      width: 2.5px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #686058, #282421);
 
-      &.hw-vol-up { left: -3px; top: 21%; height: 34px; }
-      &.hw-vol-dn { left: -3px; top: 30%; height: 34px; }
-      &.hw-power { right: -3px; top: 25%; height: 48px; }
+      &.hw-action { left: -2.5px; top: 15.5%; height: 18px; }
+      &.hw-vol-up { left: -2.5px; top: 21.5%; height: 32px; }
+      &.hw-vol-dn { left: -2.5px; top: 30%; height: 32px; }
+      &.hw-power { right: -2.5px; top: 24.5%; height: 48px; }
     }
 
     .phone-screen-viewport {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 33px;
+      border-radius: 38.5px;
       overflow: hidden;
-      background: radial-gradient(ellipse 90% 80% at 50% 35%, #2c1416 0%, #16090b 65%, #0c0506 100%);
-      box-shadow: inset 0 0 0 1px rgba(255, 236, 198, 0.14);
+      background: radial-gradient(ellipse 85% 60% at 50% 32%, #181617 0%, #09090b 64%, #040405 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 
       @media (max-width: 640px) {
-        border-radius: 29px;
+        border-radius: 33px;
       }
     }
 
     .phone-top-chrome {
       position: absolute;
       top: 10px;
-      left: 14px;
-      right: 14px;
+      left: 18px;
+      right: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      z-index: 10;
+      z-index: 12;
 
-      .chrome-label {
-        font-family: var(--font-royal);
-        font-size: 9px;
-        letter-spacing: 0.14em;
-        color: rgba(250, 224, 154, 0.65);
+      .chrome-time {
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-sans);
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: rgba(255, 255, 255, 0.88);
       }
 
       .dynamic-island {
-        width: 64px;
-        height: 18px;
+        width: 58px;
+        height: 16px;
         border-radius: 999px;
-        background: #050203;
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: #000000;
+        border: 0.5px solid rgba(255, 255, 255, 0.08);
         display: flex;
         align-items: center;
-        justify-content: flex-end;
-        padding-right: 6px;
+        justify-content: space-between;
+        padding: 0 5px;
+
+        .island-sensor {
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.04);
+        }
 
         .island-cam {
-          width: 6px;
-          height: 6px;
+          width: 5.5px;
+          height: 5.5px;
           border-radius: 50%;
-          background: radial-gradient(circle, #304b7a 0%, #0d1322 70%);
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: radial-gradient(circle, #3d629c 0%, #0c1526 75%);
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
         }
       }
+
+      .chrome-status-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+
+        .sig-bars {
+          display: inline-flex;
+          align-items: flex-end;
+          gap: 1.5px;
+          height: 7px;
+
+          i {
+            display: block;
+            width: 1.6px;
+            border-radius: 1px;
+            background: rgba(255, 255, 255, 0.85);
+            &:nth-child(1) { height: 3px; }
+            &:nth-child(2) { height: 5px; }
+            &:nth-child(3) { height: 7px; }
+          }
+        }
+
+        .batt-pill {
+          width: 12px;
+          height: 6.5px;
+          border-radius: 2px;
+          border: 1px solid rgba(255, 255, 255, 0.55);
+          padding: 1px;
+          display: inline-flex;
+          align-items: center;
+
+          i {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.5px;
+            background: rgba(255, 255, 255, 0.9);
+          }
+        }
+      }
+    }
+
+    .screen-inner-frame {
+      position: absolute;
+      inset: 34px 11px 22px;
+      border-radius: 26px;
+      border: 1px solid rgba(223, 178, 93, 0.18);
+      pointer-events: none;
+      z-index: 8;
     }
 
     .screen-ambient-sheen {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(255, 242, 212, 0.08) 0%, rgba(255, 242, 212, 0) 42%, rgba(223, 178, 93, 0.05) 100%);
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.025) 36%,
+        rgba(255, 255, 255, 0) 37.5%
+      );
       pointer-events: none;
-      z-index: 9;
+      z-index: 11;
     }
 
     .phone-screen-panel {
       position: absolute;
       inset: 0;
-      padding: 46px 18px 34px;
+      padding: 46px 20px 32px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       will-change: transform, opacity;
+      z-index: 9;
     }
 
     /* Panel 1: ONLY "SAVE THE DATE" */
     .panel-intro {
-      gap: 14px;
+      gap: 12px;
 
-      .screen-ornament-line {
-        font-size: 13px;
-        color: #dfb25d;
-        opacity: 0.85;
+      .intro-micro-tag {
+        font-size: 7.5px;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        color: rgba(255, 244, 224, 0.52);
+      }
+
+      .intro-hairline {
+        width: 34px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(223, 178, 93, 0.65), transparent);
       }
 
       .save-date-stacked {
@@ -307,15 +411,16 @@ import { CommonModule } from '@angular/common';
         flex-direction: column;
         align-items: center;
         gap: 2px;
+        padding: 4px 0;
       }
 
       .sd-word {
         font-family: var(--font-royal);
-        font-size: clamp(29px, 3vw, 36px);
+        font-size: clamp(27px, 2.8vw, 35px);
         font-weight: 700;
-        letter-spacing: 0.14em;
-        line-height: 1.08;
-        background: linear-gradient(160deg, #fff5d6 0%, #dfb25d 52%, #b57b28 100%);
+        letter-spacing: 0.18em;
+        line-height: 1.06;
+        background: linear-gradient(160deg, #ffffff 0%, #fae5b2 55%, #cf983c 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -323,39 +428,53 @@ import { CommonModule } from '@angular/common';
         &.mid {
           font-family: var(--font-serif);
           font-style: italic;
-          font-size: clamp(20px, 2vw, 24px);
-          letter-spacing: 0.24em;
+          font-size: clamp(19px, 1.9vw, 23px);
+          letter-spacing: 0.2em;
           font-weight: 400;
-          color: #f6e7d1;
+          color: rgba(255, 255, 255, 0.88);
           background: none;
           -webkit-background-clip: border-box;
           background-clip: border-box;
-          margin: 2px 0;
+          margin: 1px 0;
         }
       }
 
-      .screen-hint-pill {
+      .scroll-prompt-micro {
         margin-top: 8px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(223, 178, 93, 0.34);
-        font-size: 8.5px;
-        font-weight: 600;
-        letter-spacing: 0.22em;
-        color: rgba(250, 232, 198, 0.72);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+
+        .prompt-label {
+          font-size: 7.5px;
+          font-weight: 600;
+          letter-spacing: 0.26em;
+          color: rgba(223, 178, 93, 0.72);
+        }
+
+        .prompt-chevron {
+          font-size: 11px;
+          color: rgba(255, 245, 224, 0.6);
+          animation: subtleBounce 1.5s ease-in-out infinite;
+        }
       }
     }
 
-    /* Panel 2: "SAVE THE DATE" + "4TH APRIL 2027" */
+    @keyframes subtleBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.55; }
+      50% { transform: translateY(3px); opacity: 1; }
+    }
+
+    /* Panel 2: "SAVE THE DATE" + "4TH APRIL 2027" + Mini Calendar Card */
     .panel-reveal {
       gap: 9px;
       opacity: 0;
-      transform: translate3d(0, 36px, 0);
+      transform: translate3d(0, 80px, 0);
 
       .reveal-crest-badge {
-        width: 44px;
-        height: 44px;
-        margin-bottom: 2px;
+        width: 40px;
+        height: 40px;
 
         .mini-crest-img {
           width: 100%;
@@ -367,33 +486,30 @@ import { CommonModule } from '@angular/common';
 
       .reveal-kicker {
         font-family: var(--font-sans);
-        font-size: 10px;
+        font-size: 8.5px;
         font-weight: 700;
         letter-spacing: 0.28em;
-        color: rgba(250, 224, 154, 0.88);
+        color: rgba(250, 228, 178, 0.85);
       }
 
-      .reveal-rule {
-        width: 48px;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, #dfb25d, transparent);
-        margin: 2px 0;
-      }
-
-      .reveal-date-hero {
+      .reveal-date-card {
+        width: 100%;
+        padding: 13px 10px 11px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%);
+        border: 1px solid rgba(223, 178, 93, 0.28);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 2px;
-        margin: 2px 0;
+        gap: 3px;
 
         .hero-day-month {
           font-family: var(--font-royal);
-          font-size: clamp(24px, 2.5vw, 31px);
+          font-size: clamp(20px, 2.2vw, 26px);
           font-weight: 700;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.1em;
           line-height: 1.08;
-          background: linear-gradient(155deg, #fff8e2 0%, #fae09a 48%, #c98e32 100%);
+          background: linear-gradient(155deg, #ffffff 0%, #fae09a 52%, #cfa048 100%);
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
@@ -401,40 +517,84 @@ import { CommonModule } from '@angular/common';
 
         .hero-year {
           font-family: var(--font-royal);
-          font-size: clamp(32px, 3.3vw, 40px);
+          font-size: clamp(27px, 2.9vw, 34px);
           font-weight: 700;
-          letter-spacing: 0.16em;
-          line-height: 1;
-          color: #fbf3e6;
+          letter-spacing: 0.18em;
+          line-height: 1.04;
+          color: #ffffff;
+        }
+      }
+
+      .mini-cal-strip {
+        margin-top: 8px;
+        padding-top: 7px;
+        width: 100%;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+
+        .cal-col {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1px;
+          padding: 4px 2px;
+          border-radius: 8px;
+
+          small {
+            font-size: 6.5px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.42);
+          }
+
+          b {
+            font-family: var(--font-sans);
+            font-size: 9.5px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.65);
+          }
+
+          &.active {
+            background: linear-gradient(150deg, #e7c06f, #b8812e);
+
+            small {
+              color: #140c08;
+            }
+            b {
+              color: #0b0705;
+              font-weight: 800;
+            }
+          }
         }
       }
 
       .reveal-venue-tag {
-        margin-top: 4px;
-        font-size: 8.5px;
+        margin-top: 2px;
+        font-size: 7.5px;
         font-weight: 600;
-        letter-spacing: 0.18em;
-        color: rgba(247, 234, 212, 0.7);
+        letter-spacing: 0.2em;
+        color: rgba(255, 255, 255, 0.55);
       }
 
       .reveal-couple-sig {
-        margin-top: 4px;
         font-family: var(--font-handwriting);
-        font-size: 20px;
-        color: #dfb25d;
+        font-size: 19px;
+        color: #f3ce83;
       }
     }
 
     .phone-home-bar {
       position: absolute;
-      bottom: 8px;
+      bottom: 7px;
       left: 50%;
       transform: translateX(-50%);
-      width: 36%;
-      height: 4px;
+      width: 34%;
+      height: 3.5px;
       border-radius: 999px;
-      background: rgba(255, 244, 224, 0.32);
-      z-index: 10;
+      background: rgba(255, 255, 255, 0.36);
+      z-index: 12;
     }
   `]
 })
