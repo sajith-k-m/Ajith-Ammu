@@ -26,11 +26,11 @@ import { CommonModule } from '@angular/common';
         <div #bgObsidianRef class="studio-backdrop layer-obsidian" aria-hidden="true"></div>
         <div #bgTealRef class="studio-backdrop layer-peacock" aria-hidden="true"></div>
 
-        <!-- Beat 1: Scenic Highway Journey ("KOLLAM" -> Drawing Black Road + White Dashed Center Line -> "KOZHIKODE") -->
+        <!-- Beat 1: Scenic Highway Journey ("KOLLAM" -> Wide Multi-Curve Black Road + White Dashed Center Line -> "KOZHIKODE") -->
         <div #roadStageRef class="road-journey-stage" aria-hidden="true">
           <div class="road-canvas-wrap">
             <svg
-              viewBox="0 0 1000 500"
+              viewBox="0 0 1200 620"
               preserveAspectRatio="xMidYMid meet"
               class="road-journey-svg"
             >
@@ -39,56 +39,92 @@ import { CommonModule } from '@angular/common';
                 <mask id="roadDashRevealMask" maskUnits="userSpaceOnUse">
                   <path
                     #roadDashMaskRef
-                    d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                    d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
                     fill="none"
                     stroke="#ffffff"
-                    stroke-width="24"
+                    stroke-width="32"
                     stroke-linecap="butt"
                   />
                 </mask>
               </defs>
 
-              <!-- Warm Gold Road Shoulder Edge -->
+              <!-- Outer Ambient Shoulder Shadow -->
+              <path
+                #roadAmbientRef
+                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                fill="none"
+                stroke="rgba(120, 82, 42, 0.22)"
+                stroke-width="92"
+                stroke-linecap="round"
+              />
+
+              <!-- Warm Antique Gold Highway Curbing -->
               <path
                 #roadBorderRef
-                d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
                 fill="none"
-                stroke="rgba(212, 165, 88, 0.58)"
-                stroke-width="58"
+                stroke="rgba(223, 178, 93, 0.72)"
+                stroke-width="78"
                 stroke-linecap="round"
               />
 
-              <!-- Primary Obsidian Black Asphalt Road -->
+              <!-- Dark Inner Shoulder Trim -->
+              <path
+                #roadTrimRef
+                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                fill="none"
+                stroke="#29221f"
+                stroke-width="70"
+                stroke-linecap="round"
+              />
+
+              <!-- Primary Wide Obsidian Black Asphalt Road -->
               <path
                 #roadAsphaltRef
-                d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
                 fill="none"
-                stroke="#151212"
-                stroke-width="48"
+                stroke="#141111"
+                stroke-width="64"
                 stroke-linecap="round"
               />
 
-              <!-- Center Broken White Highway Stripes Drawing from Kollam to Kozhikode -->
+              <!-- Subtle Crown Highlight Along Asphalt Center -->
               <path
-                d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                #roadCrownRef
+                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
                 fill="none"
-                stroke="rgba(255, 250, 240, 0.94)"
-                stroke-width="3.6"
-                stroke-dasharray="20 16"
+                stroke="rgba(255, 255, 255, 0.045)"
+                stroke-width="26"
+                stroke-linecap="round"
+              />
+
+              <!-- Crisp Broken White Highway Stripes Drawing from Kollam to Kozhikode -->
+              <path
+                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                fill="none"
+                stroke="rgba(255, 250, 240, 0.96)"
+                stroke-width="4.6"
+                stroke-dasharray="26 19"
                 stroke-linecap="round"
                 mask="url(#roadDashRevealMask)"
               />
 
               <!-- Start Junction Marker (Kollam) -->
               <g #kollamDotRef class="road-node-group">
-                <circle cx="115" cy="355" r="15" fill="rgba(223, 178, 93, 0.25)" />
-                <circle cx="115" cy="355" r="8" fill="#dfb25d" stroke="#151212" stroke-width="2.5" />
+                <circle cx="110" cy="485" r="20" fill="rgba(223, 178, 93, 0.25)" />
+                <circle cx="110" cy="485" r="10" fill="#dfb25d" stroke="#141111" stroke-width="3" />
               </g>
 
               <!-- End Junction Marker (Kozhikode) -->
               <g #kozhikodeDotRef class="road-node-group" style="opacity: 0;">
-                <circle cx="885" cy="155" r="17" fill="rgba(223, 178, 93, 0.28)" />
-                <circle cx="885" cy="155" r="8.5" fill="#dfb25d" stroke="#151212" stroke-width="2.5" />
+                <circle cx="1090" cy="145" r="21" fill="rgba(223, 178, 93, 0.30)" />
+                <circle cx="1090" cy="145" r="10.5" fill="#dfb25d" stroke="#141111" stroke-width="3" />
+              </g>
+
+              <!-- Live Golden Highway Beacon Riding the Drawing Tip -->
+              <g #travelerBeaconRef style="opacity: 0;">
+                <circle cx="110" cy="485" r="16" fill="rgba(250, 224, 154, 0.32)" />
+                <circle cx="110" cy="485" r="6.5" fill="#fff6e0" stroke="#dfb25d" stroke-width="2.5" />
               </g>
             </svg>
 
@@ -248,8 +284,8 @@ import { CommonModule } from '@angular/common';
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-right: calc(50% - 50vw);
-      height: calc(100vh + 2600px);
-      height: calc(100dvh + 2600px);
+      height: calc(100vh + 3100px);
+      height: calc(100dvh + 3100px);
       pointer-events: none;
     }
 
@@ -308,14 +344,14 @@ import { CommonModule } from '@angular/common';
 
     .road-canvas-wrap {
       position: relative;
-      width: min(1060px, 94vw);
-      aspect-ratio: 2 / 1;
+      width: min(1180px, 95vw);
+      aspect-ratio: 1200 / 620;
 
       .road-journey-svg {
         width: 100%;
         height: 100%;
         overflow: visible;
-        filter: drop-shadow(0 16px 28px rgba(42, 18, 12, 0.16));
+        filter: drop-shadow(0 18px 34px rgba(42, 18, 12, 0.18));
       }
     }
 
@@ -370,10 +406,10 @@ import { CommonModule } from '@angular/common';
     }
 
     .pin-kollam {
-      left: 11.5%;
-      top: 74.5%;
+      left: 9.2%;
+      top: 82.8%;
       flex-direction: column-reverse;
-      transform: translate(-34%, 0);
+      transform: translate(-24%, 0);
       opacity: 0;
 
       .pin-stem {
@@ -382,9 +418,9 @@ import { CommonModule } from '@angular/common';
     }
 
     .pin-kozhikode {
-      left: 88.5%;
-      top: 28.5%;
-      transform: translate(-72%, -100%) scale(0.75);
+      left: 90.8%;
+      top: 19.2%;
+      transform: translate(-76%, -100%) scale(0.75);
       opacity: 0;
     }
 
@@ -932,11 +968,15 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
   @ViewChild('bgObsidianRef') private bgObsidianRef?: ElementRef<HTMLElement>;
   @ViewChild('bgTealRef') private bgTealRef?: ElementRef<HTMLElement>;
   @ViewChild('roadStageRef') private roadStageRef?: ElementRef<HTMLElement>;
+  @ViewChild('roadAmbientRef') private roadAmbientRef?: ElementRef<SVGPathElement>;
   @ViewChild('roadBorderRef') private roadBorderRef?: ElementRef<SVGPathElement>;
+  @ViewChild('roadTrimRef') private roadTrimRef?: ElementRef<SVGPathElement>;
   @ViewChild('roadAsphaltRef') private roadAsphaltRef?: ElementRef<SVGPathElement>;
+  @ViewChild('roadCrownRef') private roadCrownRef?: ElementRef<SVGPathElement>;
   @ViewChild('roadDashMaskRef') private roadDashMaskRef?: ElementRef<SVGPathElement>;
   @ViewChild('kollamDotRef') private kollamDotRef?: ElementRef<SVGGElement>;
   @ViewChild('kozhikodeDotRef') private kozhikodeDotRef?: ElementRef<SVGGElement>;
+  @ViewChild('travelerBeaconRef') private travelerBeaconRef?: ElementRef<SVGGElement>;
   @ViewChild('kollamPinRef') private kollamPinRef?: ElementRef<HTMLElement>;
   @ViewChild('kozhikodePinRef') private kozhikodePinRef?: ElementRef<HTMLElement>;
   @ViewChild('haloRef') private haloRef?: ElementRef<HTMLElement>;
@@ -1066,21 +1106,23 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
   private initRoadGeometry(): void {
     const asphalt = this.roadAsphaltRef?.nativeElement;
-    const border = this.roadBorderRef?.nativeElement;
-    const maskPath = this.roadDashMaskRef?.nativeElement;
+    const roadPaths = [
+      this.roadAmbientRef?.nativeElement,
+      this.roadBorderRef?.nativeElement,
+      this.roadTrimRef?.nativeElement,
+      asphalt,
+      this.roadCrownRef?.nativeElement,
+      this.roadDashMaskRef?.nativeElement
+    ];
     if (asphalt && typeof asphalt.getTotalLength === 'function') {
-      const len = Math.ceil(asphalt.getTotalLength()) + 4;
+      const len = Math.ceil(asphalt.getTotalLength()) + 6;
       this.roadLen = len;
       const lenStr = `${len}`;
-      asphalt.style.strokeDasharray = lenStr;
-      asphalt.style.strokeDashoffset = lenStr;
-      if (border) {
-        border.style.strokeDasharray = lenStr;
-        border.style.strokeDashoffset = lenStr;
-      }
-      if (maskPath) {
-        maskPath.style.strokeDasharray = lenStr;
-        maskPath.style.strokeDashoffset = lenStr;
+      for (const pathEl of roadPaths) {
+        if (pathEl) {
+          pathEl.style.strokeDasharray = lenStr;
+          pathEl.style.strokeDashoffset = lenStr;
+        }
       }
     }
   }
@@ -1109,11 +1151,15 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     const obsidianEl = this.bgObsidianRef?.nativeElement;
     const tealEl = this.bgTealRef?.nativeElement;
     const roadStageEl = this.roadStageRef?.nativeElement;
+    const ambientEl = this.roadAmbientRef?.nativeElement;
     const borderEl = this.roadBorderRef?.nativeElement;
+    const trimEl = this.roadTrimRef?.nativeElement;
     const asphaltEl = this.roadAsphaltRef?.nativeElement;
+    const crownEl = this.roadCrownRef?.nativeElement;
     const maskEl = this.roadDashMaskRef?.nativeElement;
     const kollamDotEl = this.kollamDotRef?.nativeElement;
     const kozhikodeDotEl = this.kozhikodeDotRef?.nativeElement;
+    const beaconEl = this.travelerBeaconRef?.nativeElement;
     const kollamPinEl = this.kollamPinRef?.nativeElement;
     const kozhikodePinEl = this.kozhikodePinRef?.nativeElement;
     const phoneEl = this.phoneRigRef?.nativeElement;
@@ -1124,12 +1170,14 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     const haloEl = this.haloRef?.nativeElement;
 
     // -----------------------------------------------------------------------
-    // BEAT 1 (p = 0.00 -> 0.28): Road Journey from KOLLAM to KOZHIKODE
+    // BEAT 1 (p = 0.00 -> 0.42): Extended Wide Highway Journey (KOLLAM -> KOZHIKODE)
+    //   p = 0.00 -> 0.34: Smoothly draws wider multi-curve highway & broken center dashes
+    //   p = 0.30 -> 0.42: Holds completed road with TO KOZHIKODE pin before fading out
     // -----------------------------------------------------------------------
-    const roadDraw = smooth(p / 0.24);
-    const dashDraw = smooth((p - 0.01) / 0.23);
-    const kozhArriveT = smooth((p - 0.19) / 0.055);
-    const roadFadeOut = smooth((p - 0.29) / 0.10);
+    const roadDraw = smooth(p / 0.34);
+    const dashDraw = smooth((p - 0.01) / 0.33);
+    const kozhArriveT = smooth((p - 0.29) / 0.055);
+    const roadFadeOut = smooth((p - 0.40) / 0.10);
 
     if (roadStageEl) {
       const roadStageOp = clamp01(entryT * 1.4) * (1 - roadFadeOut);
@@ -1139,29 +1187,41 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
     const roadOffset = (this.roadLen * (1 - roadDraw)).toFixed(1);
     const dashOffset = (this.roadLen * (1 - dashDraw)).toFixed(1);
+    if (ambientEl) ambientEl.style.strokeDashoffset = roadOffset;
     if (borderEl) borderEl.style.strokeDashoffset = roadOffset;
+    if (trimEl) trimEl.style.strokeDashoffset = roadOffset;
     if (asphaltEl) asphaltEl.style.strokeDashoffset = roadOffset;
+    if (crownEl) crownEl.style.strokeDashoffset = roadOffset;
     if (maskEl) maskEl.style.strokeDashoffset = dashOffset;
+
+    if (beaconEl && asphaltEl && typeof asphaltEl.getPointAtLength === 'function') {
+      const beaconVis = clamp01(roadDraw * 6) * (1 - smooth((roadDraw - 0.94) / 0.06)) * (1 - roadFadeOut);
+      beaconEl.style.opacity = beaconVis.toFixed(3);
+      if (beaconVis > 0.01) {
+        const pt = asphaltEl.getPointAtLength(Math.min(this.roadLen - 6, roadDraw * (this.roadLen - 6)));
+        beaconEl.setAttribute('transform', `translate(${(pt.x - 110).toFixed(1)} ${(pt.y - 485).toFixed(1)})`);
+      }
+    }
 
     if (kollamDotEl) kollamDotEl.style.opacity = clamp01(entryT * 1.5).toFixed(3);
     if (kollamPinEl) {
       const kScale = 0.85 + 0.15 * easeOutBack(clamp01(entryT * 1.25));
       kollamPinEl.style.opacity = clamp01(entryT * 1.5).toFixed(3);
-      kollamPinEl.style.transform = `translate(-34%, 0) scale(${kScale.toFixed(3)})`;
+      kollamPinEl.style.transform = `translate(-24%, 0) scale(${kScale.toFixed(3)})`;
     }
 
     if (kozhikodeDotEl) kozhikodeDotEl.style.opacity = kozhArriveT.toFixed(3);
     if (kozhikodePinEl) {
       const zScale = 0.72 + 0.28 * easeOutBack(kozhArriveT);
       kozhikodePinEl.style.opacity = kozhArriveT.toFixed(3);
-      kozhikodePinEl.style.transform = `translate(-72%, -100%) scale(${zScale.toFixed(3)})`;
+      kozhikodePinEl.style.transform = `translate(-76%, -100%) scale(${zScale.toFixed(3)})`;
     }
 
     // -----------------------------------------------------------------------
-    // BEAT 2 (p = 0.27 -> 0.37): Phone Pops Up AFTER Road Reaches Kozhikode
+    // BEAT 2 (p = 0.40 -> 0.49): Phone Pops Up AFTER Road Reaches Kozhikode
     // -----------------------------------------------------------------------
-    const phoneInT = smooth((p - 0.27) / 0.10);
-    const exitLiftT = smooth((p - 0.92) / 0.08);
+    const phoneInT = smooth((p - 0.40) / 0.09);
+    const exitLiftT = smooth((p - 0.94) / 0.06);
     const popScale = (0.72 + 0.28 * easeOutBack(phoneInT)) * (1 - 0.06 * exitLiftT);
     const popY = (1 - phoneInT) * 96 - exitLiftT * 58;
     const phoneOp = clamp01(phoneInT * 1.35) * (1 - 0.25 * exitLiftT);
@@ -1173,25 +1233,25 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
     // -----------------------------------------------------------------------
     // BACKDROP CROSSFADES:
-    //   Obsidian Charcoal (p = 0.30 -> 0.62) for "FOURTH • APRIL • 2027"
-    //   Deep Peacock Teal (p = 0.58 -> 0.92) for "AJITH & AMMU" + Bento Reveal
-    //   Clean fade back to parchment (p = 0.90 -> 1.00) before Countdown
+    //   Obsidian Charcoal (p = 0.42 -> 0.69) for "FOURTH • APRIL • 2027"
+    //   Deep Peacock Teal (p = 0.66 -> 0.94) for "AJITH & AMMU" + Bento Reveal
+    //   Clean fade back to parchment (p = 0.90 -> 0.96) before Countdown
     // -----------------------------------------------------------------------
-    const obsIn = smooth((p - 0.30) / 0.10);
-    const obsOut = smooth((p - 0.56) / 0.10);
+    const obsIn = smooth((p - 0.42) / 0.08);
+    const obsOut = smooth((p - 0.65) / 0.08);
     const obsOp = clamp01(obsIn * (1 - obsOut));
 
-    const tealIn = smooth((p - 0.56) / 0.10);
-    const tealOut = smooth((p - 0.86) / 0.08);
+    const tealIn = smooth((p - 0.65) / 0.08);
+    const tealOut = smooth((p - 0.89) / 0.07);
     const tealOp = clamp01(tealIn * (1 - tealOut));
 
     if (obsidianEl) obsidianEl.style.opacity = obsOp.toFixed(3);
     if (tealEl) tealEl.style.opacity = tealOp.toFixed(3);
 
     // -----------------------------------------------------------------------
-    // BEAT 3 (p = 0.35 -> 0.60): "FOURTH • APRIL • 2027" passes behind phone
+    // BEAT 3 (p = 0.47 -> 0.68): "FOURTH • APRIL • 2027" passes behind phone
     // -----------------------------------------------------------------------
-    const pass1T = clamp01((p - 0.35) / 0.25);
+    const pass1T = clamp01((p - 0.47) / 0.21);
     if (marquee1El) {
       const startX = this.vw * 0.96;
       const endX = -(this.marquee1W + this.vw * 0.14);
@@ -1202,9 +1262,9 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     }
 
     // -----------------------------------------------------------------------
-    // BEAT 4 (p = 0.59 -> 0.82): "AJITH • & • AMMU" completely passes behind phone
+    // BEAT 4 (p = 0.67 -> 0.86): "AJITH • & • AMMU" completely passes behind phone
     // -----------------------------------------------------------------------
-    const pass2T = clamp01((p - 0.59) / 0.23);
+    const pass2T = clamp01((p - 0.67) / 0.19);
     if (marquee2El) {
       const startX2 = this.vw * 0.96;
       const endX2 = -(this.marquee2W + this.vw * 0.14);
@@ -1215,9 +1275,9 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     }
 
     // -----------------------------------------------------------------------
-    // BEAT 5 (p >= 0.82): ONLY AFTER "AJITH & AMMU" completely gone behind phone -> Reveal 4th April 2027 Bento!
+    // BEAT 5 (p >= 0.86): ONLY AFTER "AJITH & AMMU" completely gone behind phone -> Reveal 4th April 2027 Bento!
     // -----------------------------------------------------------------------
-    const swapT = smooth((p - 0.82) / 0.09);
+    const swapT = smooth((p - 0.86) / 0.07);
     const introOutOp = clamp01(1 - swapT * 2.2);
     const revealInOp = clamp01((swapT - 0.32) / 0.68);
     if (introEl) {
