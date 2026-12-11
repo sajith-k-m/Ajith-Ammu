@@ -777,10 +777,10 @@ interface GalleryPhoto {
       clip-path: polygon(0% 102%, 24% 102%, 56% 102%, 82% 102%, 100% 102%, 100% 102%, 0% 102%);
     }
 
-    /* Sits cleanly right below lens completion so obsidian black shows at y = 1000..1120 before faceted cream sweeps up */
+    /* Sits cleanly right below lens completion so obsidian black shows at y = 1000 before faceted cream sweeps up */
     .obsidian-runway-spacer {
       width: 100%;
-      height: 820px;
+      height: 540px;
       margin-top: -100vh;
       margin-top: -100dvh;
       pointer-events: none;
@@ -1277,9 +1277,11 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Runway scroll travel distances in pixels
   private readonly TOTAL_TRAVEL = 1000;
-  private readonly AUTO_THRESHOLD_P = 0.40; // ~400px down triggers smooth auto-completion
-  private readonly CREAM_START_Y = 1040;
-  private readonly CREAM_END_Y = 1860;
+  private readonly AUTO_THRESHOLD_P = 0.36; // ~360px down triggers smooth auto-completion
+  private readonly CREAM_START_Y = 1020;
+  private readonly CREAM_END_Y = 1580;
+  private readonly CREAM_FWD_THRESHOLD = 0.24; // ~1155px auto-completes full cream gallery
+  private readonly CREAM_REV_THRESHOLD = 0.78; // scrolling back up reverses cleanly to black
 
   private currentP = 0;
   private targetScrollP = 0;
@@ -1295,7 +1297,15 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private autoArmed = true;
   private isAutoAnimating = false;
   private autoStartTime = 0;
-  private autoStartP = 0.40;
+  private autoStartP = 0.36;
+
+  // Auto-complete Cream polygon forward & backward so it never gets stuck half-split
+  private creamForwardArmed = true;
+  private creamReverseArmed = false;
+  private creamAutoDir: 'none' | 'forward' | 'reverse' = 'none';
+  private creamAutoStartTime = 0;
+  private creamAutoStartP = 0;
+
   private ignoreNextScrollSync = false;
 
   private lastHudFocal = '';
@@ -1331,6 +1341,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (typeof window === 'undefined') return;
     this.autoArmed = true;
     this.isAutoAnimating = false;
+    this.creamAutoDir = 'none';
+    this.creamForwardArmed = true;
+    this.creamReverseArmed = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1435,9 +1448,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         if (Math.abs(this.signedVelocity) < 0.02) this.signedVelocity = 0;
 
         if (this.isAutoAnimating) {
-          // 1.3s butter-smooth forward auto-zoom -> pure blackout -> obsidian statement reveal
+          // ~1.05s crisp forward auto-zoom -> pure blackout -> obsidian statement reveal
           const elapsed = now - this.autoStartTime;
-          const t = Math.min(1, elapsed / 1320);
+          const t = Math.min(1, elapsed / 1050);
           const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
           this.currentP = this.autoStartP + (1 - this.autoStartP) * eased;
@@ -1447,7 +1460,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
             this.isAutoAnimating = false;
             this.currentP = 1;
             this.targetScrollP = 1;
-            // Sync scrollY cleanly to obsidian statement start (1000px) so scrolling further fills cream or up reverses lens
+            // Sync scrollY cleanly to obsidian statement start (1000px) so scrolling further triggers cream reveal
             if (window.scrollY < this.TOTAL_TRAVEL) {
               this.ignoreNextScrollSync = true;
               window.scrollTo({ top: this.TOTAL_TRAVEL, behavior: 'instant' as ScrollBehavior });
@@ -1455,21 +1468,56 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
             }
           }
         } else {
-          const lerpAlpha = 1 - Math.pow(1 - 0.19, dtMs / 16);
+          const lerpAlpha = 1 - Math.pow(1 - 0.22, dtMs / 16);
           const diff = this.targetScrollP - this.currentP;
           this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
         }
 
-        // Ultra-smooth spring-damped Cream polygon reveal (y = 1040 -> 2080)
-        const creamAlpha = 1 - Math.pow(1 - 0.145, dtMs / 16);
-        const creamDiff = this.targetCreamP - this.currentCreamP;
-        this.currentCreamP =
-          Math.abs(creamDiff) < 0.0003 ? this.targetCreamP : this.currentCreamP + creamDiff * creamAlpha;
+        // Cream polygon threshold auto-completion (never gets stuck half-split!)
+        if (this.creamAutoDir !== 'none') {
+          const dur = this.creamAutoDir === 'forward' ? 680 : 620;
+          const elapsed = now - this.creamAutoStartTime;
+          const t = Math.min(1, elapsed / dur);
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          const targetEnd = this.creamAutoDir === 'forward' ? 1 : 0;
+
+          this.currentCreamP = this.creamAutoStartP + (targetEnd - this.creamAutoStartP) * eased;
+
+          if (t >= 1) {
+            const finishedDir = this.creamAutoDir;
+            this.creamAutoDir = 'none';
+            this.currentCreamP = targetEnd;
+            this.targetCreamP = targetEnd;
+            if (finishedDir === 'forward') {
+              this.creamForwardArmed = false;
+              this.creamReverseArmed = true;
+              if (window.scrollY < this.CREAM_END_Y) {
+                this.ignoreNextScrollSync = true;
+                window.scrollTo({ top: this.CREAM_END_Y, behavior: 'instant' as ScrollBehavior });
+                this.lastScrollY = this.CREAM_END_Y;
+              }
+            } else {
+              this.creamReverseArmed = false;
+              this.creamForwardArmed = true;
+              if (window.scrollY > this.TOTAL_TRAVEL) {
+                this.ignoreNextScrollSync = true;
+                window.scrollTo({ top: this.TOTAL_TRAVEL, behavior: 'instant' as ScrollBehavior });
+                this.lastScrollY = this.TOTAL_TRAVEL;
+              }
+            }
+          }
+        } else {
+          const creamAlpha = 1 - Math.pow(1 - 0.18, dtMs / 16);
+          const creamDiff = this.targetCreamP - this.currentCreamP;
+          this.currentCreamP =
+            Math.abs(creamDiff) < 0.0003 ? this.targetCreamP : this.currentCreamP + creamDiff * creamAlpha;
+        }
 
         this.drawAndSyncUI(this.currentP, this.smoothedIntensity, this.currentCreamP);
 
         const unsettled =
           this.isAutoAnimating ||
+          this.creamAutoDir !== 'none' ||
           Math.abs(this.targetScrollP - this.currentP) > 0.0004 ||
           Math.abs(this.targetCreamP - this.currentCreamP) > 0.0003 ||
           this.smoothedIntensity > 0.003 ||
@@ -1509,7 +1557,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
             this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
 
             // Re-arm auto-zoom whenever user scrolls back into the early lens opening zone
-            if (this.targetScrollP < 0.28) {
+            if (this.targetScrollP < 0.25) {
               this.autoArmed = true;
             }
 
@@ -1523,10 +1571,48 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
 
-        this.targetCreamP = Math.max(
-          0,
-          Math.min(1, (y - this.CREAM_START_Y) / (this.CREAM_END_Y - this.CREAM_START_Y))
-        );
+        // Cream threshold auto-completion logic
+        if (y >= this.CREAM_END_Y) {
+          this.creamAutoDir = 'none';
+          this.targetCreamP = 1;
+          this.creamForwardArmed = false;
+          this.creamReverseArmed = true;
+        } else if (y <= this.CREAM_START_Y) {
+          this.creamAutoDir = 'none';
+          this.targetCreamP = 0;
+          this.creamForwardArmed = true;
+          this.creamReverseArmed = false;
+        } else {
+          const rawCream = Math.max(
+            0,
+            Math.min(1, (y - this.CREAM_START_Y) / (this.CREAM_END_Y - this.CREAM_START_Y))
+          );
+
+          // Cancel ongoing auto-direction if user sharply reverses mid-flight
+          if (this.creamAutoDir === 'forward' && dy < -20) {
+            this.creamAutoDir = 'none';
+          } else if (this.creamAutoDir === 'reverse' && dy > 20) {
+            this.creamAutoDir = 'none';
+          }
+
+          if (this.creamAutoDir === 'none') {
+            this.targetCreamP = rawCream;
+            if (rawCream < 0.14) this.creamForwardArmed = true;
+            if (rawCream > 0.86) this.creamReverseArmed = true;
+
+            if (this.creamForwardArmed && dy > 0 && rawCream >= this.CREAM_FWD_THRESHOLD) {
+              this.creamForwardArmed = false;
+              this.creamAutoDir = 'forward';
+              this.creamAutoStartTime = now;
+              this.creamAutoStartP = this.currentCreamP;
+            } else if (this.creamReverseArmed && dy < 0 && rawCream <= this.CREAM_REV_THRESHOLD) {
+              this.creamReverseArmed = false;
+              this.creamAutoDir = 'reverse';
+              this.creamAutoStartTime = now;
+              this.creamAutoStartP = this.currentCreamP;
+            }
+          }
+        }
 
         this.targetIntensity = Math.max(this.targetIntensity, Math.min(1.5, Math.abs(vel) * 1.15));
         this.signedVelocity = Math.max(-28, Math.min(28, vel * 14));
