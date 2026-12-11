@@ -7,8 +7,6 @@ import {
   signal,
   ChangeDetectionStrategy,
   ViewChild,
-  ViewChildren,
-  QueryList,
   ElementRef,
   NgZone
 } from '@angular/core';
@@ -25,6 +23,8 @@ interface GalleryPhoto {
   customImgUrl?: string;
 }
 
+type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
+
 @Component({
   selector: 'app-photos-page',
   standalone: true,
@@ -32,7 +32,7 @@ interface GalleryPhoto {
   imports: [CommonModule, RouterLink],
   template: `
     <div class="photos-page-shell">
-      <!-- Subtle Floating Darkroom Top Bar -->
+      <!-- Minimal Crisp Top Bar (No expensive backdrop-filter over animated canvas) -->
       <header class="lens-topbar">
         <a routerLink="/" class="back-invite-btn">
           <span class="back-arrow">&larr;</span>
@@ -62,16 +62,19 @@ interface GalleryPhoto {
         </div>
       </header>
 
-      <!-- Sticky Cinema Runway: Camera Aperture -> Exponential Zoom-In -> Smooth Blackout -->
-      <section #lensRunway class="lens-cinema-runway" aria-label="Camera Lens Scroll Experience">
-        <div class="lens-sticky-stage">
-          <!-- Dark Studio Film Grain & Ambient Radial Glow -->
-          <div class="darkroom-grain-layer" aria-hidden="true"></div>
-          <div #opticalGlowLayer class="optical-intensity-glow" aria-hidden="true"></div>
+      <!-- Fixed Cinema Lens Stage (kept mounted to guarantee instant synchronous canvas draw) -->
+      <div
+        class="cinema-fixed-overlay"
+        [class.fading-out]="phase() === 'revealing'"
+        [class.is-hidden]="phase() === 'gallery'"
+        [style.pointer-events]="phase() === 'scroll' ? 'none' : 'auto'"
+        aria-hidden="true"
+      >
+          <!-- Full-Viewport Retina Canvas: 100% stutter-free 8-blade iris, calibrated dial, zoom & blackout -->
+          <canvas #lensCanvas class="lens-retina-canvas"></canvas>
 
-          <!-- Editorial Flanking Columns + Centered Optical Barrel -->
+          <!-- Editorial Framing Overlay -->
           <div class="lens-stage-grid">
-            <!-- Left Editorial Column -->
             <div #leftEditorial class="lens-col-left">
               <span class="media-eyebrow">03 &mdash; THROUGH THE LENS</span>
               <h1 class="media-headline">
@@ -79,134 +82,21 @@ interface GalleryPhoto {
               </h1>
               <p class="media-subcopy">
                 Every glance held a promise, every moment framed in 35mm glass.
-                Scroll steadily &mdash; or sweep fast &mdash; to spin the focus barrel,
-                dive straight through the aperture, and step inside our gallery.
+                Scroll smoothly to stop down the shutter and zoom into the lens &mdash;
+                once aligned, it pulls you straight inside.
               </p>
 
               <div class="scroll-cue-row">
                 <span class="cue-dot"></span>
-                <span class="cue-text">SCROLL &amp; USE SCROLL INTENSITY TO ENTER THE LENS</span>
+                <span class="cue-text">SCROLL &amp; USE SCROLL INTENSITY TO ZOOM IN</span>
               </div>
             </div>
 
-            <!-- Center Camera Lens Assembly (Zooms straight to dead-center into blackout) -->
+            <!-- Anchor slot measured once on resize to position canvas lens perfectly -->
             <div class="lens-col-center">
-              <div #lensZoomGroup class="lens-zoom-group">
-                <!-- Radial Optical Speed Ring driven dynamically by Scroll Intensity -->
-                <div #speedRing class="optical-speed-halo" aria-hidden="true"></div>
-
-                <svg
-                  viewBox="-225 -225 450 450"
-                  class="cinema-lens-svg"
-                  role="img"
-                  aria-label="Interactive scroll-controlled camera aperture lens"
-                >
-                  <defs>
-                    <clipPath id="apertureGlassClip">
-                      <circle cx="0" cy="0" r="158" />
-                    </clipPath>
-
-                    <radialGradient id="opticalCavityGrad" cx="50%" cy="50%" r="55%">
-                      <stop offset="0%" stop-color="#020102" />
-                      <stop offset="68%" stop-color="#0b0608" />
-                      <stop offset="90%" stop-color="#221114" />
-                      <stop offset="100%" stop-color="#3a1919" />
-                    </radialGradient>
-
-                    <linearGradient id="bladeIvoryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#f7f2e8" />
-                      <stop offset="55%" stop-color="#ede6da" />
-                      <stop offset="100%" stop-color="#dfd5c6" />
-                    </linearGradient>
-
-                    <linearGradient id="barrelMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#26211d" />
-                      <stop offset="50%" stop-color="#171412" />
-                      <stop offset="100%" stop-color="#0f0d0c" />
-                    </linearGradient>
-                  </defs>
-
-                  <!-- Outer Lens Housing Ring -->
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="212"
-                    fill="url(#barrelMetalGrad)"
-                    stroke="rgba(255, 244, 224, 0.16)"
-                    stroke-width="1.5"
-                  />
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="166"
-                    fill="none"
-                    stroke="rgba(223, 178, 93, 0.22)"
-                    stroke-width="1"
-                  />
-
-                  <!-- Rotating Calibrated Focus & Focal-Length Dial Ring -->
-                  <g #dialRing class="lens-dial-ring">
-                    @for (tick of dialTicks; track tick.deg) {
-                      <line
-                        [attr.x1]="tick.x1"
-                        [attr.y1]="tick.y1"
-                        [attr.x2]="tick.x2"
-                        [attr.y2]="tick.y2"
-                        [attr.stroke]="tick.major ? 'rgba(255, 240, 220, 0.58)' : 'rgba(255, 240, 220, 0.24)'"
-                        [attr.stroke-width]="tick.major ? 1.5 : 0.9"
-                      />
-                    }
-
-                    @for (mark of focalMarks; track mark.label) {
-                      <text
-                        [attr.transform]="'rotate(' + mark.deg + ') translate(0, -176)'"
-                        text-anchor="middle"
-                        dominant-baseline="middle"
-                        class="dial-focal-text"
-                      >
-                        {{ mark.label }}
-                      </text>
-                    }
-                  </g>
-
-                  <!-- Deep Dark Optical Interior Cavity -->
-                  <circle cx="0" cy="0" r="158" fill="url(#opticalCavityGrad)" />
-
-                  <!-- Clipped 8-Blade Mechanical Iris Shutter (exact non-overlapping tangent segments) -->
-                  <g clip-path="url(#apertureGlassClip)">
-                    @for (idx of bladeIndices; track idx) {
-                      <polygon
-                        #irisBladePoly
-                        points="0,0 160,0 160,160"
-                        fill="url(#bladeIvoryGrad)"
-                        stroke="#9e2f24"
-                        stroke-width="1.45"
-                        stroke-linejoin="round"
-                      />
-                    }
-                  </g>
-
-                  <!-- Subtle Inner Brass Bezel & Anti-Reflective Rim Highlight -->
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="159"
-                    fill="none"
-                    stroke="rgba(223, 178, 93, 0.28)"
-                    stroke-width="1.6"
-                  />
-                  <path
-                    d="M -112,-112 A 158,158 0 0,1 112,-112"
-                    fill="none"
-                    stroke="rgba(255, 248, 232, 0.16)"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              </div>
+              <div #lensAnchor class="lens-anchor-slot"></div>
             </div>
 
-            <!-- Right Archive Chapters Column -->
             <div #rightEditorial class="lens-col-right">
               <span class="archive-heading">AJITH &amp; AMMU ARCHIVE</span>
               <ul class="archive-list">
@@ -219,22 +109,31 @@ interface GalleryPhoto {
             </div>
           </div>
 
-          <!-- Deep Center Optical Tunnel Ring + Cinema Blackout Veil -->
-          <div #blackoutTunnel class="cinema-tunnel-vignette" aria-hidden="true"></div>
-          <div #blackoutVeil class="cinema-blackout-veil" aria-hidden="true">
-            <span #blackoutHint class="blackout-whisper">ENTERING THE DARKROOM...</span>
-          </div>
-        </div>
-      </section>
+          <!-- Pure Black Curtain overlay for smooth gallery cross-fade -->
+          <div
+            #pureBlackVeil
+            class="pure-black-veil"
+            [class.visible]="phase() === 'revealing'"
+          ></div>
+      </div>
 
-      <!-- Darkroom Exhibition Gallery Emerging Out of the Lens Blackout -->
-      <section class="darkroom-gallery-stage" aria-label="Curated Wedding Photo Gallery">
+      <!-- Scroll Trigger Runway (active only during initial scroll-control phase) -->
+      @if (phase() === 'scroll' || phase() === 'auto-zoom') {
+        <div #scrollTriggerTrack class="lens-scroll-trigger-track" aria-hidden="true"></div>
+      }
+
+      <!-- Darkroom Exhibition Gallery (Revealed immediately after smooth blackout) -->
+      <section
+        class="darkroom-gallery-stage"
+        [class.ready]="phase() === 'gallery' || phase() === 'revealing'"
+        aria-label="Curated Wedding Photo Gallery"
+      >
         <div class="darkroom-container">
           <div class="gallery-intro-head">
-            <span class="gallery-eyebrow">DEVELOPED FROM 35MM FILM</span>
+            <span class="gallery-eyebrow">AJITH &amp; AMMU GALLERY</span>
             <h2 class="gallery-title">Our Story in Frames</h2>
             <p class="gallery-sub">
-              Tap any photograph frame below to open the full viewer or upload and preview your own cherished photographs.
+              Tap any photograph frame below to inspect or preview your own cherished photographs.
             </p>
           </div>
 
@@ -281,8 +180,8 @@ interface GalleryPhoto {
           </div>
 
           <div class="darkroom-footer-actions">
-            <button type="button" class="replay-lens-btn" (click)="scrollToLensTop()">
-              <span>&uarr; Replay Lens Zoom</span>
+            <button type="button" class="replay-lens-btn" (click)="replayLensIntro()">
+              <span>&uarr; Replay Camera Lens Intro</span>
             </button>
             <a routerLink="/" class="return-home-btn">
               <span>&larr; Return to Wedding Invitation</span>
@@ -309,7 +208,7 @@ interface GalleryPhoto {
               } @else {
                 <div class="lb-empty-preview">
                   <span class="lb-tag">{{ activePhoto()?.placeholderTag }}</span>
-                  <p>Upload a wedding photograph below to preview it inside this darkroom frame.</p>
+                  <p>Upload a wedding photograph below to preview it inside this frame.</p>
                 </div>
               }
             </div>
@@ -338,7 +237,7 @@ interface GalleryPhoto {
       display: block;
       width: 100%;
       min-height: 100vh;
-      background: #120e0d;
+      background: #0a0708;
       color: #f4ece1;
       font-family: var(--font-sans);
     }
@@ -346,10 +245,11 @@ interface GalleryPhoto {
     .photos-page-shell {
       position: relative;
       width: 100%;
+      min-height: 100vh;
       overflow-x: clip;
     }
 
-    /* Top Minimal Bar */
+    /* Crisp Translucent Topbar (zero backdrop-filter overhead during 60fps canvas animation) */
     .lens-topbar {
       position: fixed;
       top: 16px;
@@ -358,14 +258,13 @@ interface GalleryPhoto {
       width: min(1160px, calc(100vw - 32px));
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(18, 13, 12, 0.72);
-      backdrop-filter: blur(14px);
+      background: rgba(16, 11, 11, 0.9);
       border: 1px solid rgba(255, 240, 220, 0.14);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      z-index: 80;
+      z-index: 90;
     }
 
     .back-invite-btn {
@@ -468,44 +367,39 @@ interface GalleryPhoto {
       }
     }
 
-    /* Sticky Camera Aperture Runway */
-    .lens-cinema-runway {
-      position: relative;
-      width: 100%;
-      height: 360vh;
-      min-height: 2400px;
-      background: #120e0d;
-    }
-
-    .lens-sticky-stage {
-      position: sticky;
-      top: 0;
-      width: 100%;
+    /* Fixed Cinema Stage Overlay */
+    .cinema-fixed-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
       height: 100vh;
       height: 100dvh;
+      background: #120e0d;
+      z-index: 60;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      opacity: 1;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+
+      &.fading-out {
+        opacity: 0;
+        pointer-events: none !important;
+      }
+
+      &.is-hidden {
+        display: none;
+      }
     }
 
-    .darkroom-grain-layer {
+    .lens-retina-canvas {
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(ellipse 65% 60% at 50% 52%, rgba(92, 30, 34, 0.22) 0%, rgba(18, 14, 13, 0.94) 68%, #0c0908 100%);
-      pointer-events: none;
-    }
-
-    .optical-intensity-glow {
-      position: absolute;
-      width: 520px;
-      height: 520px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(212, 86, 52, 0.22) 0%, rgba(223, 178, 93, 0.1) 42%, transparent 72%);
-      opacity: 0.14;
-      transform: translate3d(0, 0, 0) scale(1);
-      will-change: transform, opacity;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 5;
       pointer-events: none;
     }
 
@@ -517,7 +411,8 @@ interface GalleryPhoto {
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: clamp(20px, 3vw, 48px);
-      z-index: 4;
+      z-index: 6;
+      pointer-events: none;
     }
 
     .lens-col-left {
@@ -549,7 +444,7 @@ interface GalleryPhoto {
     .media-subcopy {
       font-size: 14px;
       line-height: 1.6;
-      color: rgba(244, 236, 225, 0.68);
+      color: rgba(244, 236, 225, 0.72);
       margin: 0;
     }
 
@@ -572,7 +467,7 @@ interface GalleryPhoto {
         font-size: 10.5px;
         font-weight: 600;
         letter-spacing: 0.14em;
-        color: rgba(244, 236, 225, 0.56);
+        color: rgba(244, 236, 225, 0.6);
       }
     }
 
@@ -581,65 +476,17 @@ interface GalleryPhoto {
       50% { opacity: 1; transform: scale(1.25); }
     }
 
-    /* Center Camera Lens Barrel */
     .lens-col-center {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 6;
     }
 
-    .lens-zoom-group {
-      position: relative;
+    .lens-anchor-slot {
       width: clamp(270px, 34vw, 410px);
       height: clamp(270px, 34vw, 410px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: translate3d(0, 0, 0) scale(1);
-      transform-origin: center center;
-      will-change: transform, opacity;
     }
 
-    .optical-speed-halo {
-      position: absolute;
-      inset: -14px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(223, 178, 93, 0.25);
-      opacity: 0.15;
-      transform: scale(1);
-      will-change: transform, opacity;
-      pointer-events: none;
-    }
-
-    .cinema-lens-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-      filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.65));
-    }
-
-    .lens-dial-ring {
-      transform-origin: 0px 0px;
-      will-change: transform;
-    }
-
-    .dial-focal-text {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      fill: rgba(244, 236, 225, 0.72);
-    }
-
-    .iris-blade-arm {
-      transform-origin: 0px 0px;
-      will-change: transform;
-    }
-
-    /* Right Archive Column */
     .lens-col-right {
       justify-self: end;
       display: flex;
@@ -681,7 +528,7 @@ interface GalleryPhoto {
         grid-template-rows: auto auto;
         justify-items: center;
         text-align: center;
-        gap: 28px;
+        gap: 24px;
         padding: 78px 20px 24px;
       }
 
@@ -689,14 +536,13 @@ interface GalleryPhoto {
         align-items: center;
         order: 1;
         gap: 10px;
-        margin-bottom: 4px;
       }
 
       .lens-col-center {
         order: 2;
       }
 
-      .lens-zoom-group {
+      .lens-anchor-slot {
         width: clamp(220px, 60vw, 290px);
         height: clamp(220px, 60vw, 290px);
       }
@@ -706,47 +552,34 @@ interface GalleryPhoto {
       }
     }
 
-    /* Optical Tunnel + Velvet Cinema Blackout */
-    .cinema-tunnel-vignette {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 50%, transparent 18%, rgba(5, 3, 4, 0.55) 55%, #030203 100%);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 12;
-      will-change: opacity;
-    }
-
-    .cinema-blackout-veil {
+    .pure-black-veil {
       position: absolute;
       inset: 0;
       background: #040304;
       opacity: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       pointer-events: none;
-      z-index: 20;
-      will-change: opacity;
+      z-index: 15;
+
+      &.visible {
+        opacity: 1;
+      }
     }
 
-    .blackout-whisper {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.28em;
-      color: rgba(223, 178, 93, 0.72);
-      opacity: 0;
-      transform: translate3d(0, 12px, 0);
-      will-change: opacity, transform;
+    /* Compact scroll trigger track: ~500px scroll engages auto-zoom takeover */
+    .lens-scroll-trigger-track {
+      position: relative;
+      width: 100%;
+      height: calc(100vh + 520px);
+      pointer-events: none;
     }
 
-    /* Darkroom Gallery Stage Emerging Below Blackout */
+    /* Darkroom Photo Gallery Stage */
     .darkroom-gallery-stage {
       position: relative;
       width: 100%;
-      background: linear-gradient(180deg, #040304 0%, #120b0d 16%, #160c0f 100%);
-      padding: 118px 24px 110px;
+      min-height: 100vh;
+      background: radial-gradient(ellipse 80% 55% at 50% 10%, #1c0f13 0%, #0d0709 62%, #070405 100%);
+      padding: 112px 24px 110px;
       z-index: 10;
     }
 
@@ -785,7 +618,7 @@ interface GalleryPhoto {
         max-width: 560px;
         font-size: 14.5px;
         line-height: 1.65;
-        color: rgba(244, 236, 225, 0.68);
+        color: rgba(244, 236, 225, 0.7);
         margin: 0;
       }
     }
@@ -809,7 +642,7 @@ interface GalleryPhoto {
     }
 
     .darkroom-card {
-      background: rgba(28, 17, 20, 0.85);
+      background: rgba(28, 17, 20, 0.88);
       border: 1px solid rgba(223, 178, 93, 0.24);
       border-radius: 14px;
       overflow: hidden;
@@ -976,7 +809,7 @@ interface GalleryPhoto {
       position: fixed;
       inset: 0;
       background: rgba(6, 4, 5, 0.88);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
       z-index: 120;
       display: flex;
       align-items: center;
@@ -1104,47 +937,15 @@ interface GalleryPhoto {
 export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
 
-  @ViewChild('lensRunway') private runwayRef?: ElementRef<HTMLElement>;
-  @ViewChild('lensZoomGroup') private zoomGroupRef?: ElementRef<HTMLElement>;
-  @ViewChild('dialRing') private dialRingRef?: ElementRef<SVGGElement>;
+  @ViewChild('lensCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('lensAnchor') private anchorRef?: ElementRef<HTMLElement>;
   @ViewChild('leftEditorial') private leftColRef?: ElementRef<HTMLElement>;
   @ViewChild('rightEditorial') private rightColRef?: ElementRef<HTMLElement>;
-  @ViewChild('speedRing') private speedRingRef?: ElementRef<HTMLElement>;
-  @ViewChild('opticalGlowLayer') private opticalGlowRef?: ElementRef<HTMLElement>;
-  @ViewChild('blackoutTunnel') private tunnelRef?: ElementRef<HTMLElement>;
-  @ViewChild('blackoutVeil') private blackoutVeilRef?: ElementRef<HTMLElement>;
-  @ViewChild('blackoutHint') private blackoutHintRef?: ElementRef<HTMLElement>;
   @ViewChild('hudFocal') private hudFocalRef?: ElementRef<HTMLElement>;
   @ViewChild('hudAperture') private hudApertureRef?: ElementRef<HTMLElement>;
   @ViewChild('hudIntensityFill') private hudIntensityFillRef?: ElementRef<HTMLElement>;
-  @ViewChildren('irisBladePoly') private bladePolyRefs?: QueryList<ElementRef<SVGPolygonElement>>;
 
-  readonly bladeIndices = [0, 1, 2, 3, 4, 5, 6, 7];
-
-  readonly dialTicks = Array.from({ length: 72 }, (_, i) => {
-    const deg = i * 5;
-    const rad = (deg * Math.PI) / 180;
-    const major = deg % 30 === 0;
-    const rInner = major ? 191 : 196;
-    const rOuter = 204;
-    return {
-      deg,
-      major,
-      x1: +(Math.cos(rad) * rInner).toFixed(2),
-      y1: +(Math.sin(rad) * rInner).toFixed(2),
-      x2: +(Math.cos(rad) * rOuter).toFixed(2),
-      y2: +(Math.sin(rad) * rOuter).toFixed(2)
-    };
-  });
-
-  readonly focalMarks = [
-    { deg: 0, label: '35' },
-    { deg: 60, label: '50' },
-    { deg: 120, label: '85' },
-    { deg: 180, label: '135' },
-    { deg: 240, label: '200' },
-    { deg: 300, label: '24' }
-  ];
+  readonly phase = signal<LensPhase>('scroll');
 
   readonly photos = signal<GalleryPhoto[]>([
     { id: 1, title: 'The Groom & Bride', subtitle: 'Ajith & Ammu • Eternal Promise', chapter: 'Chapter I', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
@@ -1160,45 +961,74 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private rafId: number | null = null;
   private scrollUnlisten: (() => void) | null = null;
   private wheelUnlisten: (() => void) | null = null;
-  private observer: IntersectionObserver | null = null;
-  private isNearLens = true;
+  private resizeUnlisten: (() => void) | null = null;
+  private revealTimerId: number | null = null;
+  private resizeObserver: ResizeObserver | null = null;
 
-  private lastScrollY = 0;
-  private lastTime = 0;
-  private targetP = 0;
+  private ctx: CanvasRenderingContext2D | null = null;
+  private vw = 1280;
+  private vh = 800;
+  private dpr = 1;
+  private anchorCx = 640;
+  private anchorCy = 400;
+  private baseRadius = 180;
+
+  // Normalized total progress:
+  // 0.00 -> 0.42: Scroll & scroll-intensity controlled stop-down + zoom build-up
+  // 0.42 -> 1.00: Automatic cinema zoom-in -> smooth pure blackout -> reveal photos!
+  private readonly AUTO_TRIGGER_P = 0.42;
+  private readonly SCROLL_TRIGGER_DISTANCE = 440; // px scrolled before auto-takeover kicks in
+
   private currentP = 0;
+  private targetScrollP = 0;
   private targetIntensity = 0;
   private smoothedIntensity = 0;
   private signedVelocity = 0;
+  private lastScrollY = 0;
+  private lastTime = 0;
+  private autoStartTime = 0;
+  private autoStartP = 0.42;
   private lastHudFocal = '';
   private lastHudFstop = '';
+  private needsRender = true;
+
+  private readonly focalMarks = [
+    { deg: 0, label: '35' },
+    { deg: 60, label: '50' },
+    { deg: 120, label: '85' },
+    { deg: 180, label: '135' },
+    { deg: 240, label: '200' },
+    { deg: 300, label: '24' }
+  ];
 
   ngOnInit(): void {
     if (typeof window !== 'undefined') {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   }
 
   ngAfterViewInit(): void {
     if (typeof window !== 'undefined') {
-      this.setupLensPhysics();
+      this.initLensEngine();
     }
   }
 
   ngOnDestroy(): void {
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-    if (this.scrollUnlisten) this.scrollUnlisten();
-    if (this.wheelUnlisten) this.wheelUnlisten();
-    if (this.observer) this.observer.disconnect();
+    this.teardownListeners();
   }
 
-  scrollToLensTop(): void {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  replayLensIntro(): void {
+    if (typeof window === 'undefined') return;
+    this.teardownListeners();
+    this.currentP = 0;
+    this.targetScrollP = 0;
+    this.targetIntensity = 0;
+    this.smoothedIntensity = 0;
+    this.signedVelocity = 0;
+    this.lastScrollY = 0;
+    this.phase.set('scroll');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    requestAnimationFrame(() => this.initLensEngine());
   }
 
   openLightbox(photo: GalleryPhoto): void {
@@ -1215,8 +1045,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     const list = this.photos();
     const idx = list.findIndex((p) => p.id === current.id);
     if (idx < 0) return;
-    const nextIdx = (idx + dir + list.length) % list.length;
-    this.activePhoto.set(list[nextIdx]);
+    this.activePhoto.set(list[(idx + dir + list.length) % list.length]);
   }
 
   onPhotoFileSelected(event: Event): void {
@@ -1245,246 +1074,270 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activePhoto.set({ ...current, customImgUrl: undefined });
   }
 
-  private setupLensPhysics(): void {
-    const runway = this.runwayRef?.nativeElement;
-    if (!runway) return;
+  private teardownListeners(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.revealTimerId !== null) {
+      clearTimeout(this.revealTimerId);
+      this.revealTimerId = null;
+    }
+    if (this.scrollUnlisten) {
+      this.scrollUnlisten();
+      this.scrollUnlisten = null;
+    }
+    if (this.wheelUnlisten) {
+      this.wheelUnlisten();
+      this.wheelUnlisten = null;
+    }
+    if (this.resizeUnlisten) {
+      this.resizeUnlisten();
+      this.resizeUnlisten = null;
+    }
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+  }
+
+  private initLensEngine(): void {
+    const canvas = this.canvasRef?.nativeElement;
+    if (!canvas) return;
 
     const prefersReduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
-      this.applyLensState(0.25, 0);
+      this.phase.set('gallery');
       return;
     }
+
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.measureCanvas();
+
+    // Draw initial frame synchronously so lens never blinks or half-renders on page entry
+    this.drawAndSyncUI(0, 0);
+
+    // Ensure accurate geometry right after layout/fonts settle
+    requestAnimationFrame(() => {
+      this.measureCanvas();
+      this.drawAndSyncUI(this.currentP, this.smoothedIntensity);
+    });
 
     this.ngZone.runOutsideAngular(() => {
       this.lastScrollY = window.scrollY;
       this.lastTime = performance.now();
 
-      const scheduleLoop = () => {
+      const ensureLoop = () => {
         if (this.rafId === null) {
-          this.rafId = requestAnimationFrame(stepFrame);
+          this.rafId = requestAnimationFrame(tick);
         }
       };
 
-      const stepFrame = () => {
+      const tick = (now: number) => {
         this.rafId = null;
+        const dtMs = Math.min(34, Math.max(8, now - this.lastTime));
+        this.lastTime = now;
 
-        const rect = runway.getBoundingClientRect();
-        const vh = window.innerHeight || 800;
-        const travel = Math.max(1, runway.offsetHeight - vh);
-        this.targetP = Math.max(0, Math.min(1, -rect.top / travel));
+        const currentPhase = this.phase();
+        if (currentPhase === 'revealing' || currentPhase === 'gallery') return;
 
-        // Exponential smoothing for silky 60fps scroll & asymmetric spring for intensity
-        const diffP = this.targetP - this.currentP;
-        this.currentP = Math.abs(diffP) < 0.0003 ? this.targetP : this.currentP + diffP * 0.22;
-
+        // Smooth asymmetric scroll intensity spring
         const attack = this.targetIntensity > this.smoothedIntensity ? 0.3 : 0.085;
         this.smoothedIntensity += (this.targetIntensity - this.smoothedIntensity) * attack;
-        this.targetIntensity *= 0.84;
-        this.signedVelocity *= 0.86;
-
+        this.targetIntensity *= Math.pow(0.84, dtMs / 16);
+        this.signedVelocity *= Math.pow(0.86, dtMs / 16);
         if (this.smoothedIntensity < 0.002) this.smoothedIntensity = 0;
         if (Math.abs(this.signedVelocity) < 0.02) this.signedVelocity = 0;
 
-        this.applyLensState(this.currentP, this.smoothedIntensity);
+        if (currentPhase === 'scroll') {
+          // Exponential frame-rate-independent lerp toward scroll target
+          const lerpAlpha = 1 - Math.pow(1 - 0.18, dtMs / 16);
+          const diff = this.targetScrollP - this.currentP;
+          this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
 
-        const stillMoving =
-          Math.abs(this.targetP - this.currentP) > 0.0003 ||
+          // Trigger automatic cinema zoom-in -> blackout finale once threshold zoom reached!
+          if (this.currentP >= this.AUTO_TRIGGER_P - 0.015) {
+            this.autoStartTime = now;
+            this.autoStartP = this.currentP;
+            this.ngZone.run(() => this.phase.set('auto-zoom'));
+            this.needsRender = true;
+          }
+        } else if (currentPhase === 'auto-zoom') {
+          // 1.18s silky time-driven exponential dive straight into center + blackout
+          const elapsed = now - this.autoStartTime;
+          const autoT = Math.min(1, elapsed / 1180);
+          // Smooth quintic acceleration into the lens
+          const eased = autoT < 0.5
+            ? 4 * autoT * autoT * autoT
+            : 1 - Math.pow(-2 * autoT + 2, 3) / 2;
+
+          this.currentP = this.autoStartP + (1 - this.autoStartP) * eased;
+          this.smoothedIntensity = Math.max(this.smoothedIntensity, Math.sin(autoT * Math.PI) * 0.72);
+
+          if (autoT >= 1) {
+            this.drawAndSyncUI(1, 0);
+            // Smooth pure black beat -> cross-fade directly into photos at y=0
+            this.revealTimerId = window.setTimeout(() => {
+              this.ngZone.run(() => {
+                this.phase.set('revealing');
+                window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                this.revealTimerId = window.setTimeout(() => {
+                  this.phase.set('gallery');
+                }, 620);
+              });
+            }, 130);
+            return;
+          }
+        }
+
+        this.drawAndSyncUI(this.currentP, this.smoothedIntensity);
+
+        const activeAuto = this.phase() === 'auto-zoom';
+        const unsettledScroll =
+          Math.abs(this.targetScrollP - this.currentP) > 0.0004 ||
           this.smoothedIntensity > 0.003 ||
-          this.targetIntensity > 0.003;
+          this.targetIntensity > 0.003 ||
+          this.needsRender;
+        this.needsRender = false;
 
-        if (this.isNearLens && stillMoving) {
-          this.rafId = requestAnimationFrame(stepFrame);
+        if (activeAuto || unsettledScroll) {
+          this.rafId = requestAnimationFrame(tick);
         }
       };
 
       const onScroll = () => {
+        if (this.phase() !== 'scroll') return;
         const now = performance.now();
         const y = window.scrollY;
         const dt = Math.max(8, now - this.lastTime);
         const dy = y - this.lastScrollY;
-        const vel = dy / dt; // px per ms
+        const vel = dy / dt;
 
-        const instIntensity = Math.min(1.5, Math.abs(vel) * 1.1);
-        this.targetIntensity = Math.max(this.targetIntensity, instIntensity);
+        this.targetScrollP = Math.min(this.AUTO_TRIGGER_P, Math.max(0, y / this.SCROLL_TRIGGER_DISTANCE) * this.AUTO_TRIGGER_P);
+        this.targetIntensity = Math.max(this.targetIntensity, Math.min(1.5, Math.abs(vel) * 1.15));
         this.signedVelocity = Math.max(-28, Math.min(28, vel * 14));
 
         this.lastScrollY = y;
-        this.lastTime = now;
-        scheduleLoop();
+        ensureLoop();
       };
 
       const onWheel = (e: WheelEvent) => {
-        const burst = Math.min(1.4, Math.abs(e.deltaY) / 140);
+        if (this.phase() !== 'scroll') return;
+        const burst = Math.min(1.4, Math.abs(e.deltaY) / 130);
         this.targetIntensity = Math.max(this.targetIntensity, burst);
-        scheduleLoop();
+        ensureLoop();
+      };
+
+      const onResize = () => {
+        this.measureCanvas();
+        this.needsRender = true;
+        ensureLoop();
       };
 
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('wheel', onWheel, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
       this.scrollUnlisten = () => window.removeEventListener('scroll', onScroll);
       this.wheelUnlisten = () => window.removeEventListener('wheel', onWheel);
+      this.resizeUnlisten = () => window.removeEventListener('resize', onResize);
 
-      if (typeof IntersectionObserver !== 'undefined') {
-        this.observer = new IntersectionObserver(
-          (entries) => {
-            this.isNearLens = entries.some((e) => e.isIntersecting);
-            if (this.isNearLens) scheduleLoop();
-          },
-          { rootMargin: '250px 0px 250px 0px' }
-        );
-        this.observer.observe(runway);
+      if (typeof ResizeObserver !== 'undefined' && this.anchorRef?.nativeElement) {
+        this.resizeObserver = new ResizeObserver(() => {
+          this.measureCanvas();
+          this.needsRender = true;
+          ensureLoop();
+        });
+        this.resizeObserver.observe(this.anchorRef.nativeElement);
       }
-
-      // Apply initial state immediately on open
-      scheduleLoop();
     });
   }
 
-  private applyLensState(p: number, intensity: number): void {
+  private measureCanvas(): void {
+    const canvas = this.canvasRef?.nativeElement;
+    const anchor = this.anchorRef?.nativeElement;
+    if (!canvas || typeof window === 'undefined') return;
+
+    this.vw = window.innerWidth || 1280;
+    this.vh = window.innerHeight || 800;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(this.vw * this.dpr);
+    canvas.height = Math.round(this.vh * this.dpr);
+
+    if (anchor) {
+      const rect = anchor.getBoundingClientRect();
+      if (rect.width > 40) {
+        this.anchorCx = rect.left + rect.width / 2;
+        this.anchorCy = rect.top + rect.height / 2;
+        this.baseRadius = rect.width * 0.48;
+        return;
+      }
+    }
+    this.anchorCx = this.vw / 2;
+    this.anchorCy = this.vh / 2;
+    this.baseRadius = Math.min(this.vw, this.vh) * 0.24;
+  }
+
+  private drawAndSyncUI(p: number, intensity: number): void {
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const easeInOut = (v: number) => {
       const t = clamp01(v);
       return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     };
-    const easeInQuart = (v: number) => {
+    const easeInCubic = (v: number) => {
       const t = clamp01(v);
-      return t * t * t * t;
+      return t * t * t;
     };
 
-    // 1. Editorial columns part outward & fade as zoom starts (p = 0.22 -> 0.48)
-    const textFadeT = easeInOut((p - 0.22) / 0.26);
+    // 1. Fade editorial side copy cleanly away as zoom builds
+    const textFadeT = easeInOut((p - 0.16) / 0.24);
     const leftEl = this.leftColRef?.nativeElement;
     const rightEl = this.rightColRef?.nativeElement;
     if (leftEl) {
       leftEl.style.opacity = (1 - textFadeT).toFixed(3);
-      leftEl.style.transform = `translate3d(${(-textFadeT * 90).toFixed(1)}px, 0, 0)`;
+      leftEl.style.transform = `translate3d(${(-textFadeT * 75).toFixed(1)}px, 0, 0)`;
     }
     if (rightEl) {
       rightEl.style.opacity = (1 - textFadeT).toFixed(3);
-      rightEl.style.transform = `translate3d(${(textFadeT * 90).toFixed(1)}px, 0, 0)`;
+      rightEl.style.transform = `translate3d(${(textFadeT * 75).toFixed(1)}px, 0, 0)`;
     }
 
-    // 2. Dial barrel rotation driven by scroll progress + scroll intensity torque
-    const dialAngle = -(p * 175) - this.signedVelocity * 0.85;
-    const dialEl = this.dialRingRef?.nativeElement;
-    if (dialEl) {
-      dialEl.setAttribute('transform', `rotate(${dialAngle.toFixed(2)})`);
-    }
+    // 2. Lens parameters
+    // 0 -> 0.42: Scroll-driven iris stop-down (76 -> 16) + gentle zoom build (1x -> 2.4x)
+    // 0.42 -> 1.0: Exponential dive (2.4x -> 17x) + pure blackout
+    const zoomRaw = clamp01((p - 0.18) / 0.68);
+    const zoomExp = Math.pow(17.5, zoomRaw * 0.72 + easeInCubic(zoomRaw) * 0.28);
+    const zoomScale = zoomExp * (1 + intensity * 0.12 * (0.25 + zoomRaw));
 
-    // 3. 8-Blade Mechanical Iris: true optical tangent polygon tiling.
-    //    Starts wide open (hole r=76px, matching Image 2), stops down smoothly to pinhole (r=14px at p=0.30),
-    //    then opens slightly into optical tunnel (r=34px) while scaling 13.5x straight into the black core!
-    const stopDownT = easeInOut(p / 0.30);
-    const zoomPreOpenT = easeInOut((p - 0.38) / 0.34);
-    const holeR = Math.max(8, 76 - stopDownT * 62 + zoomPreOpenT * 24 - intensity * 4);
-    const spinRad = (p * 1.15) - (this.signedVelocity * 0.012);
-    const step = (Math.PI * 2) / 8;
+    const stopDownT = easeInOut(p / 0.34);
+    const diveOpenT = easeInOut((p - 0.46) / 0.34);
+    const holeFrac = Math.max(0.08, 0.48 - stopDownT * 0.36 + diveOpenT * 0.18 - intensity * 0.03);
+    const spinRad = p * 1.15 - this.signedVelocity * 0.012;
+    const dialAngleRad = -(p * 3.1) - this.signedVelocity * 0.016;
 
-    const polys = this.bladePolyRefs?.toArray();
-    if (polys && polys.length === 8) {
-      for (let i = 0; i < 8; i++) {
-        const aPrev = (i - 1) * step + spinRad;
-        const aCurr = i * step + spinRad;
-        const aNext = (i + 1) * step + spinRad;
+    // Smoothly center lens coordinates during mobile zoom-in so dive aims at screen center
+    const centerShiftT = easeInOut((p - 0.20) / 0.28);
+    const cx = this.anchorCx + (this.vw / 2 - this.anchorCx) * centerShiftT;
+    const cy = this.anchorCy + (this.vh / 2 - this.anchorCy) * centerShiftT;
 
-        const vx = holeR * Math.cos(aCurr);
-        const vy = holeR * Math.sin(aCurr);
+    // Pure smooth blackout near zoom finale (no overlay text)
+    const blackoutAlpha = easeInOut((p - 0.72) / 0.22);
 
-        const nx = holeR * Math.cos(aNext);
-        const ny = holeR * Math.sin(aNext);
-        const px = holeR * Math.cos(aPrev);
-        const py = holeR * Math.sin(aPrev);
+    this.renderLensCanvas(cx, cy, zoomScale, dialAngleRad, holeFrac, spinRad, intensity, zoomRaw, blackoutAlpha);
 
-        // Forward tangent ray (V_i -> V_{i+1} out to r=260 past rim)
-        const fDx = nx - vx;
-        const fDy = ny - vy;
-        const fLen = Math.hypot(fDx, fDy) || 1;
-        const e1x = vx + (fDx / fLen) * 260;
-        const e1y = vy + (fDy / fLen) * 260;
-
-        // Backward tangent ray (V_{i-1} -> V_i continued out to r=260 past rim)
-        const bDx = vx - px;
-        const bDy = vy - py;
-        const bLen = Math.hypot(bDx, bDy) || 1;
-        const e2x = vx + (bDx / bLen) * 260;
-        const e2y = vy + (bDy / bLen) * 260;
-
-        // Outer corner past the circular clip to guarantee zero outer gaps
-        const midAngle = Math.atan2(e1y + e2y, e1x + e2x);
-        const ocx = Math.cos(midAngle) * 320;
-        const ocy = Math.sin(midAngle) * 320;
-
-        polys[i].nativeElement.setAttribute(
-          'points',
-          `${vx.toFixed(1)},${vy.toFixed(1)} ${e1x.toFixed(1)},${e1y.toFixed(1)} ${ocx.toFixed(1)},${ocy.toFixed(1)} ${e2x.toFixed(1)},${e2y.toFixed(1)}`
-        );
-      }
-    }
-
-    // 4. Deep exponential zoom into center of lens (p = 0.24 -> 0.84) + intensity kinetic surge
-    const zoomRaw = clamp01((p - 0.24) / 0.60);
-    const zoomExp = Math.pow(13.5, zoomRaw * 0.85 + easeInQuart(zoomRaw) * 0.25);
-    const zoomScale = zoomExp * (1 + intensity * 0.12 * (0.35 + zoomRaw));
-    const zoomEl = this.zoomGroupRef?.nativeElement;
-    if (zoomEl) {
-      const fadeOutPastMax = 1 - clamp01((p - 0.80) / 0.14);
-      zoomEl.style.transform = `translate3d(0, 0, 0) scale(${zoomScale.toFixed(3)})`;
-      zoomEl.style.opacity = fadeOutPastMax.toFixed(3);
-    }
-
-    // 5. Scroll intensity glow & radial speed halo
-    const glowEl = this.opticalGlowRef?.nativeElement;
-    if (glowEl) {
-      const glowOp = Math.min(0.85, 0.14 + intensity * 0.45 + zoomRaw * 0.22);
-      const glowScale = 1 + intensity * 0.26 + zoomRaw * 0.6;
-      glowEl.style.opacity = glowOp.toFixed(3);
-      glowEl.style.transform = `translate3d(0, 0, 0) scale(${glowScale.toFixed(3)})`;
-    }
-
-    const speedRingEl = this.speedRingRef?.nativeElement;
-    if (speedRingEl) {
-      const haloOp = Math.min(0.9, 0.12 + intensity * 0.65) * (1 - clamp01((p - 0.72) / 0.12));
-      speedRingEl.style.opacity = haloOp.toFixed(3);
-      speedRingEl.style.transform = `scale(${(1 + intensity * 0.08).toFixed(3)}) rotate(${(p * 120).toFixed(1)}deg)`;
-    }
-
-    // 6. Optical tunnel vignette -> smooth cinema blackout (p = 0.62 -> 0.90)
-    const tunnelEl = this.tunnelRef?.nativeElement;
-    if (tunnelEl) {
-      tunnelEl.style.opacity = easeInOut((p - 0.46) / 0.32).toFixed(3);
-    }
-
-    const blackoutT = easeInOut((p - 0.66) / 0.22);
-    const exitToGalleryT = easeInOut((p - 0.92) / 0.08);
-    const veilOpacity = blackoutT * (1 - exitToGalleryT * 0.15);
-
-    const veilEl = this.blackoutVeilRef?.nativeElement;
-    if (veilEl) {
-      veilEl.style.opacity = veilOpacity.toFixed(3);
-    }
-
-    const hintEl = this.blackoutHintRef?.nativeElement;
-    if (hintEl) {
-      const hintPeak = Math.sin(clamp01((p - 0.72) / 0.22) * Math.PI);
-      hintEl.style.opacity = hintPeak.toFixed(3);
-      hintEl.style.transform = `translate3d(0, ${((1 - hintPeak) * 10).toFixed(1)}px, 0)`;
-    }
-
-    // 7. Live top telemetry HUD (DOM direct updates -> zero Angular change detection)
+    // 3. Telemetry HUD (direct DOM text updates only when discrete step changes)
     const focalList = [35, 50, 85, 135, 200];
-    const focalIdx = Math.min(focalList.length - 1, Math.floor(p * focalList.length));
-    const focalStr = `${focalList[focalIdx]}MM`;
+    const focalStr = `${focalList[Math.min(focalList.length - 1, Math.floor(p * focalList.length))]}MM`;
     if (focalStr !== this.lastHudFocal && this.hudFocalRef?.nativeElement) {
       this.hudFocalRef.nativeElement.textContent = focalStr;
       this.lastHudFocal = focalStr;
     }
 
     const fStops = ['f/2.8', 'f/4.0', 'f/5.6', 'f/8.0', 'f/11', 'f/16'];
-    const fIdx = Math.min(fStops.length - 1, Math.floor(clamp01(p / 0.35) * fStops.length));
-    const fStr = fStops[fIdx];
+    const fStr = fStops[Math.min(fStops.length - 1, Math.floor(clamp01(p / 0.38) * fStops.length))];
     if (fStr !== this.lastHudFstop && this.hudApertureRef?.nativeElement) {
       this.hudApertureRef.nativeElement.textContent = fStr;
       this.lastHudFstop = fStr;
@@ -1492,8 +1345,180 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const intFill = this.hudIntensityFillRef?.nativeElement;
     if (intFill) {
-      const fillScale = Math.max(0.08, Math.min(1, intensity / 1.1));
-      intFill.style.transform = `scaleX(${fillScale.toFixed(3)})`;
+      intFill.style.transform = `scaleX(${Math.max(0.08, Math.min(1, intensity / 1.1)).toFixed(3)})`;
+    }
+  }
+
+  private renderLensCanvas(
+    cx: number,
+    cy: number,
+    zoomScale: number,
+    dialAngleRad: number,
+    holeFrac: number,
+    spinRad: number,
+    intensity: number,
+    zoomRaw: number,
+    blackoutAlpha: number
+  ): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    const w = this.vw;
+    const h = this.vh;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    // Studio background + warm crimson-amber lens glow reacting to scroll intensity
+    ctx.fillStyle = '#120e0d';
+    ctx.fillRect(0, 0, w, h);
+
+    const glowR = Math.max(w, h) * (0.42 + intensity * 0.14 + zoomRaw * 0.25);
+    const bgGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+    bgGlow.addColorStop(0, `rgba(140, 42, 36, ${(0.18 + intensity * 0.22).toFixed(3)})`);
+    bgGlow.addColorStop(0.45, `rgba(74, 24, 28, ${(0.12 + intensity * 0.1).toFixed(3)})`);
+    bgGlow.addColorStop(1, 'rgba(12, 9, 8, 0)');
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    const R = this.baseRadius * zoomScale;
+    const glassR = R * 0.745;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Subtle intensity halo ring outside housing
+    if (intensity > 0.05 && zoomRaw < 0.75) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 7]);
+      ctx.arc(0, 0, R * (1.06 + intensity * 0.04), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(223, 178, 93, ${Math.min(0.65, 0.12 + intensity * 0.45).toFixed(3)})`;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Outer metallic barrel ring
+    if (R < Math.max(w, h) * 1.9) {
+      const barrelGrad = ctx.createLinearGradient(-R, -R, R, R);
+      barrelGrad.addColorStop(0, '#26211d');
+      barrelGrad.addColorStop(0.5, '#171412');
+      barrelGrad.addColorStop(1, '#0e0c0b');
+
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fillStyle = barrelGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 244, 224, 0.18)';
+      ctx.lineWidth = Math.max(1.2, 1.5 * Math.min(zoomScale, 2.5));
+      ctx.stroke();
+
+      // Rotating calibrated tick ring & focal numerals
+      ctx.save();
+      ctx.rotate(dialAngleRad);
+
+      for (let i = 0; i < 72; i++) {
+        const a = (i * 5 * Math.PI) / 180;
+        const major = i % 6 === 0;
+        const rIn = R * (major ? 0.90 : 0.925);
+        const rOut = R * 0.962;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+        ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+        ctx.strokeStyle = major ? 'rgba(255, 240, 220, 0.6)' : 'rgba(255, 240, 220, 0.25)';
+        ctx.lineWidth = major ? 1.5 : 0.9;
+        ctx.stroke();
+      }
+
+      const fontPx = Math.max(9, Math.min(28, R * 0.056));
+      ctx.font = `600 ${fontPx.toFixed(1)}px Montserrat, sans-serif`;
+      ctx.fillStyle = 'rgba(244, 236, 225, 0.78)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const mark of this.focalMarks) {
+        ctx.save();
+        ctx.rotate((mark.deg * Math.PI) / 180);
+        ctx.fillText(mark.label, 0, -R * 0.835);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Optical glass interior cavity + clipped 8 tangent shutter blades
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, glassR, 0, Math.PI * 2);
+    ctx.clip();
+
+    const cavityGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, glassR);
+    cavityGrad.addColorStop(0, '#020102');
+    cavityGrad.addColorStop(0.7, '#090507');
+    cavityGrad.addColorStop(1, '#261114');
+    ctx.fillStyle = cavityGrad;
+    ctx.fillRect(-glassR, -glassR, glassR * 2, glassR * 2);
+
+    const holeR = glassR * holeFrac;
+    const step = (Math.PI * 2) / 8;
+    const outerReach = glassR * 1.85;
+
+    const bladeGrad = ctx.createLinearGradient(-glassR, -glassR, glassR, glassR);
+    bladeGrad.addColorStop(0, '#f7f2e8');
+    bladeGrad.addColorStop(0.55, '#ede6da');
+    bladeGrad.addColorStop(1, '#dfd5c6');
+
+    ctx.fillStyle = bladeGrad;
+    ctx.strokeStyle = '#9e2f24';
+    ctx.lineWidth = Math.max(1.3, Math.min(2.6, 1.45 * Math.sqrt(zoomScale)));
+    ctx.lineJoin = 'round';
+
+    for (let i = 0; i < 8; i++) {
+      const aPrev = (i - 1) * step + spinRad;
+      const aCurr = i * step + spinRad;
+      const aNext = (i + 1) * step + spinRad;
+
+      const vx = holeR * Math.cos(aCurr);
+      const vy = holeR * Math.sin(aCurr);
+
+      const fDx = holeR * Math.cos(aNext) - vx;
+      const fDy = holeR * Math.sin(aNext) - vy;
+      const fLen = Math.hypot(fDx, fDy) || 1;
+      const e1x = vx + (fDx / fLen) * outerReach;
+      const e1y = vy + (fDy / fLen) * outerReach;
+
+      const bDx = vx - holeR * Math.cos(aPrev);
+      const bDy = vy - holeR * Math.sin(aPrev);
+      const bLen = Math.hypot(bDx, bDy) || 1;
+      const e2x = vx + (bDx / bLen) * outerReach;
+      const e2y = vy + (bDy / bLen) * outerReach;
+
+      const midA = Math.atan2(e1y + e2y, e1x + e2x);
+      const ocx = Math.cos(midA) * outerReach * 1.25;
+      const ocy = Math.sin(midA) * outerReach * 1.25;
+
+      ctx.beginPath();
+      ctx.moveTo(vx, vy);
+      ctx.lineTo(e1x, e1y);
+      ctx.lineTo(ocx, ocy);
+      ctx.lineTo(e2x, e2y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore(); // end glass clip
+
+    // Inner brass bezel ring
+    ctx.beginPath();
+    ctx.arc(0, 0, glassR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(223, 178, 93, 0.34)';
+    ctx.lineWidth = Math.max(1.2, 1.5 * Math.min(zoomScale, 2.5));
+    ctx.stroke();
+
+    ctx.restore(); // end translate(cx, cy)
+
+    // Smooth pure cinema blackout (zero text)
+    if (blackoutAlpha > 0.002) {
+      ctx.fillStyle = `rgba(4, 3, 4, ${blackoutAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, w, h);
     }
   }
 }
