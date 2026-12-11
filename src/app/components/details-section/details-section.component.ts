@@ -997,23 +997,6 @@ interface Blessing {
         aria-label="Our Functions and Photos"
       >
         <div class="promise-sticky-stage">
-          <!-- Subtle circular medallion motif peeking during split & row hover -->
-          <div
-            #promiseHalo
-            class="promise-circle-backdrop"
-            [class.hover-bloom]="hoveredPillar() !== null"
-            aria-hidden="true"
-          >
-            <img
-              src="assets/images/logo-crest.webp"
-              alt=""
-              width="260"
-              height="260"
-              class="promise-halo-crest"
-              loading="lazy"
-            />
-          </div>
-
           <div class="promise-composition-frame">
             <!-- Hero Scroll Word: "OUR" rises to exact center, then glides to the right -->
             <div #promiseWordsRow class="promise-words-row">
@@ -1026,8 +1009,6 @@ interface Blessing {
                 #promiseRow1
                 type="button"
                 class="promise-pillar-row has-top-rule"
-                (mouseenter)="hoveredPillar.set(0)"
-                (mouseleave)="hoveredPillar.set(null)"
                 (click)="scrollToFunctions()"
               >
                 <span class="pillar-label">FUNCTIONS</span>
@@ -1037,8 +1018,6 @@ interface Blessing {
                 #promiseRow2
                 routerLink="/photos"
                 class="promise-pillar-row"
-                (mouseenter)="hoveredPillar.set(1)"
-                (mouseleave)="hoveredPillar.set(null)"
               >
                 <span class="pillar-label">PHOTOS</span>
               </a>
@@ -4097,7 +4076,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   private audioIntervalId: number | null = null;
 
   @ViewChild('promiseRunway') private promiseRunwayRef?: ElementRef<HTMLElement>;
-  @ViewChild('promiseHalo') private promiseHaloRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseWordsRow') private promiseWordsRowRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseOurWord') private promiseOurWordRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseCenterCol') private promiseCenterColRef?: ElementRef<HTMLElement>;
@@ -4176,7 +4154,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
       this.restoreSavedRsvp();
       this.restoreSavedBlessings();
       if (typeof Audio !== 'undefined') {
-        const audio = new Audio('assets/audio/celebration-melody.wav');
+        const audio = new Audio('assets/audio/celebration-melody.mp3');
         audio.loop = true;
         audio.preload = 'auto';
         audio.volume = 0.9;
@@ -4358,7 +4336,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     const wordsRow = this.promiseWordsRowRef?.nativeElement;
     const ourEl = this.promiseOurWordRef?.nativeElement;
     const centerCol = this.promiseCenterColRef?.nativeElement;
-    const haloEl = this.promiseHaloRef?.nativeElement;
     const row1 = this.promiseRow1Ref?.nativeElement;
     const row2 = this.promiseRow2Ref?.nativeElement;
     const ctaWrap = this.promiseCtaWrapRef?.nativeElement;
@@ -4389,12 +4366,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
     if (centerCol) {
       centerCol.style.transform = `translate3d(${this.cachedColLeftShift.toFixed(1)}px, 0, 0)`;
-    }
-
-    if (haloEl && !haloEl.classList.contains('hover-bloom')) {
-      const haloAlpha = Math.sin(clamp01(moveRightT * 1.15) * Math.PI) * 0.14 + moveRightT * 0.05;
-      haloEl.style.opacity = haloAlpha.toFixed(3);
-      haloEl.style.transform = `translate3d(${(this.cachedColLeftShift * 0.5).toFixed(1)}px, 0, 0) scale(${(0.84 + 0.16 * moveRightT).toFixed(3)})`;
     }
 
     const r1 = easeOutCubic((p - 0.24) / 0.26);
@@ -4666,7 +4637,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
       if (typeof Audio !== 'undefined') {
         if (!this.audioPlayer) {
-          const audio = new Audio('assets/audio/celebration-melody.wav');
+          const audio = new Audio('assets/audio/celebration-melody.mp3');
           audio.loop = true;
           audio.preload = 'auto';
           audio.volume = 0.9;
