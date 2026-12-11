@@ -33,7 +33,7 @@ interface GalleryPhoto {
   template: `
     <div class="photos-page-shell">
       <!-- Minimal Crisp Top Bar -->
-      <header class="lens-topbar">
+      <header #lensTopbar class="lens-topbar">
         <a routerLink="/" class="back-invite-btn">
           <span class="back-arrow">&larr;</span>
           <span>Invitation</span>
@@ -76,7 +76,7 @@ interface GalleryPhoto {
         </div>
       </header>
 
-      <!-- Reversible Sticky Camera Lens Runway (Scroll forward auto-completes; scrolling backward reverses smoothly through the lens) -->
+      <!-- 1. Reversible Sticky Camera Lens Runway (y = 0 -> 1000px) -->
       <section #lensRunway class="lens-cinema-runway" aria-label="Camera Lens Scroll Experience">
         <div #lensStickyStage class="lens-sticky-stage">
           <!-- Full-Viewport Retina Canvas -->
@@ -120,63 +120,106 @@ interface GalleryPhoto {
         </div>
       </section>
 
-      <!-- Darkroom Exhibition Gallery (Starts directly behind sticky blackout fade-out at y = 1000px) -->
+      <!-- 2. Obsidian Black Backdrop with Monumental Background Typography (visible as lens blacks out) -->
+      <div #obsidianStage class="obsidian-statement-stage" aria-hidden="true">
+        <div #obsidianTypeStack class="obsidian-type-stack">
+          <div class="obsidian-line">TIMELESS</div>
+          <div class="obsidian-line">MOMENTS</div>
+          <div class="obsidian-line">REQUIRE</div>
+          <div class="obsidian-line">QUIET</div>
+          <div class="obsidian-line accent">FRAMES</div>
+        </div>
+        <div class="obsidian-scroll-hint">
+          <span class="hint-dot"></span>
+          <span>SCROLL TO DEVELOP CREAM ARCHIVE</span>
+        </div>
+      </div>
+
+      <!-- 3. Monument-Style Rising Faceted Cream Polygon Sheet (#efe6d8) -->
+      <div #creamPolygonCurtain class="cream-polygon-curtain" aria-hidden="true"></div>
+
+      <!-- Spacer allowing clean black-statement pause before cream cards glide up into view -->
+      <div class="obsidian-runway-spacer" aria-hidden="true"></div>
+
+      <!-- 4. Editorial Cream Photo Gallery (clipped cleanly to the advancing cream polygon edge!) -->
       <section
-        class="darkroom-gallery-stage"
+        #creamGalleryStage
+        class="cream-gallery-stage"
         aria-label="Curated Wedding Photo Gallery"
       >
-        <div class="darkroom-container">
-          <div class="gallery-intro-head">
-            <span class="gallery-eyebrow">AJITH &amp; AMMU GALLERY</span>
-            <h2 class="gallery-title">Our Story in Frames</h2>
-            <p class="gallery-sub">
-              Tap any photograph frame below to inspect or preview your own cherished photographs &mdash; or scroll back up to reverse out through the lens.
-            </p>
+        <div class="cream-gallery-container">
+          <div class="editorial-cream-hero">
+            <h2 class="cream-display-headline">
+              <span class="line-top">BIG LOVE.</span>
+              <span class="line-bottom">
+                <span class="cream-eye-mark" aria-hidden="true">
+                  <svg viewBox="0 0 64 38">
+                    <path d="M4,19 Q32,0 60,19 Q32,38 4,19 Z" fill="none" stroke="currentColor" stroke-width="4" />
+                    <circle cx="32" cy="19" r="8.5" fill="currentColor" />
+                  </svg>
+                </span>
+                <span>QUIET FRAMES.</span>
+              </span>
+            </h2>
           </div>
 
-          <div class="darkroom-grid">
-            @for (photo of photos(); track photo.id) {
-              <article
-                class="darkroom-card {{ photo.aspect }}"
-                (click)="openLightbox(photo)"
-                tabindex="0"
-                (keydown.enter)="openLightbox(photo)"
-              >
-                <div class="card-media-box">
-                  @if (photo.customImgUrl) {
-                    <img [src]="photo.customImgUrl" [alt]="photo.title" class="uploaded-photo" />
-                  } @else {
-                    <div class="darkroom-placeholder frame-{{ photo.id }}">
-                      <div class="viewfinder-marks" aria-hidden="true">
-                        <span class="vf-tl"></span>
-                        <span class="vf-tr"></span>
-                        <span class="vf-bl"></span>
-                        <span class="vf-br"></span>
+          <div class="editorial-archive-layout">
+            <aside class="archive-sidebar-col">
+              <span class="cream-kicker">AJITH &amp; AMMU &bull; ARCHIVE</span>
+              <h3 class="sidebar-serif-title">The latest in Frames</h3>
+              <p class="sidebar-copy">
+                Timeless captures, candid glances, and behind-the-scenes stories from our wedding celebration.
+                Tap any frame to inspect or upload your own photographs.
+              </p>
+              <button type="button" class="cream-replay-btn" (click)="replayLensIntro()">
+                <span>&uarr; Back to Lens</span>
+              </button>
+            </aside>
+
+            <div class="cream-cards-grid">
+              @for (photo of photos(); track photo.id) {
+                <article
+                  class="cream-photo-card {{ photo.aspect }}"
+                  (click)="openLightbox(photo)"
+                  tabindex="0"
+                  (keydown.enter)="openLightbox(photo)"
+                >
+                  <div class="card-media-box">
+                    @if (photo.customImgUrl) {
+                      <img [src]="photo.customImgUrl" [alt]="photo.title" class="uploaded-photo" />
+                    } @else {
+                      <div class="cream-placeholder frame-{{ photo.id }}">
+                        <div class="viewfinder-marks" aria-hidden="true">
+                          <span class="vf-tl"></span>
+                          <span class="vf-tr"></span>
+                          <span class="vf-bl"></span>
+                          <span class="vf-br"></span>
+                        </div>
+                        <span class="film-frame-no">FRAME 0{{ photo.id }}</span>
+                        <svg viewBox="0 0 80 80" class="film-crest-svg" aria-hidden="true">
+                          <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(164, 58, 42, 0.35)" stroke-width="1" stroke-dasharray="3 3" />
+                          <circle cx="40" cy="40" r="14" fill="none" stroke="rgba(164, 58, 42, 0.55)" stroke-width="1.2" />
+                          <circle cx="40" cy="40" r="3" fill="#a43a2a" />
+                        </svg>
+                        <span class="placeholder-chapter">{{ photo.chapter }}</span>
                       </div>
-                      <span class="film-frame-no">FRAME 0{{ photo.id }}</span>
-                      <svg viewBox="0 0 80 80" class="film-crest-svg" aria-hidden="true">
-                        <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(223,178,93,0.45)" stroke-width="1" stroke-dasharray="3 3" />
-                        <circle cx="40" cy="40" r="14" fill="none" stroke="rgba(223,178,93,0.6)" stroke-width="1.2" />
-                        <circle cx="40" cy="40" r="3" fill="#dfb25d" />
-                      </svg>
-                      <span class="placeholder-chapter">{{ photo.chapter }}</span>
-                    </div>
-                  }
-                </div>
-
-                <div class="card-caption">
-                  <div class="caption-meta">
-                    <span class="frame-tag">{{ photo.placeholderTag }}</span>
-                    <span class="open-cue">Inspect / Upload &rsaquo;</span>
+                    }
                   </div>
-                  <h3 class="caption-title">{{ photo.title }}</h3>
-                  <p class="caption-sub">{{ photo.subtitle }}</p>
-                </div>
-              </article>
-            }
+
+                  <div class="card-caption">
+                    <div class="caption-meta">
+                      <span class="frame-tag">{{ photo.placeholderTag }}</span>
+                      <span class="open-cue">Inspect / Upload &rsaquo;</span>
+                    </div>
+                    <h3 class="caption-title">{{ photo.title }}</h3>
+                    <p class="caption-sub">{{ photo.subtitle }}</p>
+                  </div>
+                </article>
+              }
+            </div>
           </div>
 
-          <div class="darkroom-footer-actions">
+          <div class="cream-footer-actions">
             <button type="button" class="replay-lens-btn" (click)="replayLensIntro()">
               <span>&uarr; Scroll Back to Lens</span>
             </button>
@@ -262,6 +305,60 @@ interface GalleryPhoto {
       justify-content: space-between;
       gap: 12px;
       z-index: 90;
+      transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+
+      &.cream-mode {
+        background: rgba(244, 236, 224, 0.92);
+        border-color: rgba(20, 17, 15, 0.16);
+        box-shadow: 0 12px 32px rgba(20, 17, 15, 0.08);
+
+        .back-invite-btn {
+          color: #14110f;
+          border-color: rgba(20, 17, 15, 0.22);
+
+          &:hover {
+            background: rgba(164, 58, 42, 0.1);
+            border-color: rgba(164, 58, 42, 0.55);
+          }
+        }
+
+        .topbar-brand .topbar-title {
+          color: #14110f;
+        }
+
+        .lens-telemetry-hud {
+          color: rgba(20, 17, 15, 0.78);
+
+          .hud-chip {
+            background: rgba(20, 17, 15, 0.06);
+            border-color: rgba(20, 17, 15, 0.12);
+            color: #14110f;
+
+            &.fstop {
+              color: #9e2f24;
+            }
+          }
+
+          .intensity-pill .int-label {
+            color: rgba(20, 17, 15, 0.55);
+          }
+
+          .intensity-pill .int-track {
+            background: rgba(20, 17, 15, 0.12);
+          }
+
+          .topbar-mute-btn {
+            background: rgba(20, 17, 15, 0.08);
+            border-color: rgba(20, 17, 15, 0.24);
+            color: #14110f;
+
+            &:hover {
+              background: #14110f;
+              color: #efe6d8;
+            }
+          }
+        }
+      }
     }
 
     .back-invite-btn {
@@ -384,11 +481,34 @@ interface GalleryPhoto {
     }
 
     @media (max-width: 720px) {
+      .lens-topbar {
+        padding: 8px 12px;
+        gap: 6px;
+        width: calc(100vw - 20px);
+      }
+      .back-invite-btn {
+        font-size: 10.5px;
+        padding: 5px 9px;
+        gap: 5px;
+      }
       .topbar-brand .topbar-title {
         display: none;
       }
-      .lens-telemetry-hud .intensity-pill {
-        display: none;
+      .lens-telemetry-hud {
+        gap: 6px;
+
+        .intensity-pill {
+          display: none;
+        }
+        .hud-chip {
+          padding: 3px 6px;
+          font-size: 10px;
+        }
+        .topbar-mute-btn {
+          padding: 4px 8px 4px 6px;
+          font-size: 10px;
+          gap: 4px;
+        }
       }
     }
 
@@ -577,80 +697,247 @@ interface GalleryPhoto {
       }
     }
 
-    /* Darkroom Photo Gallery Stage: overlaps 100vh behind sticky lens so y = 1000px aligns its top cleanly at viewport top */
-    .darkroom-gallery-stage {
+    /* 2. Obsidian Black Statement Backdrop (revealed smoothly as lens blacks out) */
+    .obsidian-statement-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #060506;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(72px, 10vh, 110px) clamp(24px, 7vw, 120px) 48px;
+      overflow: hidden;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .obsidian-type-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.02em;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    .obsidian-line {
+      font-family: var(--font-sans);
+      font-size: clamp(44px, 10.4vw, 128px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: rgba(239, 230, 216, 0.17);
+
+      &.accent {
+        color: rgba(223, 178, 93, 0.34);
+      }
+    }
+
+    .obsidian-scroll-hint {
+      position: absolute;
+      bottom: clamp(28px, 5vh, 48px);
+      left: clamp(24px, 7vw, 120px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: rgba(239, 230, 216, 0.68);
+      text-transform: uppercase;
+
+      .hint-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d95a42;
+        box-shadow: 0 0 10px rgba(217, 90, 66, 0.8);
+        animation: pulseBeacon 1.6s ease-in-out infinite;
+      }
+    }
+
+    /* 3. Monument-Style Rising Faceted Cream Polygon Sheet */
+    .cream-polygon-curtain {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #efe6d8;
+      z-index: 20;
+      pointer-events: none;
+      visibility: hidden;
+      will-change: clip-path;
+      clip-path: polygon(0% 102%, 24% 102%, 56% 102%, 82% 102%, 100% 102%, 100% 102%, 0% 102%);
+    }
+
+    /* Sits cleanly right below lens completion so obsidian black shows at y = 1000..1120 before faceted cream sweeps up */
+    .obsidian-runway-spacer {
+      width: 100%;
+      height: 820px;
+      margin-top: -100vh;
+      margin-top: -100dvh;
+      pointer-events: none;
+    }
+
+    /* 4. Editorial Cream Photo Gallery Stage */
+    .cream-gallery-stage {
       position: relative;
       width: 100%;
       min-height: 100vh;
-      margin-top: -100vh;
-      margin-top: -100dvh;
-      background: radial-gradient(ellipse 80% 55% at 50% 10%, #1c0f13 0%, #0d0709 62%, #070405 100%);
-      padding: 112px 24px 110px;
-      z-index: 15;
+      padding: clamp(104px, 12vh, 136px) clamp(20px, 5vw, 56px) 110px;
+      z-index: 25;
+      color: #14110f;
+      will-change: clip-path;
     }
 
-    .darkroom-container {
+    .cream-gallery-container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 48px;
+      gap: clamp(36px, 5vw, 64px);
     }
 
-    .gallery-intro-head {
-      text-align: center;
+    .editorial-cream-hero {
+      padding-bottom: clamp(16px, 2.5vw, 28px);
+      border-bottom: 1.5px solid rgba(35, 86, 116, 0.35);
+    }
+
+    .cream-display-headline {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      gap: 4px;
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(38px, 7.6vw, 94px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      color: #110e0c;
 
-      .gallery-eyebrow {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.24em;
-        color: #dfb25d;
+      .line-bottom {
+        display: inline-flex;
+        align-items: center;
+        gap: clamp(12px, 2.2vw, 28px);
+        flex-wrap: wrap;
       }
 
-      .gallery-title {
-        font-family: var(--font-serif);
-        font-size: clamp(30px, 5vw, 48px);
-        font-weight: 400;
-        color: #fbf3e6;
-        margin: 0;
-      }
+      .cream-eye-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(46px, 6.8vw, 88px);
+        color: #2f6c88;
+        flex-shrink: 0;
 
-      .gallery-sub {
-        max-width: 560px;
-        font-size: 14.5px;
-        line-height: 1.65;
-        color: rgba(244, 236, 225, 0.7);
-        margin: 0;
+        svg {
+          width: 100%;
+          height: auto;
+          display: block;
+        }
       }
     }
 
-    .darkroom-grid {
+    .editorial-archive-layout {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: clamp(28px, 4vw, 54px);
+      align-items: start;
     }
 
-    @media (max-width: 900px) {
-      .darkroom-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .darkroom-grid {
+    @media (max-width: 860px) {
+      .editorial-archive-layout {
         grid-template-columns: 1fr;
       }
     }
 
-    .darkroom-card {
-      background: rgba(28, 17, 20, 0.88);
-      border: 1px solid rgba(223, 178, 93, 0.24);
-      border-radius: 14px;
+    .archive-sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 16px;
+      border-right: 1px solid rgba(20, 17, 15, 0.14);
+
+      @media (max-width: 860px) {
+        border-right: none;
+        border-bottom: 1px solid rgba(20, 17, 15, 0.14);
+        padding-right: 0;
+        padding-bottom: 22px;
+      }
+
+      .cream-kicker {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: #9e2f24;
+        text-transform: uppercase;
+      }
+
+      .sidebar-serif-title {
+        font-family: var(--font-serif);
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 400;
+        line-height: 1.12;
+        color: #14110f;
+        margin: 0;
+      }
+
+      .sidebar-copy {
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: rgba(20, 17, 15, 0.72);
+        margin: 0;
+      }
+
+      .cream-replay-btn {
+        align-self: flex-start;
+        margin-top: 6px;
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 18px;
+        border-radius: 4px;
+        border: none;
+        background: #2f6c88;
+        color: #f8f2e8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: transform 0.25s ease, background-color 0.25s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          background: #14110f;
+        }
+      }
+    }
+
+    .cream-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 24px;
+    }
+
+    @media (max-width: 620px) {
+      .cream-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cream-photo-card {
+      background: #f7efe2;
+      border: 1px solid rgba(20, 17, 15, 0.14);
+      border-radius: 6px;
       overflow: hidden;
       cursor: pointer;
       display: flex;
@@ -659,8 +946,8 @@ interface GalleryPhoto {
 
       &:hover {
         transform: translateY(-6px);
-        border-color: rgba(223, 178, 93, 0.68);
-        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+        border-color: rgba(20, 17, 15, 0.38);
+        box-shadow: 0 22px 44px rgba(20, 17, 15, 0.12);
       }
     }
 
@@ -668,7 +955,7 @@ interface GalleryPhoto {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: radial-gradient(circle at 50% 45%, #2b1318 0%, #11080a 100%);
+      background: radial-gradient(circle at 50% 45%, #e5dac7 0%, #d4c5af 100%);
       overflow: hidden;
 
       .uploaded-photo {
@@ -679,7 +966,7 @@ interface GalleryPhoto {
       }
     }
 
-    .darkroom-placeholder {
+    .cream-placeholder {
       position: relative;
       width: 100%;
       height: 100%;
@@ -692,20 +979,21 @@ interface GalleryPhoto {
 
       .film-frame-no {
         font-size: 10px;
+        font-weight: 700;
         letter-spacing: 0.22em;
-        color: rgba(223, 178, 93, 0.72);
+        color: #8f3122;
       }
 
       .film-crest-svg {
-        width: 68px;
-        height: 68px;
+        width: 64px;
+        height: 64px;
       }
 
       .placeholder-chapter {
         font-family: var(--font-serif);
         font-size: 12px;
         letter-spacing: 0.14em;
-        color: rgba(244, 236, 225, 0.78);
+        color: #1e1815;
         text-transform: uppercase;
       }
     }
@@ -719,7 +1007,7 @@ interface GalleryPhoto {
         position: absolute;
         width: 12px;
         height: 12px;
-        border-color: rgba(223, 178, 93, 0.42);
+        border-color: rgba(143, 49, 34, 0.42);
         border-style: solid;
       }
 
@@ -739,31 +1027,34 @@ interface GalleryPhoto {
         display: flex;
         justify-content: space-between;
         font-size: 10.5px;
+        font-weight: 700;
         letter-spacing: 0.12em;
-        color: #dfb25d;
+        color: #9e2f24;
         text-transform: uppercase;
       }
 
       .open-cue {
-        color: rgba(244, 236, 225, 0.6);
+        color: rgba(20, 17, 15, 0.58);
       }
 
       .caption-title {
-        font-family: var(--font-serif);
+        font-family: var(--font-sans);
         font-size: 19px;
-        font-weight: 600;
-        color: #fbf3e6;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: #14110f;
         margin: 2px 0 0;
       }
 
       .caption-sub {
         font-size: 13px;
-        color: rgba(244, 236, 225, 0.65);
+        color: rgba(20, 17, 15, 0.68);
         margin: 0;
       }
     }
 
-    .darkroom-footer-actions {
+    .cream-footer-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -779,7 +1070,7 @@ interface GalleryPhoto {
       padding: 12px 26px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       text-decoration: none;
@@ -788,25 +1079,25 @@ interface GalleryPhoto {
     }
 
     .replay-lens-btn {
-      background: rgba(223, 178, 93, 0.12);
-      border: 1px solid rgba(223, 178, 93, 0.48);
-      color: #fbf3e6;
+      background: transparent;
+      border: 1.5px solid rgba(20, 17, 15, 0.34);
+      color: #14110f;
 
       &:hover {
         transform: translateY(-2px);
-        background: rgba(223, 178, 93, 0.24);
+        background: rgba(20, 17, 15, 0.08);
       }
     }
 
     .return-home-btn {
-      background: #fbf3e6;
-      border: 1px solid #fbf3e6;
-      color: #210a0f;
+      background: #14110f;
+      border: 1.5px solid #14110f;
+      color: #efe6d8;
 
       &:hover {
         transform: translateY(-2px);
-        background: #dfb25d;
-        border-color: #dfb25d;
+        background: #9e2f24;
+        border-color: #9e2f24;
       }
     }
 
@@ -944,12 +1235,17 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   readonly audioService = inject(CelebrationAudioService);
 
+  @ViewChild('lensTopbar') private topbarRef?: ElementRef<HTMLElement>;
   @ViewChild('lensRunway') private runwayRef?: ElementRef<HTMLElement>;
   @ViewChild('lensStickyStage') private stickyStageRef?: ElementRef<HTMLElement>;
   @ViewChild('lensCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('lensAnchor') private anchorRef?: ElementRef<HTMLElement>;
   @ViewChild('leftEditorial') private leftColRef?: ElementRef<HTMLElement>;
   @ViewChild('rightEditorial') private rightColRef?: ElementRef<HTMLElement>;
+  @ViewChild('obsidianStage') private obsidianStageRef?: ElementRef<HTMLElement>;
+  @ViewChild('obsidianTypeStack') private obsidianTypeRef?: ElementRef<HTMLElement>;
+  @ViewChild('creamPolygonCurtain') private creamCurtainRef?: ElementRef<HTMLElement>;
+  @ViewChild('creamGalleryStage') private creamGalleryRef?: ElementRef<HTMLElement>;
   @ViewChild('hudFocal') private hudFocalRef?: ElementRef<HTMLElement>;
   @ViewChild('hudAperture') private hudApertureRef?: ElementRef<HTMLElement>;
   @ViewChild('hudIntensityFill') private hudIntensityFillRef?: ElementRef<HTMLElement>;
@@ -979,12 +1275,16 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private anchorCy = 400;
   private baseRadius = 180;
 
-  // Runway scroll travel distance in pixels
+  // Runway scroll travel distances in pixels
   private readonly TOTAL_TRAVEL = 1000;
   private readonly AUTO_THRESHOLD_P = 0.40; // ~400px down triggers smooth auto-completion
+  private readonly CREAM_START_Y = 1040;
+  private readonly CREAM_END_Y = 1860;
 
   private currentP = 0;
   private targetScrollP = 0;
+  private currentCreamP = 0;
+  private targetCreamP = 0;
   private targetIntensity = 0;
   private smoothedIntensity = 0;
   private signedVelocity = 0;
@@ -1100,14 +1400,16 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.measureCanvas();
 
     if (prefersReduced) {
-      this.drawAndSyncUI(1, 0);
+      this.currentP = 1;
+      this.currentCreamP = 1;
+      this.drawAndSyncUI(1, 0, 1);
       return;
     }
 
-    this.drawAndSyncUI(0, 0);
+    this.drawAndSyncUI(0, 0, 0);
     requestAnimationFrame(() => {
       this.measureCanvas();
-      this.drawAndSyncUI(this.currentP, this.smoothedIntensity);
+      this.drawAndSyncUI(this.currentP, this.smoothedIntensity, this.currentCreamP);
     });
 
     this.ngZone.runOutsideAngular(() => {
@@ -1133,7 +1435,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         if (Math.abs(this.signedVelocity) < 0.02) this.signedVelocity = 0;
 
         if (this.isAutoAnimating) {
-          // 1.3s butter-smooth forward auto-zoom -> pure blackout -> gallery reveal
+          // 1.3s butter-smooth forward auto-zoom -> pure blackout -> obsidian statement reveal
           const elapsed = now - this.autoStartTime;
           const t = Math.min(1, elapsed / 1320);
           const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1145,7 +1447,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
             this.isAutoAnimating = false;
             this.currentP = 1;
             this.targetScrollP = 1;
-            // Sync scrollY cleanly to gallery start (1000px) so scrolling back UP immediately reverses out!
+            // Sync scrollY cleanly to obsidian statement start (1000px) so scrolling further fills cream or up reverses lens
             if (window.scrollY < this.TOTAL_TRAVEL) {
               this.ignoreNextScrollSync = true;
               window.scrollTo({ top: this.TOTAL_TRAVEL, behavior: 'instant' as ScrollBehavior });
@@ -1158,11 +1460,18 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
         }
 
-        this.drawAndSyncUI(this.currentP, this.smoothedIntensity);
+        // Ultra-smooth spring-damped Cream polygon reveal (y = 1040 -> 2080)
+        const creamAlpha = 1 - Math.pow(1 - 0.145, dtMs / 16);
+        const creamDiff = this.targetCreamP - this.currentCreamP;
+        this.currentCreamP =
+          Math.abs(creamDiff) < 0.0003 ? this.targetCreamP : this.currentCreamP + creamDiff * creamAlpha;
+
+        this.drawAndSyncUI(this.currentP, this.smoothedIntensity, this.currentCreamP);
 
         const unsettled =
           this.isAutoAnimating ||
           Math.abs(this.targetScrollP - this.currentP) > 0.0004 ||
+          Math.abs(this.targetCreamP - this.currentCreamP) > 0.0003 ||
           this.smoothedIntensity > 0.003 ||
           this.targetIntensity > 0.003 ||
           this.needsRender;
@@ -1185,33 +1494,45 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         const dy = y - this.lastScrollY;
         const vel = dy / dt;
 
-        // If user scrolls sharply upward during auto-zoom, smoothly cancel auto-zoom and hand back control
-        if (this.isAutoAnimating && dy < -18) {
+        // If user scrolls past the lens runway or sharply upward during auto-zoom, cancel auto-zoom cleanly
+        if (y >= this.TOTAL_TRAVEL) {
           this.isAutoAnimating = false;
-          this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
-        }
-
-        if (!this.isAutoAnimating) {
-          this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
-
-          // Re-arm auto-zoom whenever user scrolls back into the early lens opening zone
-          if (this.targetScrollP < 0.28) {
-            this.autoArmed = true;
+          this.autoArmed = false;
+          this.targetScrollP = 1;
+        } else {
+          if (this.isAutoAnimating && dy < -18) {
+            this.isAutoAnimating = false;
+            this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
           }
 
-          // Trigger forward auto-zoom ONLY when scrolling downward past threshold while armed
-          if (this.autoArmed && dy > 0 && this.targetScrollP >= this.AUTO_THRESHOLD_P) {
-            this.autoArmed = false;
-            this.isAutoAnimating = true;
-            this.autoStartTime = now;
-            this.autoStartP = this.currentP;
+          if (!this.isAutoAnimating) {
+            this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
+
+            // Re-arm auto-zoom whenever user scrolls back into the early lens opening zone
+            if (this.targetScrollP < 0.28) {
+              this.autoArmed = true;
+            }
+
+            // Trigger forward auto-zoom ONLY when scrolling downward past threshold while armed
+            if (this.autoArmed && dy > 0 && this.targetScrollP >= this.AUTO_THRESHOLD_P) {
+              this.autoArmed = false;
+              this.isAutoAnimating = true;
+              this.autoStartTime = now;
+              this.autoStartP = this.currentP;
+            }
           }
         }
+
+        this.targetCreamP = Math.max(
+          0,
+          Math.min(1, (y - this.CREAM_START_Y) / (this.CREAM_END_Y - this.CREAM_START_Y))
+        );
 
         this.targetIntensity = Math.max(this.targetIntensity, Math.min(1.5, Math.abs(vel) * 1.15));
         this.signedVelocity = Math.max(-28, Math.min(28, vel * 14));
 
         this.lastScrollY = y;
+        this.needsRender = true;
         ensureLoop();
       };
 
@@ -1273,7 +1594,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.baseRadius = Math.min(this.vw, this.vh) * 0.24;
   }
 
-  private drawAndSyncUI(p: number, intensity: number): void {
+  private drawAndSyncUI(p: number, intensity: number, creamP: number): void {
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const easeInOut = (v: number) => {
       const t = clamp01(v);
@@ -1284,7 +1605,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       return t * t * t;
     };
 
-    // Fade entire sticky stage smoothly between p = 0.88 -> 1.00 right into/out of gallery!
+    // Fade sticky lens stage smoothly between p = 0.88 -> 1.00 right into obsidian statement backdrop!
     const stageFadeOut = easeInOut((p - 0.88) / 0.12);
     const stageEl = this.stickyStageRef?.nativeElement;
     if (stageEl) {
@@ -1306,7 +1627,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       rightEl.style.transform = `translate3d(${(textFadeT * 75).toFixed(1)}px, 0, 0)`;
     }
 
-    // 2. Skip expensive canvas redraw while stage is completely faded out over gallery
+    // 2. Skip expensive canvas redraw while stage is completely faded out
     if (stageFadeOut < 0.995) {
       const zoomRaw = clamp01((p - 0.16) / 0.62);
       const zoomExp = Math.pow(17.5, zoomRaw * 0.72 + easeInCubic(zoomRaw) * 0.28);
@@ -1328,7 +1649,10 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.renderLensCanvas(cx, cy, zoomScale, dialAngleRad, holeFrac, spinRad, intensity, zoomRaw, blackoutAlpha);
     }
 
-    // 3. Telemetry HUD updates
+    // 3. Obsidian Black Statement Backdrop & Monument-style Faceted Cream Polygon Reveal
+    this.syncEditorialCreamReveal(p, creamP);
+
+    // 4. Telemetry HUD & Topbar Cream Mode sync
     const focalList = [35, 50, 85, 135, 200];
     const focalStr = `${focalList[Math.min(focalList.length - 1, Math.floor(p * focalList.length))]}MM`;
     if (focalStr !== this.lastHudFocal && this.hudFocalRef?.nativeElement) {
@@ -1346,6 +1670,92 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     const intFill = this.hudIntensityFillRef?.nativeElement;
     if (intFill) {
       intFill.style.transform = `scaleX(${Math.max(0.08, Math.min(1, intensity / 1.1)).toFixed(3)})`;
+    }
+
+    const topbarEl = this.topbarRef?.nativeElement;
+    if (topbarEl) {
+      topbarEl.classList.toggle('cream-mode', creamP >= 0.86);
+    }
+  }
+
+  private syncEditorialCreamReveal(lensP: number, creamP: number): void {
+    const obsidianEl = this.obsidianStageRef?.nativeElement;
+    const typeEl = this.obsidianTypeRef?.nativeElement;
+    const curtainEl = this.creamCurtainRef?.nativeElement;
+    const galleryEl = this.creamGalleryRef?.nativeElement;
+
+    // Show obsidian backdrop behind the lens fadeout (lensP > 0.72) until cream covers 100%
+    if (obsidianEl) {
+      const visible = lensP > 0.72 && creamP < 0.996;
+      const fadeIn = Math.max(0, Math.min(1, (lensP - 0.72) / 0.24));
+      obsidianEl.style.visibility = visible ? 'visible' : 'hidden';
+      obsidianEl.style.opacity = fadeIn.toFixed(3);
+    }
+
+    if (typeEl) {
+      const liftY = (-creamP * 56).toFixed(1);
+      typeEl.style.transform = `translate3d(0, ${liftY}px, 0)`;
+      typeEl.style.opacity = (1 - creamP * 0.38).toFixed(3);
+    }
+
+    // 5 Monument-inspired faceted polygon keyframes sampled along creamP (0 -> 1)
+    const keys: Array<{ t: number; pts: Array<[number, number]> }> = [
+      { t: 0.0, pts: [[0, 104], [24, 104], [56, 104], [82, 104], [100, 104]] },
+      { t: 0.22, pts: [[0, 68], [22, 74], [48, 89], [74, 96], [100, 101]] },
+      { t: 0.52, pts: [[0, 34], [25, 22], [62, 44], [86, 65], [100, 82]] },
+      { t: 0.80, pts: [[0, 11], [26, 3], [70, 18], [90, 38], [100, 56]] },
+      { t: 1.0, pts: [[0, -2], [26, -2], [70, -2], [90, -2], [100, -2]] }
+    ];
+
+    let k0 = keys[0];
+    let k1 = keys[keys.length - 1];
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (creamP >= keys[i].t && creamP <= keys[i + 1].t) {
+        k0 = keys[i];
+        k1 = keys[i + 1];
+        break;
+      }
+    }
+
+    const span = Math.max(0.0001, k1.t - k0.t);
+    const localT = Math.max(0, Math.min(1, (creamP - k0.t) / span));
+    const smoothT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
+
+    const topVertices: Array<[number, number]> = k0.pts.map((pt, idx) => [
+      pt[0] + (k1.pts[idx][0] - pt[0]) * smoothT,
+      pt[1] + (k1.pts[idx][1] - pt[1]) * smoothT
+    ]);
+
+    if (curtainEl) {
+      curtainEl.style.visibility = creamP > 0.001 ? 'visible' : 'hidden';
+      const polyStr = [
+        ...topVertices.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`),
+        '100% 104%',
+        '0% 104%'
+      ].join(', ');
+      curtainEl.style.clipPath = `polygon(${polyStr})`;
+    }
+
+    if (galleryEl) {
+      galleryEl.style.pointerEvents = creamP > 0.35 ? 'auto' : 'none';
+      if (creamP >= 0.996) {
+        galleryEl.style.clipPath = 'none';
+        galleryEl.style.background = '#efe6d8';
+      } else {
+        const rect = galleryEl.getBoundingClientRect();
+        const vh = this.vh || window.innerHeight || 800;
+        const bottomPx = Math.max(vh + 40, rect.height + 40);
+        const clippedPts = [
+          ...topVertices.map(([x, y]) => {
+            const localY = (y / 100) * vh - rect.top;
+            return `${x.toFixed(2)}% ${localY.toFixed(1)}px`;
+          }),
+          `100% ${bottomPx.toFixed(1)}px`,
+          `0% ${bottomPx.toFixed(1)}px`
+        ].join(', ');
+        galleryEl.style.background = 'transparent';
+        galleryEl.style.clipPath = `polygon(${clippedPts})`;
+      }
     }
   }
 
