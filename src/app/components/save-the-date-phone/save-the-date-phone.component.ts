@@ -26,109 +26,83 @@ import { CommonModule } from '@angular/common';
         <div #bgObsidianRef class="studio-backdrop layer-obsidian" aria-hidden="true"></div>
         <div #bgTealRef class="studio-backdrop layer-peacock" aria-hidden="true"></div>
 
-        <!-- Beat 1: Scenic Highway Journey ("KOLLAM" -> Wide Multi-Curve Black Road + White Dashed Center Line -> "KOZHIKODE") -->
+        <!-- Beat 1: Aesthetic Editorial Route ("KOLLAM" -> Silk-Smooth Wide Obsidian Road + Hairline Centerline -> "KOZHIKODE") -->
         <div #roadStageRef class="road-journey-stage" aria-hidden="true">
           <div class="road-canvas-wrap">
             <svg
-              viewBox="0 0 1200 620"
+              viewBox="0 0 1440 660"
               preserveAspectRatio="xMidYMid meet"
               class="road-journey-svg"
             >
               <defs>
-                <!-- Smooth Mask so crisp white broken dashes uncover along the road without sliding -->
+                <!-- Smooth Mask so delicate broken cream centerline uncovers along the road without sliding -->
                 <mask id="roadDashRevealMask" maskUnits="userSpaceOnUse">
                   <path
                     #roadDashMaskRef
-                    d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                    d="M 120 490 C 330 220, 560 215, 730 330 S 1110 420, 1320 190"
                     fill="none"
                     stroke="#ffffff"
-                    stroke-width="32"
+                    stroke-width="26"
                     stroke-linecap="butt"
                   />
                 </mask>
               </defs>
 
-              <!-- Outer Ambient Shoulder Shadow -->
-              <path
-                #roadAmbientRef
-                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
-                fill="none"
-                stroke="rgba(120, 82, 42, 0.22)"
-                stroke-width="92"
-                stroke-linecap="round"
-              />
+              <!-- Faint Editorial Horizon Hairlines -->
+              <line x1="60" y1="330" x2="1380" y2="330" stroke="rgba(166, 124, 68, 0.09)" stroke-width="1" stroke-dasharray="4 10" />
+              <line x1="120" y1="490" x2="1320" y2="190" stroke="rgba(166, 124, 68, 0.07)" stroke-width="1" />
 
-              <!-- Warm Antique Gold Highway Curbing -->
+              <!-- Razor-Fine Champagne Gold Curb Rim (3px sleek reveal on each side) -->
               <path
                 #roadBorderRef
-                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                d="M 120 490 C 330 220, 560 215, 730 330 S 1110 420, 1320 190"
                 fill="none"
                 stroke="rgba(223, 178, 93, 0.72)"
-                stroke-width="78"
+                stroke-width="86"
                 stroke-linecap="round"
               />
 
-              <!-- Dark Inner Shoulder Trim -->
-              <path
-                #roadTrimRef
-                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
-                fill="none"
-                stroke="#29221f"
-                stroke-width="70"
-                stroke-linecap="round"
-              />
-
-              <!-- Primary Wide Obsidian Black Asphalt Road -->
+              <!-- Velvet Matte Obsidian Wide Editorial Road -->
               <path
                 #roadAsphaltRef
-                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                d="M 120 490 C 330 220, 560 215, 730 330 S 1110 420, 1320 190"
                 fill="none"
                 stroke="#141111"
-                stroke-width="64"
+                stroke-width="80"
                 stroke-linecap="round"
               />
 
-              <!-- Subtle Crown Highlight Along Asphalt Center -->
+              <!-- Delicate Champagne-Cream Broken Centerline Stripes -->
               <path
-                #roadCrownRef
-                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
+                d="M 120 490 C 330 220, 560 215, 730 330 S 1110 420, 1320 190"
                 fill="none"
-                stroke="rgba(255, 255, 255, 0.045)"
-                stroke-width="26"
-                stroke-linecap="round"
-              />
-
-              <!-- Crisp Broken White Highway Stripes Drawing from Kollam to Kozhikode -->
-              <path
-                d="M 110 485 C 185 180, 355 150, 445 335 C 535 510, 675 505, 745 310 C 815 120, 955 135, 1090 145"
-                fill="none"
-                stroke="rgba(255, 250, 240, 0.96)"
-                stroke-width="4.6"
-                stroke-dasharray="26 19"
+                stroke="rgba(255, 248, 232, 0.92)"
+                stroke-width="3.2"
+                stroke-dasharray="22 18"
                 stroke-linecap="round"
                 mask="url(#roadDashRevealMask)"
               />
 
               <!-- Start Junction Marker (Kollam) -->
               <g #kollamDotRef class="road-node-group">
-                <circle cx="110" cy="485" r="20" fill="rgba(223, 178, 93, 0.25)" />
-                <circle cx="110" cy="485" r="10" fill="#dfb25d" stroke="#141111" stroke-width="3" />
+                <circle cx="120" cy="490" r="18" fill="rgba(223, 178, 93, 0.20)" />
+                <circle cx="120" cy="490" r="7" fill="#dfb25d" stroke="#141111" stroke-width="2.5" />
               </g>
 
               <!-- End Junction Marker (Kozhikode) -->
               <g #kozhikodeDotRef class="road-node-group" style="opacity: 0;">
-                <circle cx="1090" cy="145" r="21" fill="rgba(223, 178, 93, 0.30)" />
-                <circle cx="1090" cy="145" r="10.5" fill="#dfb25d" stroke="#141111" stroke-width="3" />
+                <circle cx="1320" cy="190" r="19" fill="rgba(223, 178, 93, 0.24)" />
+                <circle cx="1320" cy="190" r="7.5" fill="#dfb25d" stroke="#141111" stroke-width="2.5" />
               </g>
 
-              <!-- Live Golden Highway Beacon Riding the Drawing Tip -->
+              <!-- Minimalist Leading Beacon Riding the Drawing Tip -->
               <g #travelerBeaconRef style="opacity: 0;">
-                <circle cx="110" cy="485" r="16" fill="rgba(250, 224, 154, 0.32)" />
-                <circle cx="110" cy="485" r="6.5" fill="#fff6e0" stroke="#dfb25d" stroke-width="2.5" />
+                <circle cx="120" cy="490" r="14" fill="rgba(250, 224, 154, 0.28)" />
+                <circle cx="120" cy="490" r="5" fill="#fff8e8" stroke="#dfb25d" stroke-width="2" />
               </g>
             </svg>
 
-            <!-- Start Label: KOLLAM (Bride's Hometown) -->
+            <!-- Start Label: KOLLAM -->
             <div #kollamPinRef class="milestone-pin pin-kollam">
               <div class="pin-card">
                 <span class="pin-kicker">FROM</span>
@@ -137,7 +111,7 @@ import { CommonModule } from '@angular/common';
               <span class="pin-stem"></span>
             </div>
 
-            <!-- Destination Label: KOZHIKODE (Groom's Hometown) -->
+            <!-- Destination Label: KOZHIKODE -->
             <div #kozhikodePinRef class="milestone-pin pin-kozhikode">
               <div class="pin-card dest">
                 <span class="pin-kicker">TO</span>
@@ -344,14 +318,14 @@ import { CommonModule } from '@angular/common';
 
     .road-canvas-wrap {
       position: relative;
-      width: min(1180px, 95vw);
-      aspect-ratio: 1200 / 620;
+      width: min(1320px, 96vw);
+      aspect-ratio: 1440 / 660;
 
       .road-journey-svg {
         width: 100%;
         height: 100%;
         overflow: visible;
-        filter: drop-shadow(0 18px 34px rgba(42, 18, 12, 0.18));
+        filter: drop-shadow(0 22px 38px rgba(42, 18, 12, 0.16));
       }
     }
 
@@ -366,24 +340,24 @@ import { CommonModule } from '@angular/common';
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: clamp(5px, 0.9vw, 8px) clamp(11px, 1.8vw, 18px);
-        border-radius: 999px;
-        background: #171211;
-        border: 1.5px solid rgba(223, 178, 93, 0.72);
-        box-shadow: 0 12px 28px rgba(24, 14, 12, 0.25);
+        padding: clamp(5px, 0.7vw, 8px) clamp(12px, 1.5vw, 18px);
+        border-radius: 6px;
+        background: rgba(20, 17, 17, 0.94);
+        border: 1px solid rgba(223, 178, 93, 0.55);
+        box-shadow: 0 12px 26px rgba(20, 14, 12, 0.18);
         white-space: nowrap;
 
         &.dest {
-          background: linear-gradient(145deg, #2a120c, #171010);
-          border-color: #f3ce83;
+          background: rgba(24, 16, 15, 0.96);
+          border-color: rgba(243, 206, 131, 0.78);
         }
       }
 
       .pin-kicker {
         font-family: var(--font-sans);
-        font-size: clamp(7px, 0.9vw, 8.5px);
+        font-size: clamp(6.5px, 0.8vw, 8px);
         font-weight: 700;
-        letter-spacing: 0.24em;
+        letter-spacing: 0.28em;
         color: rgba(243, 206, 131, 0.85);
         line-height: 1;
         margin-bottom: 2px;
@@ -391,36 +365,36 @@ import { CommonModule } from '@angular/common';
 
       .pin-city {
         font-family: var(--font-royal);
-        font-size: clamp(11px, 1.65vw, 17px);
+        font-size: clamp(11px, 1.5vw, 16px);
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.16em;
         color: #fff6e6;
         line-height: 1.05;
       }
 
       .pin-stem {
-        width: 2px;
-        height: clamp(12px, 2vw, 22px);
-        background: linear-gradient(180deg, #dfb25d, rgba(223, 178, 93, 0.2));
+        width: 1.5px;
+        height: clamp(14px, 2vw, 24px);
+        background: linear-gradient(180deg, rgba(223, 178, 93, 0.9), rgba(223, 178, 93, 0.2));
       }
     }
 
     .pin-kollam {
-      left: 9.2%;
-      top: 82.8%;
+      left: 8.3%;
+      top: 78.5%;
       flex-direction: column-reverse;
-      transform: translate(-24%, 0);
+      transform: translate(-22%, 0);
       opacity: 0;
 
       .pin-stem {
-        background: linear-gradient(0deg, #dfb25d, rgba(223, 178, 93, 0.25));
+        background: linear-gradient(0deg, rgba(223, 178, 93, 0.9), rgba(223, 178, 93, 0.2));
       }
     }
 
     .pin-kozhikode {
-      left: 90.8%;
-      top: 19.2%;
-      transform: translate(-76%, -100%) scale(0.75);
+      left: 91.7%;
+      top: 24.5%;
+      transform: translate(-78%, -100%) scale(0.75);
       opacity: 0;
     }
 
@@ -968,11 +942,8 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
   @ViewChild('bgObsidianRef') private bgObsidianRef?: ElementRef<HTMLElement>;
   @ViewChild('bgTealRef') private bgTealRef?: ElementRef<HTMLElement>;
   @ViewChild('roadStageRef') private roadStageRef?: ElementRef<HTMLElement>;
-  @ViewChild('roadAmbientRef') private roadAmbientRef?: ElementRef<SVGPathElement>;
   @ViewChild('roadBorderRef') private roadBorderRef?: ElementRef<SVGPathElement>;
-  @ViewChild('roadTrimRef') private roadTrimRef?: ElementRef<SVGPathElement>;
   @ViewChild('roadAsphaltRef') private roadAsphaltRef?: ElementRef<SVGPathElement>;
-  @ViewChild('roadCrownRef') private roadCrownRef?: ElementRef<SVGPathElement>;
   @ViewChild('roadDashMaskRef') private roadDashMaskRef?: ElementRef<SVGPathElement>;
   @ViewChild('kollamDotRef') private kollamDotRef?: ElementRef<SVGGElement>;
   @ViewChild('kozhikodeDotRef') private kozhikodeDotRef?: ElementRef<SVGGElement>;
@@ -1107,11 +1078,8 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
   private initRoadGeometry(): void {
     const asphalt = this.roadAsphaltRef?.nativeElement;
     const roadPaths = [
-      this.roadAmbientRef?.nativeElement,
       this.roadBorderRef?.nativeElement,
-      this.roadTrimRef?.nativeElement,
       asphalt,
-      this.roadCrownRef?.nativeElement,
       this.roadDashMaskRef?.nativeElement
     ];
     if (asphalt && typeof asphalt.getTotalLength === 'function') {
@@ -1151,11 +1119,8 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     const obsidianEl = this.bgObsidianRef?.nativeElement;
     const tealEl = this.bgTealRef?.nativeElement;
     const roadStageEl = this.roadStageRef?.nativeElement;
-    const ambientEl = this.roadAmbientRef?.nativeElement;
     const borderEl = this.roadBorderRef?.nativeElement;
-    const trimEl = this.roadTrimRef?.nativeElement;
     const asphaltEl = this.roadAsphaltRef?.nativeElement;
-    const crownEl = this.roadCrownRef?.nativeElement;
     const maskEl = this.roadDashMaskRef?.nativeElement;
     const kollamDotEl = this.kollamDotRef?.nativeElement;
     const kozhikodeDotEl = this.kozhikodeDotRef?.nativeElement;
@@ -1170,9 +1135,7 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     const haloEl = this.haloRef?.nativeElement;
 
     // -----------------------------------------------------------------------
-    // BEAT 1 (p = 0.00 -> 0.42): Extended Wide Highway Journey (KOLLAM -> KOZHIKODE)
-    //   p = 0.00 -> 0.34: Smoothly draws wider multi-curve highway & broken center dashes
-    //   p = 0.30 -> 0.42: Holds completed road with TO KOZHIKODE pin before fading out
+    // BEAT 1 (p = 0.00 -> 0.42): Aesthetic Editorial Route (KOLLAM -> KOZHIKODE)
     // -----------------------------------------------------------------------
     const roadDraw = smooth(p / 0.34);
     const dashDraw = smooth((p - 0.01) / 0.33);
@@ -1187,11 +1150,8 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
     const roadOffset = (this.roadLen * (1 - roadDraw)).toFixed(1);
     const dashOffset = (this.roadLen * (1 - dashDraw)).toFixed(1);
-    if (ambientEl) ambientEl.style.strokeDashoffset = roadOffset;
     if (borderEl) borderEl.style.strokeDashoffset = roadOffset;
-    if (trimEl) trimEl.style.strokeDashoffset = roadOffset;
     if (asphaltEl) asphaltEl.style.strokeDashoffset = roadOffset;
-    if (crownEl) crownEl.style.strokeDashoffset = roadOffset;
     if (maskEl) maskEl.style.strokeDashoffset = dashOffset;
 
     if (beaconEl && asphaltEl && typeof asphaltEl.getPointAtLength === 'function') {
@@ -1199,7 +1159,7 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
       beaconEl.style.opacity = beaconVis.toFixed(3);
       if (beaconVis > 0.01) {
         const pt = asphaltEl.getPointAtLength(Math.min(this.roadLen - 6, roadDraw * (this.roadLen - 6)));
-        beaconEl.setAttribute('transform', `translate(${(pt.x - 110).toFixed(1)} ${(pt.y - 485).toFixed(1)})`);
+        beaconEl.setAttribute('transform', `translate(${(pt.x - 120).toFixed(1)} ${(pt.y - 490).toFixed(1)})`);
       }
     }
 
@@ -1207,14 +1167,14 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     if (kollamPinEl) {
       const kScale = 0.85 + 0.15 * easeOutBack(clamp01(entryT * 1.25));
       kollamPinEl.style.opacity = clamp01(entryT * 1.5).toFixed(3);
-      kollamPinEl.style.transform = `translate(-24%, 0) scale(${kScale.toFixed(3)})`;
+      kollamPinEl.style.transform = `translate(-22%, 0) scale(${kScale.toFixed(3)})`;
     }
 
     if (kozhikodeDotEl) kozhikodeDotEl.style.opacity = kozhArriveT.toFixed(3);
     if (kozhikodePinEl) {
       const zScale = 0.72 + 0.28 * easeOutBack(kozhArriveT);
       kozhikodePinEl.style.opacity = kozhArriveT.toFixed(3);
-      kozhikodePinEl.style.transform = `translate(-76%, -100%) scale(${zScale.toFixed(3)})`;
+      kozhikodePinEl.style.transform = `translate(-78%, -100%) scale(${zScale.toFixed(3)})`;
     }
 
     // -----------------------------------------------------------------------
