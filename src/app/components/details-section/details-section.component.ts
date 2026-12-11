@@ -3567,11 +3567,11 @@ interface Blessing {
       justify-content: center;
       gap: 0.34em;
       font-family: var(--font-serif);
-      font-size: clamp(32px, 4.4vw, 56px);
-      font-weight: 400;
-      letter-spacing: 0.08em;
+      font-size: clamp(46px, 6vw, 76px);
+      font-weight: 500;
+      letter-spacing: 0.09em;
       line-height: 1;
-      color: #2b0e16;
+      color: #260a12;
       text-transform: uppercase;
       pointer-events: none;
       will-change: transform, opacity;
@@ -3585,7 +3585,7 @@ interface Blessing {
 
     .promise-center-column {
       position: relative;
-      width: clamp(235px, 27vw, 315px);
+      width: clamp(280px, 32vw, 400px);
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -3598,42 +3598,46 @@ interface Blessing {
       display: block;
       background: transparent;
       border: none;
-      border-bottom: 1px solid rgba(145, 92, 42, 0.28);
-      padding: 16px 12px;
+      border-bottom: 1px solid rgba(145, 92, 42, 0.36);
+      padding: 20px 18px;
       text-align: center;
       text-decoration: none;
       cursor: pointer;
       opacity: 0;
       transform: translate3d(0, 74px, 0);
       will-change: transform, opacity;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.28s ease;
 
       &.has-top-rule {
-        border-top: 1px solid rgba(145, 92, 42, 0.28);
+        border-top: 1px solid rgba(145, 92, 42, 0.36);
       }
 
       .pillar-label {
         display: inline-block;
         font-family: var(--font-serif);
-        font-size: clamp(19px, 2.25vw, 29px);
-        font-weight: 400;
-        letter-spacing: 0.09em;
-        line-height: 1.2;
-        color: #2b0e16;
+        font-size: clamp(26px, 3.2vw, 42px);
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        line-height: 1.18;
+        color: #260a12;
         text-transform: uppercase;
         white-space: nowrap;
-        transition: color 0.25s ease, letter-spacing 0.28s ease;
+        transition: color 0.25s ease, letter-spacing 0.28s ease, transform 0.25s ease;
+      }
+
+      &:hover {
+        background-color: rgba(223, 178, 93, 0.08);
       }
 
       &:hover .pillar-label {
         color: #8c4e14;
-        letter-spacing: 0.13em;
+        letter-spacing: 0.14em;
       }
     }
 
     .promise-cta-wrap {
       position: absolute;
-      top: calc(100% + 26px);
+      top: calc(100% + 30px);
       left: 0;
       right: 0;
       display: flex;
@@ -3649,24 +3653,27 @@ interface Blessing {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 11px 28px;
+      padding: 13px 32px;
       border-radius: 999px;
-      background: rgba(255, 250, 243, 0.55);
-      border: 1px solid rgba(58, 22, 30, 0.36);
-      color: #2b0e16;
+      background: rgba(255, 250, 243, 0.78);
+      border: 1.25px solid rgba(58, 22, 30, 0.44);
+      color: #260a12;
       font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       letter-spacing: 0.2em;
       text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(43, 14, 22, 0.08);
       cursor: pointer;
-      transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+      transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 
       &:hover {
         transform: translateY(-2px);
         background: #2b0e16;
         border-color: #2b0e16;
         color: #fbf3e6;
+        box-shadow: 0 12px 28px rgba(43, 14, 22, 0.2);
       }
     }
 
@@ -3680,27 +3687,27 @@ interface Blessing {
       }
 
       .promise-words-row {
-        font-size: clamp(16px, 4.2vw, 24px);
-        letter-spacing: 0.05em;
+        font-size: clamp(26px, 6.8vw, 36px);
+        letter-spacing: 0.07em;
       }
 
       .promise-center-column {
-        width: clamp(138px, 38vw, 190px);
+        width: clamp(176px, 47vw, 245px);
       }
 
       .promise-pillar-row {
-        padding: 11px 6px;
+        padding: 14px 8px;
 
         .pillar-label {
-          font-size: clamp(11.5px, 3.1vw, 15.5px);
-          letter-spacing: 0.06em;
+          font-size: clamp(17px, 4.4vw, 23px);
+          letter-spacing: 0.08em;
         }
       }
 
       .promise-pill-btn {
-        padding: 9px 18px;
-        font-size: 9.5px;
-        letter-spacing: 0.14em;
+        padding: 10px 22px;
+        font-size: 10.5px;
+        letter-spacing: 0.15em;
         white-space: nowrap;
       }
     }
@@ -4088,8 +4095,8 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   private promiseInView = false;
   private promiseScrollUnlisten: (() => void) | null = null;
   private promiseResizeUnlisten: (() => void) | null = null;
-  private cachedOurRightShift = 165;
-  private cachedColLeftShift = -75;
+  private cachedOurLeftShift = -210;
+  private cachedColRightShift = 100;
   private currentProgress = 0;
   private targetProgress = 0;
   private currentEntryReveal = 0;
@@ -4319,17 +4326,17 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     const runwayEl = this.promiseRunwayRef?.nativeElement;
     if (!ourEl || !centerEl || typeof window === 'undefined') return;
 
-    const wOur = ourEl.offsetWidth || 100;
-    const colW = centerEl.offsetWidth || 260;
+    const wOur = ourEl.offsetWidth || 130;
+    const colW = centerEl.offsetWidth || 320;
     const stageW = Math.min(runwayEl?.offsetWidth || window.innerWidth, window.innerWidth || 1200);
 
-    const maxSafeGap = Math.max(12, stageW - colW - wOur - 28);
-    const desiredGap = stageW < 720 ? Math.min(20, maxSafeGap) : Math.min(48, maxSafeGap);
+    const maxSafeGap = Math.max(14, stageW - colW - wOur - 28);
+    const desiredGap = stageW < 720 ? Math.min(20, maxSafeGap) : Math.min(54, maxSafeGap);
 
-    // Center the final composed pair ([Functions / Photos] + [OUR]) cleanly on screen
-    const totalComposedW = colW + desiredGap + wOur;
-    this.cachedColLeftShift = -(totalComposedW / 2) + colW / 2;
-    this.cachedOurRightShift = -(totalComposedW / 2) + colW + desiredGap + wOur / 2;
+    // Center the final composed pair ([OUR] + [Functions / Photos]) cleanly on screen
+    const totalComposedW = wOur + desiredGap + colW;
+    this.cachedOurLeftShift = -(totalComposedW / 2) + wOur / 2;
+    this.cachedColRightShift = -(totalComposedW / 2) + wOur + desiredGap + colW / 2;
   }
 
   private applyPromiseTransforms(p: number, entryReveal: number): void {
@@ -4351,8 +4358,8 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     };
 
     const entryT = easeOutCubic(entryReveal);
-    // Stage 2: once "OUR" reaches center, it glides smoothly to the right (p = 0.08 -> 0.44)
-    const moveRightT = smoothstep((p - 0.08) / 0.36);
+    // Stage 2: once "OUR" reaches center, it glides smoothly to the LEFT at full opacity
+    const moveLeftT = smoothstep((p - 0.08) / 0.36);
 
     if (wordsRow) {
       wordsRow.style.opacity = entryT.toFixed(3);
@@ -4360,12 +4367,12 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     }
 
     if (ourEl) {
-      ourEl.style.transform = `translate3d(${(this.cachedOurRightShift * moveRightT).toFixed(1)}px, 0, 0)`;
-      ourEl.style.opacity = (1 - 0.54 * moveRightT).toFixed(3);
+      ourEl.style.transform = `translate3d(${(this.cachedOurLeftShift * moveLeftT).toFixed(1)}px, 0, 0)`;
+      ourEl.style.opacity = '1';
     }
 
     if (centerCol) {
-      centerCol.style.transform = `translate3d(${this.cachedColLeftShift.toFixed(1)}px, 0, 0)`;
+      centerCol.style.transform = `translate3d(${this.cachedColRightShift.toFixed(1)}px, 0, 0)`;
     }
 
     const r1 = easeOutCubic((p - 0.24) / 0.26);
