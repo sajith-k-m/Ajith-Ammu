@@ -17,6 +17,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { INVITE_CONFIG } from '../../invite.config';
+import { CelebrationAudioService } from '../../services/celebration-audio.service';
 
 interface PhotoItem {
   id: number;
@@ -4076,11 +4077,8 @@ interface Blessing {
 })
 export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
+  private readonly audioService = inject(CelebrationAudioService);
   private timerId: number | null = null;
-  private audioPlayer: HTMLAudioElement | null = null;
-  private audioCtx: AudioContext | null = null;
-  private masterAudioGain: GainNode | null = null;
-  private audioIntervalId: number | null = null;
 
   @ViewChild('promiseRunway') private promiseRunwayRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseWordsRow') private promiseWordsRowRef?: ElementRef<HTMLElement>;
@@ -4117,8 +4115,8 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   // Address copied state
   readonly addressCopied = signal<boolean>(false);
 
-  // Audio melody state
-  readonly isAudioPlaying = signal<boolean>(false);
+  // Audio melody state (shared singleton across Home and /photos)
+  readonly isAudioPlaying = this.audioService.isPlaying;
 
   // RSVP Form & Submit state
   rsvpName = '';
@@ -4160,13 +4158,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
       this.timerId = window.setInterval(() => this.updateCountdown(), 1000);
       this.restoreSavedRsvp();
       this.restoreSavedBlessings();
-      if (typeof Audio !== 'undefined') {
-        const audio = new Audio('assets/audio/celebration-melody.mp3');
-        audio.loop = true;
-        audio.preload = 'auto';
-        audio.volume = 0.9;
-        this.audioPlayer = audio;
-      }
     }
   }
 
@@ -4196,7 +4187,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
       this.promiseResizeUnlisten();
       this.promiseResizeUnlisten = null;
     }
-    this.stopAudio();
   }
 
   scrollToRsvp(): void {
@@ -4631,222 +4621,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Celebration Melody Player: Mastered HTML5 Audio primary + Web Audio Synthesizer automatic fallback
   toggleAudio(): void {
-    if (this.isAudioPlaying()) {
-      this.stopAudio();
-    } else {
-      this.startMelody();
-    }
-  }
-
-  private startMelody(): void {
-    try {
-      this.stopAudio();
-
-      if (typeof Audio !== 'undefined') {
-        if (!this.audioPlayer) {
-          const audio = new Audio('assets/audio/celebration-melody.mp3');
-          audio.loop = true;
-          audio.preload = 'auto';
-          audio.volume = 0.9;
-          this.audioPlayer = audio;
-        }
-        this.audioPlayer.currentTime = 0;
-        const playPromise = this.audioPlayer.play();
-        this.isAudioPlaying.set(true);
-
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            // Fallback to Web Audio synthesizer if HTMLAudio fails to load/play
-            if (this.isAudioPlaying()) {
-              this.audioPlayer = null;
-              this.startSynthFallback();
-            }
-          });
-        }
-        return;
-      }
-
-      this.startSynthFallback();
-    } catch {
-      this.startSynthFallback();
-    }
-  }
-
-  private startSynthFallback(): void {
-    try {
-      const AudioClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioClass) return;
-
-      const ctx = new AudioClass();
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
-      }
-      this.audioCtx = ctx;
-
-      const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      masterGain.gain.linearRampToValueAtTime(0.65, ctx.currentTime + 0.2);
-      this.masterAudioGain = masterGain;
-
-      const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.setValueAtTime(-16, ctx.currentTime);
-      compressor.ratio.setValueAtTime(3, ctx.currentTime);
-
-      const delayNode = ctx.createDelay(1.0);
-      delayNode.delayTime.setValueAtTime(0.32, ctx.currentTime);
-      const delayFeedback = ctx.createGain();
-      delayFeedback.gain.setValueAtTime(0.34, ctx.currentTime);
-      const delayFilter = ctx.createBiquadFilter();
-      delayFilter.type = 'lowpass';
-      delayFilter.frequency.setValueAtTime(1900, ctx.currentTime);
-      const wetGain = ctx.createGain();
-      wetGain.gain.setValueAtTime(0.32, ctx.currentTime);
-
-      masterGain.connect(compressor);
-      masterGain.connect(delayNode);
-      delayNode.connect(delayFilter);
-      delayFilter.connect(delayFeedback);
-      delayFeedback.connect(delayNode);
-      delayFilter.connect(wetGain);
-      wetGain.connect(compressor);
-      compressor.connect(ctx.destination);
-
-      const harpSequence = [
-        739.99, 587.33, 440.00, 587.33,
-        659.25, 554.37, 440.00, 659.25,
-        587.33, 493.88, 369.99, 587.33,
-        554.37, 440.00, 369.99, 440.00,
-        493.88, 392.00, 293.66, 392.00,
-        440.00, 369.99, 293.66, 440.00,
-        493.88, 587.33, 783.99, 739.99,
-        659.25, 440.00, 554.37, 659.25
-      ];
-
-      const chordPads: number[][] = [
-        [146.83, 220.00, 293.66],
-        [110.00, 164.81, 220.00],
-        [123.47, 185.00, 246.94],
-        [185.00, 220.00, 277.18],
-        [196.00, 246.94, 293.66],
-        [146.83, 220.00, 369.99],
-        [196.00, 246.94, 392.00],
-        [110.00, 220.00, 277.18]
-      ];
-
-      let step = 0;
-
-      const playPadChord = (freqs: number[], now: number) => {
-        const padFilter = ctx.createBiquadFilter();
-        padFilter.type = 'lowpass';
-        padFilter.frequency.setValueAtTime(750, now);
-        padFilter.connect(masterGain);
-
-        freqs.forEach((f) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, now);
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.14, now + 0.35);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 2.05);
-
-          osc.connect(gain);
-          gain.connect(padFilter);
-          osc.start(now);
-          osc.stop(now + 2.1);
-        });
-      };
-
-      const playStep = () => {
-        if (!this.audioCtx || this.audioCtx.state === 'closed' || !this.masterAudioGain) return;
-        if (this.audioCtx.state === 'suspended') {
-          void this.audioCtx.resume();
-        }
-        const now = this.audioCtx.currentTime;
-
-        if (step % 4 === 0) {
-          const barIdx = Math.floor(step / 4) % chordPads.length;
-          playPadChord(chordPads[barIdx], now);
-        }
-
-        const freq = harpSequence[step % harpSequence.length];
-        const oscFundamental = this.audioCtx.createOscillator();
-        const oscHarmonic = this.audioCtx.createOscillator();
-        const harpGain = this.audioCtx.createGain();
-        const harmonicGain = this.audioCtx.createGain();
-
-        oscFundamental.type = 'sine';
-        oscFundamental.frequency.setValueAtTime(freq, now);
-
-        oscHarmonic.type = 'triangle';
-        oscHarmonic.frequency.setValueAtTime(freq * 2, now);
-
-        harpGain.gain.setValueAtTime(0.0001, now);
-        harpGain.gain.linearRampToValueAtTime(0.32, now + 0.025);
-        harpGain.gain.exponentialRampToValueAtTime(0.0005, now + 1.55);
-
-        harmonicGain.gain.setValueAtTime(0.0001, now);
-        harmonicGain.gain.linearRampToValueAtTime(0.08, now + 0.015);
-        harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-
-        oscFundamental.connect(harpGain);
-        oscHarmonic.connect(harmonicGain);
-        harpGain.connect(this.masterAudioGain);
-        harmonicGain.connect(this.masterAudioGain);
-
-        oscFundamental.start(now);
-        oscHarmonic.start(now);
-        oscFundamental.stop(now + 1.6);
-        oscHarmonic.stop(now + 0.5);
-
-        step++;
-      };
-
-      playStep();
-      this.audioIntervalId = window.setInterval(playStep, 430);
-      this.isAudioPlaying.set(true);
-    } catch {
-      this.isAudioPlaying.set(false);
-    }
-  }
-
-  private stopAudio(): void {
-    if (this.audioPlayer) {
-      try {
-        this.audioPlayer.pause();
-        this.audioPlayer.currentTime = 0;
-      } catch {}
-    }
-
-    if (this.audioIntervalId !== null) {
-      clearInterval(this.audioIntervalId);
-      this.audioIntervalId = null;
-    }
-
-    const ctx = this.audioCtx;
-    const master = this.masterAudioGain;
-    this.audioCtx = null;
-    this.masterAudioGain = null;
-
-    if (ctx) {
-      try {
-        if (master && ctx.state !== 'closed') {
-          const now = ctx.currentTime;
-          master.gain.cancelScheduledValues(now);
-          master.gain.setValueAtTime(master.gain.value, now);
-          master.gain.linearRampToValueAtTime(0.0001, now + 0.09);
-          window.setTimeout(() => {
-            ctx.close().catch(() => {});
-          }, 110);
-        } else {
-          ctx.close().catch(() => {});
-        }
-      } catch {
-        ctx.close().catch(() => {});
-      }
-    }
-    this.isAudioPlaying.set(false);
+    this.audioService.toggleMute();
   }
 
   // Photo Lightbox modal & File upload

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { CelebrationAudioService } from '../../services/celebration-audio.service';
 
 interface GalleryPhoto {
   id: number;
@@ -50,15 +51,23 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
           <span class="topbar-title">AJITH &amp; AMMU &bull; LENS ARCHIVE</span>
         </div>
 
-        <div class="lens-telemetry-hud" aria-hidden="true">
-          <span #hudFocal class="hud-chip">35MM</span>
-          <span #hudAperture class="hud-chip fstop">f/2.8</span>
-          <div class="intensity-pill" title="Scroll Intensity">
+        <div class="lens-telemetry-hud">
+          <span #hudFocal class="hud-chip" aria-hidden="true">35MM</span>
+          <span #hudAperture class="hud-chip fstop" aria-hidden="true">f/2.8</span>
+          <div class="intensity-pill" title="Scroll Intensity" aria-hidden="true">
             <span class="int-label">INT</span>
             <div class="int-track">
               <div #hudIntensityFill class="int-fill"></div>
             </div>
           </div>
+          <button
+            type="button"
+            class="topbar-mute-btn"
+            (click)="audioService.toggleMute()"
+            [attr.aria-label]="audioService.isPlaying() ? 'Mute background music' : 'Unmute background music'"
+          >
+            <span>{{ audioService.isPlaying() ? 'Mute' : 'Unmute' }}</span>
+          </button>
         </div>
       </header>
 
@@ -354,6 +363,25 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
           transform-origin: left center;
           transform: scaleX(0.08);
           will-change: transform;
+        }
+      }
+
+      .topbar-mute-btn {
+        background: rgba(223, 178, 93, 0.14);
+        border: 1px solid rgba(223, 178, 93, 0.45);
+        color: #fbf3e6;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+
+        &:hover {
+          background: rgba(223, 178, 93, 0.28);
+          border-color: rgba(223, 178, 93, 0.85);
         }
       }
     }
@@ -936,6 +964,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
 })
 export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
+  readonly audioService = inject(CelebrationAudioService);
 
   @ViewChild('lensCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('lensAnchor') private anchorRef?: ElementRef<HTMLElement>;
