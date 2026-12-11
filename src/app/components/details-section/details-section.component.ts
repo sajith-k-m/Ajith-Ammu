@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { INVITE_CONFIG } from '../../invite.config';
 
 interface PhotoItem {
@@ -37,7 +38,7 @@ interface Blessing {
 @Component({
   selector: 'app-details-section',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="luxury-details-container" aria-label="Event Details, Countdown & Gallery">
@@ -59,6 +60,12 @@ interface Blessing {
           </div>
           <span class="audio-label">{{ isAudioPlaying() ? 'Pause Celebration Melody' : 'Play Celebration Melody' }}</span>
         </button>
+
+        <a routerLink="/photos" class="photos-nav-pill" aria-label="Open Photos Page">
+          <span class="aperture-dot" aria-hidden="true"></span>
+          <span>Photos Gallery</span>
+          <span class="arrow">&rarr;</span>
+        </a>
       </div>
 
       <!-- Section 1: Royal Monogram & Greeting -->
@@ -573,6 +580,10 @@ interface Blessing {
           <span class="section-eyebrow">A TREASURY OF SACRED MEMORIES</span>
           <h2 class="section-heading shiny-text">Our Story in Frames</h2>
           <p class="section-subtext">Every glance held a promise, every journey brought us here. Tap any frame to preview or personalize with photos.</p>
+          <a routerLink="/photos" class="launch-lens-page-btn">
+            <span>Enter 35mm Lens Photos Page</span>
+            <span class="btn-arrow">&rarr;</span>
+          </a>
         </div>
 
         <div class="gallery-grid" [class.has-hover]="hoveredPhotoId() !== null">
@@ -1152,8 +1163,43 @@ interface Blessing {
     .audio-control-bar {
       display: flex;
       justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       width: 100%;
       margin-bottom: -15px;
+    }
+
+    .photos-nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 20px;
+      border-radius: 40px;
+      background: #2b0e16;
+      border: 1.5px solid rgba(223, 178, 93, 0.52);
+      color: #fbf3e6;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(43, 14, 22, 0.2);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease;
+
+      .aperture-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #dfb25d;
+        box-shadow: 0 0 8px rgba(223, 178, 93, 0.75);
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        background: #3d141e;
+        border-color: #dfb25d;
+      }
     }
 
     .audio-toggle-btn {
@@ -2720,6 +2766,31 @@ interface Blessing {
       font-weight: 700;
       color: #2b0e16;
       letter-spacing: 0.04em;
+    }
+
+    .launch-lens-page-btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: #2b0e16;
+      border: 1px solid rgba(223, 178, 93, 0.55);
+      color: #fbf3e6;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 10px 26px rgba(43, 14, 22, 0.18);
+      transition: transform 0.25s ease, background-color 0.25s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        background: #421622;
+      }
     }
 
     .section-subtext {
