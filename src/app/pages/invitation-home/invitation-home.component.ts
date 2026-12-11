@@ -31,8 +31,8 @@ import { FloatingDecorationsComponent } from '../../components/floating-decorati
 
       <!-- Base Warm Espresso Brown Atmosphere Layer (Letter backdrop) -->
       <div
+        #darkAtmosLayer
         class="dark-atmosphere-layer"
-        [style.visibility]="peachSettled() ? 'hidden' : 'visible'"
         aria-hidden="true"
       ></div>
 
@@ -76,11 +76,9 @@ import { FloatingDecorationsComponent } from '../../components/floating-decorati
 
       <!-- Grand Luxury Wedding Content Experience -->
       <div
+        #detailsWrapper
         class="luxury-content-wrapper"
         [class.visible]="isScrollUnlocked()"
-        [class.interactive]="detailsInteractive()"
-        [style.opacity]="detailsRevealOpacity()"
-        [style.pointer-events]="detailsInteractive() ? 'auto' : 'none'"
       >
         <app-details-section />
       </div>
@@ -192,20 +190,20 @@ import { FloatingDecorationsComponent } from '../../components/floating-decorati
       box-sizing: border-box;
       pointer-events: none;
       visibility: hidden;
+      opacity: 0;
+      will-change: opacity;
 
       &.visible {
         visibility: visible;
-      }
-
-      &.interactive {
-        pointer-events: auto;
       }
     }
   `]
 })
 export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('darkAtmosLayer') darkAtmosRef?: ElementRef<HTMLDivElement>;
   @ViewChild('waveCanvas') waveCanvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('settledPeachLayer') settledPeachRef?: ElementRef<HTMLDivElement>;
+  @ViewChild('detailsWrapper') detailsWrapperRef?: ElementRef<HTMLDivElement>;
 
   readonly isScrollUnlocked = signal<boolean>(false);
   readonly scrollY = signal<number>(0);
@@ -215,7 +213,20 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
   private scrollUnlisten: (() => void) | null = null;
   private resizeUnlisten: (() => void) | null = null;
 
-  private waveCtx: CanvasRenderingContext2D | null = null;
+  // Hardware-accelerated WebGL1 fragment shader engine (with 0-blur 2D canvas fallback)
+  private gl: WebGLRenderingContext | null = null;
+  private glProgram: WebGLProgram | null = null;
+  private glTexture: WebGLTexture | null = null;
+  private glHasTexture = 0;
+  private uResLoc: WebGLUniformLocation | null = null;
+  private uDprLoc: WebGLUniformLocation | null = null;
+  private uTimeLoc: WebGLUniformLocation | null = null;
+  private uPLoc: WebGLUniformLocation | null = null;
+  private uSurgeLoc: WebGLUniformLocation | null = null;
+  private uHasTexLoc: WebGLUniformLocation | null = null;
+
+  private waveCtx2D: CanvasRenderingContext2D | null = null;
+  private texturePattern2D: CanvasPattern | null = null;
   private waveRafId: number | null = null;
   private waveWidth = 0;
   private waveHeight = 0;
@@ -223,7 +234,7 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
   private smoothedWaveP = 0;
   private targetWaveP = 0;
   private waveVelocityImpulse = 0;
-  private texturePattern: CanvasPattern | null = null;
+  private lastWaveFrameMs = 0;
 
   private readonly ROLL_3_4_Y = 380;
   private readonly EXIT_END_Y = 850;
@@ -258,26 +269,7 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
   readonly TRANSITION_START_Y = 170;
   readonly TRANSITION_END_Y = 860;
 
-  readonly peachTransitionProgress = computed(() => {
-    const y = this.scrollY();
-    if (y <= this.TRANSITION_START_Y) return 0;
-    if (y >= this.TRANSITION_END_Y) return 1;
-    const t = (y - this.TRANSITION_START_Y) / (this.TRANSITION_END_Y - this.TRANSITION_START_Y);
-    return t * t * t * (t * (t * 6 - 15) + 10);
-  });
-
-  readonly peachSettled = computed(() => this.peachTransitionProgress() >= 0.99);
-
-  readonly detailsRevealOpacity = computed(() => {
-    const p = this.peachTransitionProgress();
-    if (p <= 0.42) return 0;
-    if (p >= 0.88) return 1;
-    const t = (p - 0.42) / 0.46;
-    return +(t * t * (3 - 2 * t)).toFixed(3);
-  });
-
   readonly detailsVisible = computed(() => this.isScrollUnlocked());
-  readonly detailsInteractive = computed(() => this.isScrollUnlocked() && this.scrollY() > 420);
 
   readonly ropeProgress = computed(() => {
     const y = this.scrollY();
@@ -299,13 +291,14 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
           if (!this.isScrollUnlocked()) return;
           latestScrollY = window.scrollY;
 
-          // Update wave target immediately outside Angular for zero-latency fluid response
+          // Update wave target immediately outside Angular for zero-latency GPU shader response
           const nextTarget = this.computeTransitionP(latestScrollY);
           const scrollDy = latestScrollY - this.lastScrollY;
           this.targetWaveP = nextTarget;
-          this.waveVelocityImpulse = Math.max(-1.6, Math.min(1.6, this.waveVelocityImpulse + scrollDy * 0.015));
+          this.waveVelocityImpulse = Math.max(-1.4, Math.min(1.4, this.waveVelocityImpulse + scrollDy * 0.012));
 
           if (this.shouldRunWaveLoop() && this.waveRafId === null) {
+            this.lastWaveFrameMs = performance.now();
             this.startWaveLoop();
           }
 
@@ -313,18 +306,20 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
             isRafScheduled = true;
             requestAnimationFrame(() => {
               isRafScheduled = false;
-              this.scrollY.set(latestScrollY);
+              // Skip redundant Angular OnPush signal churn once scrolled cleanly past the intro letter
+              if (latestScrollY <= 920 || this.lastScrollY <= 920) {
+                this.scrollY.set(Math.min(latestScrollY, 920));
 
-              const now = performance.now();
-              const dt = Math.max(16, now - this.lastScrollTime);
-              const rawDy = latestScrollY - this.lastScrollY;
-              const instantVel = Math.max(-50, Math.min(50, (rawDy / dt) * 60));
-              const prevVel = this.scrollVelocity();
-              const smoothedVel = prevVel + (instantVel - prevVel) * 0.45;
-              this.scrollVelocity.set(Math.abs(smoothedVel) < 0.1 ? 0 : smoothedVel);
-
+                const now = performance.now();
+                const dt = Math.max(16, now - this.lastScrollTime);
+                const rawDy = latestScrollY - this.lastScrollY;
+                const instantVel = Math.max(-50, Math.min(50, (rawDy / dt) * 60));
+                const prevVel = this.scrollVelocity();
+                const smoothedVel = prevVel + (instantVel - prevVel) * 0.45;
+                this.scrollVelocity.set(Math.abs(smoothedVel) < 0.1 ? 0 : smoothedVel);
+                this.lastScrollTime = now;
+              }
               this.lastScrollY = latestScrollY;
-              this.lastScrollTime = now;
             });
           }
         };
@@ -339,12 +334,14 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
     if (typeof window === 'undefined') return;
 
     this.ngZone.runOutsideAngular(() => {
-      this.setupWaveCanvas();
-      this.loadSeamlessPaperPattern();
+      this.initWaveRenderer();
+      this.resizeWaveCanvas();
+      this.loadSeamlessPaperTexture();
 
       const onResize = () => {
-        this.setupWaveCanvas();
+        this.resizeWaveCanvas();
         if (this.shouldRunWaveLoop() && this.waveRafId === null) {
+          this.lastWaveFrameMs = performance.now();
           this.startWaveLoop();
         }
       };
@@ -357,22 +354,29 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
         this.smoothedWaveP = this.targetWaveP;
         this.syncLayersForProgress(this.smoothedWaveP);
         if (this.shouldRunWaveLoop()) {
+          this.lastWaveFrameMs = performance.now();
           this.startWaveLoop();
         }
+      } else {
+        this.syncLayersForProgress(0);
       }
     });
   }
 
   ngOnDestroy(): void {
-    if (this.scrollUnlisten) {
-      this.scrollUnlisten();
-    }
-    if (this.resizeUnlisten) {
-      this.resizeUnlisten();
-    }
+    if (this.scrollUnlisten) this.scrollUnlisten();
+    if (this.resizeUnlisten) this.resizeUnlisten();
     if (this.waveRafId !== null) {
       cancelAnimationFrame(this.waveRafId);
       this.waveRafId = null;
+    }
+    if (this.gl && this.glProgram) {
+      this.gl.deleteProgram(this.glProgram);
+      this.glProgram = null;
+    }
+    if (this.gl && this.glTexture) {
+      this.gl.deleteTexture(this.glTexture);
+      this.glTexture = null;
     }
   }
 
@@ -389,41 +393,240 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
 
   private shouldRunWaveLoop(): boolean {
     return (
-      this.targetWaveP > 0.001 ||
-      this.smoothedWaveP > 0.001
-    ) && !(this.targetWaveP >= 0.998 && this.smoothedWaveP >= 0.996);
+      (this.targetWaveP > 0.001 || this.smoothedWaveP > 0.001) &&
+      !(this.targetWaveP >= 0.998 && this.smoothedWaveP >= 0.996)
+    );
   }
 
-  private setupWaveCanvas(): void {
+  private initWaveRenderer(): void {
     const canvas = this.waveCanvasRef?.nativeElement;
     if (!canvas) return;
-    this.waveWidth = window.innerWidth;
-    this.waveHeight = window.innerHeight;
-    // Cap DPR cleanly at 1.75 for 60 FPS butter-smooth performance even on budget mobile GPUs
-    this.waveDpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    canvas.width = Math.round(this.waveWidth * this.waveDpr);
-    canvas.height = Math.round(this.waveHeight * this.waveDpr);
-    this.waveCtx = canvas.getContext('2d', { alpha: true });
+
+    // 1) Try ultra-fast WebGL1 hardware fragment shader (1 GPU quad, zero CPU blurs!)
+    try {
+      const gl = canvas.getContext('webgl', {
+        alpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: false,
+        powerPreference: 'high-performance'
+      }) as WebGLRenderingContext | null;
+
+      if (gl && this.setupWebGLProgram(gl)) {
+        this.gl = gl;
+        return;
+      }
+    } catch {
+      // Fallback cleanly to lightweight 0-blur 2D Canvas
+    }
+
+    this.waveCtx2D = canvas.getContext('2d', { alpha: true });
   }
 
-  private loadSeamlessPaperPattern(): void {
+  private setupWebGLProgram(gl: WebGLRenderingContext): boolean {
+    const vsSrc = `
+      attribute vec2 a_pos;
+      void main() {
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSrc = `
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+      #else
+        precision mediump float;
+      #endif
+
+      uniform vec2 u_res;
+      uniform float u_dpr;
+      uniform float u_time;
+      uniform float u_p;
+      uniform float u_surge;
+      uniform float u_hasTex;
+      uniform sampler2D u_tex;
+
+      void main() {
+        float fragX = gl_FragCoord.x / u_dpr;
+        float yPx = u_res.y - (gl_FragCoord.y / u_dpr);
+        float u = clamp(fragX / max(1.0, u_res.x), 0.0, 1.0);
+        float p = clamp(u_p, 0.0, 1.0);
+
+        if (p <= 0.001) {
+          gl_FragColor = vec4(0.0);
+          return;
+        }
+
+        float baseLine = u_res.y + 90.0 - p * (u_res.y + 275.0);
+        float bell = sin(p * 3.14159265);
+        float maxSwell = min(u_res.x * 0.145, u_res.y * 0.125);
+        float surgeCap = min(26.0, abs(u_surge) * (u_res.x < 600.0 ? 10.0 : 18.0));
+        float amp = 18.0 + bell * maxSwell + surgeCap;
+
+        float domeCenter = 0.54 + sin(u_time * 0.35 + p * 1.4) * 0.06;
+        float domeDiff = (u - domeCenter) / 0.38;
+        float gaussianDome = exp(-domeDiff * domeDiff) * (amp * 0.74);
+        float flowHarmonic = sin(u * 3.14159265 * 1.85 + u_time * 0.65 + p * 2.5) * (amp * 0.24);
+        float capillary = cos(u * 3.14159265 * 3.6 - u_time * 1.1) * (3.5 * bell);
+        float crestY = baseLine - gaussianDome + flowHarmonic + capillary;
+
+        float d = yPx - crestY;
+        float edgeMask = smoothstep(0.0, 0.18, u) * smoothstep(1.0, 0.82, u);
+
+        // Soft Gaussian warm peach mist above the crest
+        float halo = exp(-max(0.0, -d) * 0.048) * step(d, 0.0) * 0.34 * (0.45 + 0.55 * edgeMask);
+        vec3 haloCol = vec3(0.98, 0.80, 0.64);
+
+        // Luminous warm apricot-peach lip blending seamlessly into #f7f3ee peach paper
+        float bodyMask = smoothstep(-1.1, 1.1, d);
+        float depthT = smoothstep(0.0, 92.0, max(0.0, d));
+        float bodyAlpha = mix(0.74, 1.0, depthT);
+
+        vec3 colRim = vec3(0.86, 0.60, 0.44);
+        vec3 colMid = vec3(0.96, 0.84, 0.74);
+        vec3 colCore = vec3(0.9686, 0.9529, 0.9333);
+
+        vec3 bodyCol = mix(colRim, colMid, smoothstep(0.0, 0.42, depthT));
+        bodyCol = mix(bodyCol, colCore, smoothstep(0.28, 1.0, depthT));
+
+        // Soft organic liquid silk caustics below crest
+        float foldA = sin(u * 4.2 + u_time * 0.55 + p * 2.1 + max(0.0, d) * 0.005);
+        float foldB = cos(u * 5.6 - u_time * 0.42 - p * 1.7 + max(0.0, d) * 0.006);
+        float caustic = (foldA + foldB) * 0.5 * smoothstep(22.0, 140.0, max(0.0, d)) * (1.0 - smoothstep(0.86, 1.0, p));
+        bodyCol += vec3(0.026, 0.019, 0.014) * caustic;
+
+        if (u_hasTex > 0.5) {
+          vec2 texUv = fract(vec2(fragX, yPx) / 380.0);
+          vec3 texCol = texture2D(u_tex, texUv).rgb;
+          float grainBlend = smoothstep(16.0, 96.0, max(0.0, d)) * clamp(p * 0.92, 0.28, 0.86);
+          bodyCol = mix(bodyCol, bodyCol * (texCol / colCore), grainBlend);
+        }
+
+        vec3 finalRgb = mix(haloCol, bodyCol, bodyMask);
+        float finalAlpha = mix(halo, bodyAlpha, bodyMask);
+
+        // Luminous meniscus ridge & subtle optical curvature highlight
+        float sharpRidge = exp(-(d * d) / 4.2) * (0.20 + 0.80 * edgeMask);
+        float softRidge = exp(-(d * d) / 46.0) * (0.26 + 0.44 * edgeMask);
+        float subFold = exp(-((d - 18.0) * (d - 18.0)) / 92.0) * 0.22 * edgeMask * step(0.0, d);
+
+        finalRgb = mix(finalRgb, vec3(1.0, 0.968, 0.935), clamp(softRidge * 0.65 + subFold, 0.0, 0.85));
+        finalRgb = mix(finalRgb, vec3(1.0, 0.988, 0.972), clamp(sharpRidge, 0.0, 1.0));
+        finalAlpha = max(finalAlpha, clamp(softRidge * 0.65 + sharpRidge, 0.0, 1.0));
+
+        gl_FragColor = vec4(finalRgb, clamp(finalAlpha, 0.0, 1.0));
+      }
+    `;
+
+    const compile = (type: number, src: string): WebGLShader | null => {
+      const s = gl.createShader(type);
+      if (!s) return null;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        gl.deleteShader(s);
+        return null;
+      }
+      return s;
+    };
+
+    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return false;
+
+    const prog = gl.createProgram();
+    if (!prog) return false;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.deleteProgram(prog);
+      return false;
+    }
+
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const aPos = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    this.glProgram = prog;
+    this.uResLoc = gl.getUniformLocation(prog, 'u_res');
+    this.uDprLoc = gl.getUniformLocation(prog, 'u_dpr');
+    this.uTimeLoc = gl.getUniformLocation(prog, 'u_time');
+    this.uPLoc = gl.getUniformLocation(prog, 'u_p');
+    this.uSurgeLoc = gl.getUniformLocation(prog, 'u_surge');
+    this.uHasTexLoc = gl.getUniformLocation(prog, 'u_hasTex');
+    const uTexLoc = gl.getUniformLocation(prog, 'u_tex');
+    gl.uniform1i(uTexLoc, 0);
+
+    return true;
+  }
+
+  private resizeWaveCanvas(): void {
+    const canvas = this.waveCanvasRef?.nativeElement;
+    if (!canvas) return;
+    this.waveWidth = window.innerWidth || 1280;
+    this.waveHeight = window.innerHeight || 800;
+    // Shader samples continuously per pixel: 1.5x max DPR gives crisp edges + locked 60/120 FPS on low-spec phones
+    this.waveDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(this.waveWidth * this.waveDpr);
+    canvas.height = Math.round(this.waveHeight * this.waveDpr);
+    if (this.gl) {
+      this.gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  private loadSeamlessPaperTexture(): void {
     const img = new Image();
     img.src = '/assets/images/seamless-card-texture.webp';
     img.onload = () => {
-      if (this.waveCtx) {
-        const pattern = this.waveCtx.createPattern(img, 'repeat');
+      if (this.gl) {
+        const gl = this.gl;
+        const tex = gl.createTexture();
+        if (tex) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          this.glTexture = tex;
+          this.glHasTexture = 1;
+        }
+      } else if (this.waveCtx2D) {
+        const pattern = this.waveCtx2D.createPattern(img, 'repeat');
         if (pattern && typeof DOMMatrix !== 'undefined' && img.naturalWidth > 0) {
           const scale = 380 / img.naturalWidth;
           pattern.setTransform(new DOMMatrix().scale(scale, scale));
         }
-        this.texturePattern = pattern;
+        this.texturePattern2D = pattern;
       }
     };
   }
 
   private syncLayersForProgress(p: number): void {
+    const dark = this.darkAtmosRef?.nativeElement;
     const canvas = this.waveCanvasRef?.nativeElement;
     const settled = this.settledPeachRef?.nativeElement;
+    const details = this.detailsWrapperRef?.nativeElement;
+
+    if (dark) {
+      dark.style.visibility = p >= 0.99 ? 'hidden' : 'visible';
+    }
 
     if (canvas) {
       canvas.style.visibility = p > 0.001 && p < 0.996 ? 'visible' : 'hidden';
@@ -441,15 +644,26 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
         settled.style.opacity = ((p - 0.85) / 0.14).toFixed(3);
       }
     }
+
+    if (details) {
+      const revOp = p <= 0.42 ? 0 : p >= 0.88 ? 1 : (p - 0.42) / 0.46;
+      const eased = revOp * revOp * (3 - 2 * revOp);
+      details.style.opacity = eased.toFixed(3);
+      details.style.pointerEvents = p > 0.35 ? 'auto' : 'none';
+    }
   }
 
   private startWaveLoop(): void {
     if (this.waveRafId !== null) return;
 
     const frame = (now: number) => {
-      // Smooth spring-like catchup toward scroll target
-      this.smoothedWaveP += (this.targetWaveP - this.smoothedWaveP) * 0.14;
-      this.waveVelocityImpulse *= 0.9;
+      const dtMs = Math.min(34, Math.max(6, now - this.lastWaveFrameMs));
+      this.lastWaveFrameMs = now;
+
+      // Frame-rate independent exponential smoothing
+      const alpha = 1 - Math.pow(1 - 0.16, dtMs / 16);
+      this.smoothedWaveP += (this.targetWaveP - this.smoothedWaveP) * alpha;
+      this.waveVelocityImpulse *= Math.pow(0.88, dtMs / 16);
 
       if (Math.abs(this.targetWaveP - this.smoothedWaveP) < 0.0008 && this.targetWaveP <= 0.001) {
         this.smoothedWaveP = 0;
@@ -459,7 +673,11 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
 
       this.syncLayersForProgress(this.smoothedWaveP);
       if (this.smoothedWaveP > 0.001 && this.smoothedWaveP < 0.996) {
-        this.drawLiquidPeachWave(now * 0.001);
+        if (this.gl) {
+          this.renderWebGLWave(now * 0.001);
+        } else {
+          this.drawFastCanvas2DFallback(now * 0.001);
+        }
       }
 
       if (this.shouldRunWaveLoop()) {
@@ -470,6 +688,21 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
     };
 
     this.waveRafId = requestAnimationFrame(frame);
+  }
+
+  private renderWebGLWave(timeSec: number): void {
+    const gl = this.gl;
+    if (!gl || !this.glProgram) return;
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(this.uResLoc, this.waveWidth, this.waveHeight);
+    gl.uniform1f(this.uDprLoc, this.waveDpr);
+    gl.uniform1f(this.uTimeLoc, timeSec);
+    gl.uniform1f(this.uPLoc, this.smoothedWaveP);
+    gl.uniform1f(this.uSurgeLoc, this.waveVelocityImpulse);
+    gl.uniform1f(this.uHasTexLoc, this.glHasTexture);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   /**
@@ -494,8 +727,8 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
     return baseLine - gaussianDome + flowHarmonic + capillary;
   }
 
-  private drawLiquidPeachWave(timeSec: number): void {
-    const ctx = this.waveCtx;
+  private drawFastCanvas2DFallback(timeSec: number): void {
+    const ctx = this.waveCtx2D;
     if (!ctx || this.waveWidth <= 0 || this.waveHeight <= 0) return;
 
     const w = this.waveWidth;
@@ -511,7 +744,7 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
       return;
     }
 
-    const segments = w > 900 ? 48 : 30;
+    const segments = w > 900 ? 40 : 24;
     const stepX = w / segments;
     const crestXs: number[] = [];
     const crestYs: number[] = [];
@@ -525,174 +758,43 @@ export class InvitationHomeComponent implements OnInit, AfterViewInit, OnDestroy
       if (y < minCrestY) minCrestY = y;
     }
 
-    // Helper to trace the smooth curve along crest points using mid-point quadratic smoothing
-    const traceCrestCurve = (yOffset = 0) => {
-      ctx.moveTo(crestXs[0], crestYs[0] + yOffset);
+    const traceCrestCurve = () => {
+      ctx.moveTo(crestXs[0], crestYs[0]);
       for (let i = 1; i < crestXs.length - 1; i++) {
         const xc = (crestXs[i] + crestXs[i + 1]) * 0.5;
-        const yc = (crestYs[i] + crestYs[i + 1]) * 0.5 + yOffset;
-        ctx.quadraticCurveTo(crestXs[i], crestYs[i] + yOffset, xc, yc);
+        const yc = (crestYs[i] + crestYs[i + 1]) * 0.5;
+        ctx.quadraticCurveTo(crestXs[i], crestYs[i], xc, yc);
       }
-      ctx.lineTo(crestXs[crestXs.length - 1], crestYs[crestYs.length - 1] + yOffset);
+      ctx.lineTo(crestXs[crestXs.length - 1], crestYs[crestXs.length - 1]);
     };
 
-    // 1) Continuous Gaussian atmospheric peach bloom *above* the crest into espresso brown (zero banding!)
-    if (minCrestY > -90 && minCrestY < h + 60) {
-      ctx.save();
-      ctx.beginPath();
-      traceCrestCurve(0);
-      ctx.shadowColor = 'rgba(244, 196, 158, 0.85)';
-      ctx.shadowBlur = 42;
-      ctx.shadowOffsetY = -8;
-      ctx.strokeStyle = 'rgba(255, 226, 200, 0.42)';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 2) Volumetric Translucent-to-Opaque Peach Liquid Volume (clipped strictly below crest)
     ctx.save();
     ctx.beginPath();
-    traceCrestCurve(0);
+    traceCrestCurve();
     ctx.lineTo(w, h + 10);
     ctx.lineTo(0, h + 10);
     ctx.closePath();
     ctx.clip();
 
-    // Base warm translucent caramel-peach glaze that reveals espresso brown depth near the upper rim
-    const rimStart = minCrestY;
-    const baseGrad = ctx.createLinearGradient(0, rimStart, 0, Math.min(h + 80, rimStart + h * 0.65));
-    baseGrad.addColorStop(0, 'rgba(164, 96, 58, 0.34)');
-    baseGrad.addColorStop(0.22, 'rgba(210, 148, 108, 0.54)');
-    baseGrad.addColorStop(0.50, 'rgba(238, 198, 170, 0.82)');
-    baseGrad.addColorStop(0.80, 'rgba(247, 232, 220, 0.96)');
-    baseGrad.addColorStop(1, '#f7f3ee');
-    ctx.fillStyle = baseGrad;
-    ctx.fillRect(0, Math.max(0, rimStart - 10), w, h - Math.max(0, rimStart - 10) + 20);
+    const bodyGrad = ctx.createLinearGradient(0, minCrestY, 0, Math.min(h + 60, minCrestY + 180));
+    bodyGrad.addColorStop(0, 'rgba(182, 110, 68, 0.42)');
+    bodyGrad.addColorStop(0.35, 'rgba(235, 194, 162, 0.85)');
+    bodyGrad.addColorStop(1, '#f7f3ee');
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(0, Math.max(0, minCrestY - 10), w, h + 20);
 
-    // Smooth Gaussian-feathered core peach fill following the wave curve (zero hard border or edge bleed)
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-60, crestYs[0] + 62);
-    for (let i = 1; i < crestXs.length - 1; i++) {
-      const xc = (crestXs[i] + crestXs[i + 1]) * 0.5;
-      const yc = (crestYs[i] + crestYs[i + 1]) * 0.5 + 62;
-      ctx.quadraticCurveTo(crestXs[i], crestYs[i] + 62, xc, yc);
+    if (this.texturePattern2D) {
+      ctx.globalAlpha = Math.min(0.85, Math.max(0.25, p * 0.85));
+      ctx.fillStyle = this.texturePattern2D;
+      ctx.fillRect(0, 0, w, h);
     }
-    ctx.lineTo(w + 60, crestYs[crestYs.length - 1] + 62);
-    ctx.lineTo(w + 60, h + 60);
-    ctx.lineTo(-60, h + 60);
-    ctx.closePath();
-    ctx.filter = 'blur(34px)';
-    ctx.fillStyle = '#f7f3ee';
-    ctx.fill();
     ctx.restore();
 
-    // Organic flowing silk / liquid caustics inside the peach volume
-    const driftA = Math.sin(timeSec * 0.55 + p * 2.2) * (w * 0.08);
-    const driftB = Math.cos(timeSec * 0.42 - p * 1.8) * (w * 0.1);
-    const causticBaseY = Math.max(40, rimStart + 115);
-
-    const drawCausticLobe = (cx: number, cy: number, rx: number, ry: number, innerColor: string, midColor: string) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(1, ry / Math.max(1, rx));
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-      g.addColorStop(0, innerColor);
-      g.addColorStop(0.55, midColor);
-      g.addColorStop(1, 'rgba(247, 243, 238, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    // Soft warm cocoa-peach depth fold + glowing ivory-peach caustic highlights (like liquid silk currents)
-    drawCausticLobe(
-      w * 0.26 + driftA,
-      causticBaseY + 70,
-      w * 0.36,
-      h * 0.26,
-      'rgba(225, 175, 142, 0.32)',
-      'rgba(234, 194, 165, 0.16)'
-    );
-    drawCausticLobe(
-      w * 0.72 + driftB,
-      causticBaseY + 35,
-      w * 0.34,
-      h * 0.24,
-      'rgba(255, 249, 243, 0.58)',
-      'rgba(250, 232, 215, 0.26)'
-    );
-    drawCausticLobe(
-      w * 0.48 - driftA * 0.7,
-      causticBaseY + h * 0.22,
-      w * 0.44,
-      h * 0.28,
-      'rgba(243, 212, 189, 0.34)',
-      'rgba(247, 229, 214, 0.14)'
-    );
-
-    // Seamless textured peach paper grain across the clipped wave (zero flat horizontal rect seam!)
-    if (this.texturePattern) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.globalAlpha = Math.min(0.82, Math.max(0.32, p * 0.85));
-      ctx.fillStyle = this.texturePattern;
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
-    }
-
-    ctx.restore(); // End wave body clip
-
-    // 3) Soft Gaussian Sub-Surface Optical Glow (~18px beneath ridge for 3D curvature)
-    if (minCrestY > -60 && minCrestY < h + 40) {
-      ctx.save();
-      ctx.beginPath();
-      traceCrestCurve(18);
-      ctx.shadowColor = 'rgba(255, 236, 218, 0.5)';
-      ctx.shadowBlur = 16;
-      ctx.strokeStyle = 'rgba(255, 242, 228, 0.16)';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.restore();
-
-      // 4) Main Feathered Luminous Meniscus Ridge Glow (Gaussian soft halo + crisp filament)
-      ctx.save();
-      ctx.beginPath();
-      traceCrestCurve(0);
-      const rimGlowGrad = ctx.createLinearGradient(0, 0, w, 0);
-      rimGlowGrad.addColorStop(0, 'rgba(232, 178, 138, 0.08)');
-      rimGlowGrad.addColorStop(0.2, 'rgba(246, 206, 174, 0.55)');
-      rimGlowGrad.addColorStop(0.5, 'rgba(255, 238, 222, 0.78)');
-      rimGlowGrad.addColorStop(0.8, 'rgba(246, 206, 174, 0.55)');
-      rimGlowGrad.addColorStop(1, 'rgba(232, 178, 138, 0.08)');
-      ctx.shadowColor = 'rgba(255, 226, 198, 0.85)';
-      ctx.shadowBlur = 16;
-      ctx.strokeStyle = rimGlowGrad;
-      ctx.lineWidth = 4.5;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // Razor-crisp pearl-champagne liquid highlight filament
-      ctx.shadowBlur = 6;
-      ctx.beginPath();
-      traceCrestCurve(0);
-      const sharpGrad = ctx.createLinearGradient(0, 0, w, 0);
-      sharpGrad.addColorStop(0, 'rgba(255, 244, 232, 0.15)');
-      sharpGrad.addColorStop(0.18, 'rgba(255, 245, 235, 0.88)');
-      sharpGrad.addColorStop(0.52, 'rgba(255, 252, 248, 1)');
-      sharpGrad.addColorStop(0.84, 'rgba(255, 245, 235, 0.85)');
-      sharpGrad.addColorStop(1, 'rgba(255, 244, 232, 0.15)');
-      ctx.strokeStyle = sharpGrad;
-      ctx.lineWidth = 2.1;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.restore();
-    }
+    ctx.beginPath();
+    traceCrestCurve();
+    ctx.strokeStyle = 'rgba(255, 248, 240, 0.9)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
 
     ctx.restore();
   }
