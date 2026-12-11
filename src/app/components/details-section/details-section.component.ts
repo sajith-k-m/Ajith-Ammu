@@ -1,13 +1,17 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   OnDestroy,
   inject,
   signal,
   computed,
   input,
   HostListener,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  ViewChild,
+  ElementRef,
+  NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -241,6 +245,7 @@ interface Blessing {
         
         <!-- Imperial Wax-Sealed RSVP Missive Card -->
         <div
+          id="rsvp-missive"
           class="suite-card rsvp-suite-card wax-sealed-card spotlight-card"
           (mousemove)="onCardTilt($event, rsvpRef)"
           (mouseleave)="onCardLeave(rsvpRef)"
@@ -973,6 +978,80 @@ interface Blessing {
           }
         </div>
       </div>
+
+      <!-- Section 8.5: Scroll-Driven "OUR PROMISE" Split Choreography (Before Final Crest Logo) -->
+      <section
+        #promiseRunway
+        class="our-promise-runway"
+        aria-label="Our Promise"
+      >
+        <div class="promise-sticky-stage">
+          <!-- Subtle circular medallion motif peeking during split & row hover -->
+          <div
+            #promiseHalo
+            class="promise-circle-backdrop"
+            [class.hover-bloom]="hoveredPillar() !== null"
+            aria-hidden="true"
+          >
+            <img
+              src="assets/images/logo-crest.webp"
+              alt=""
+              width="260"
+              height="260"
+              class="promise-halo-crest"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="promise-composition-frame">
+            <!-- Flanking Split Headline Words: start centered together ("OUR PROMISE"), split Left & Right -->
+            <div #promiseWordsRow class="promise-words-row">
+              <span #promiseLeftWord class="promise-split-word word-left">OUR</span>
+              <span #promiseRightWord class="promise-split-word word-right">PROMISE</span>
+            </div>
+
+            <!-- Centered Vertical Hairline-Framed Pillars (Rise up cleanly into the split gap) -->
+            <div #promiseCenterCol class="promise-center-column">
+              <div
+                #promiseRow1
+                class="promise-pillar-row has-top-rule"
+                (mouseenter)="hoveredPillar.set(0)"
+                (mouseleave)="hoveredPillar.set(null)"
+              >
+                <span class="pillar-label">TWO HEARTS</span>
+              </div>
+
+              <div
+                #promiseRow2
+                class="promise-pillar-row"
+                (mouseenter)="hoveredPillar.set(1)"
+                (mouseleave)="hoveredPillar.set(null)"
+              >
+                <span class="pillar-label">ONE LIFETIME</span>
+              </div>
+
+              <div
+                #promiseRow3
+                class="promise-pillar-row"
+                (mouseenter)="hoveredPillar.set(2)"
+                (mouseleave)="hoveredPillar.set(null)"
+              >
+                <span class="pillar-label">ENDLESS LOVE</span>
+              </div>
+            </div>
+
+            <div #promiseCtaWrap class="promise-cta-wrap">
+              <button
+                type="button"
+                class="promise-pill-btn"
+                (click)="scrollToRsvp()"
+              >
+                <span>CONFIRM YOUR RSVP</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- Section 9: Royal Grand Sign-off & Footer -->
       <footer class="grand-footer reveal-item">
@@ -3375,6 +3454,209 @@ interface Blessing {
       }
     }
 
+    /* Section 8.5: Scroll-Driven "OUR PROMISE" Split Choreography */
+    .our-promise-runway {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      height: 235vh;
+      min-height: 1550px;
+      max-height: 2450px;
+      margin-top: -8px;
+      margin-bottom: -16px;
+    }
+
+    .promise-sticky-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .promise-circle-backdrop {
+      position: absolute;
+      width: clamp(220px, 34vw, 350px);
+      height: clamp(220px, 34vw, 350px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(181, 116, 36, 0.14) 0%, rgba(181, 116, 36, 0.04) 55%, transparent 74%);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.84);
+      will-change: transform, opacity;
+      pointer-events: none;
+
+      &.hover-bloom {
+        opacity: 0.24 !important;
+        transform: translate3d(0, 0, 0) scale(1.06) !important;
+        transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .promise-halo-crest {
+        width: 72%;
+        height: 72%;
+        object-fit: contain;
+        opacity: 0.48;
+        filter: sepia(0.15);
+      }
+    }
+
+    .promise-composition-frame {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .promise-words-row {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.34em;
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4.4vw, 56px);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #2b0e16;
+      text-transform: uppercase;
+      pointer-events: none;
+      will-change: transform, opacity;
+
+      .promise-split-word {
+        display: inline-block;
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+    }
+
+    .promise-center-column {
+      position: relative;
+      width: clamp(235px, 27vw, 315px);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .promise-pillar-row {
+      width: 100%;
+      padding: 15px 12px;
+      border-bottom: 1px solid rgba(145, 92, 42, 0.28);
+      text-align: center;
+      cursor: default;
+      opacity: 0;
+      transform: translate3d(0, 74px, 0);
+      will-change: transform, opacity;
+      transition: background-color 0.25s ease;
+
+      &.has-top-rule {
+        border-top: 1px solid rgba(145, 92, 42, 0.28);
+      }
+
+      .pillar-label {
+        display: inline-block;
+        font-family: var(--font-serif);
+        font-size: clamp(19px, 2.25vw, 29px);
+        font-weight: 400;
+        letter-spacing: 0.09em;
+        line-height: 1.2;
+        color: #2b0e16;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition: color 0.25s ease, letter-spacing 0.28s ease;
+      }
+
+      &:hover .pillar-label {
+        color: #8c4e14;
+        letter-spacing: 0.13em;
+      }
+    }
+
+    .promise-cta-wrap {
+      position: absolute;
+      top: calc(100% + 26px);
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+      will-change: transform, opacity;
+      pointer-events: auto;
+      z-index: 3;
+    }
+
+    .promise-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 28px;
+      border-radius: 999px;
+      background: rgba(255, 250, 243, 0.55);
+      border: 1px solid rgba(58, 22, 30, 0.36);
+      color: #2b0e16;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        background: #2b0e16;
+        border-color: #2b0e16;
+        color: #fbf3e6;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .our-promise-runway {
+        width: calc(100% + 48px);
+        margin-left: -24px;
+        margin-right: -24px;
+        height: 215vh;
+        min-height: 1360px;
+      }
+
+      .promise-words-row {
+        font-size: clamp(16px, 4.2vw, 24px);
+        letter-spacing: 0.05em;
+      }
+
+      .promise-center-column {
+        width: clamp(138px, 38vw, 190px);
+      }
+
+      .promise-pillar-row {
+        padding: 11px 6px;
+
+        .pillar-label {
+          font-size: clamp(11.5px, 3.1vw, 15.5px);
+          letter-spacing: 0.06em;
+        }
+      }
+
+      .promise-pill-btn {
+        padding: 9px 22px;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+      }
+    }
+
     /* Section 9: Grand Royal Footer */
     .grand-footer {
       display: flex;
@@ -3737,12 +4019,38 @@ interface Blessing {
     }
   `]
 })
-export class DetailsSectionComponent implements OnInit, OnDestroy {
+export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly ngZone = inject(NgZone);
   private timerId: number | null = null;
   private audioPlayer: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
   private masterAudioGain: GainNode | null = null;
   private audioIntervalId: number | null = null;
+
+  @ViewChild('promiseRunway') private promiseRunwayRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseHalo') private promiseHaloRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseWordsRow') private promiseWordsRowRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseLeftWord') private promiseLeftWordRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseRightWord') private promiseRightWordRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseCenterCol') private promiseCenterColRef?: ElementRef<HTMLElement>;
+  @ViewChild('promiseRow1') private promiseRow1Ref?: ElementRef<HTMLElement>;
+  @ViewChild('promiseRow2') private promiseRow2Ref?: ElementRef<HTMLElement>;
+  @ViewChild('promiseRow3') private promiseRow3Ref?: ElementRef<HTMLElement>;
+  @ViewChild('promiseCtaWrap') private promiseCtaWrapRef?: ElementRef<HTMLElement>;
+
+  private promiseObserver: IntersectionObserver | null = null;
+  private promiseRafId: number | null = null;
+  private promiseInView = false;
+  private promiseScrollUnlisten: (() => void) | null = null;
+  private promiseResizeUnlisten: (() => void) | null = null;
+  private cachedLeftShift = -220;
+  private cachedRightShift = 220;
+  private currentProgress = 0;
+  private targetProgress = 0;
+  private currentEntryReveal = 0;
+  private targetEntryReveal = 0;
+
+  readonly hoveredPillar = signal<number | null>(null);
 
   readonly mapsUrl = signal<string>(INVITE_CONFIG.mapsUrl || 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara');
   readonly defaultWhatsappUrl = signal<string>(INVITE_CONFIG.whatsappRsvpUrl || 'https://wa.me/?text=Congratulations%20Ajith%20and%20Ammu!%20Delighted%20to%20attend.');
@@ -3810,11 +4118,241 @@ export class DetailsSectionComponent implements OnInit, OnDestroy {
     }
   }
 
+  ngAfterViewInit(): void {
+    if (typeof window !== 'undefined') {
+      this.setupPromiseSplitChoreography();
+    }
+  }
+
   ngOnDestroy(): void {
     if (this.timerId !== null) {
       clearInterval(this.timerId);
     }
+    if (this.promiseObserver) {
+      this.promiseObserver.disconnect();
+      this.promiseObserver = null;
+    }
+    if (this.promiseRafId !== null) {
+      cancelAnimationFrame(this.promiseRafId);
+      this.promiseRafId = null;
+    }
+    if (this.promiseScrollUnlisten) {
+      this.promiseScrollUnlisten();
+      this.promiseScrollUnlisten = null;
+    }
+    if (this.promiseResizeUnlisten) {
+      this.promiseResizeUnlisten();
+      this.promiseResizeUnlisten = null;
+    }
     this.stopAudio();
+  }
+
+  scrollToRsvp(): void {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('rsvp-missive');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  private setupPromiseSplitChoreography(): void {
+    const runway = this.promiseRunwayRef?.nativeElement;
+    if (!runway) return;
+
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    this.measureSplitOffsets();
+
+    if (prefersReduced) {
+      this.applyPromiseTransforms(1, 1);
+      return;
+    }
+
+    this.ngZone.runOutsideAngular(() => {
+      const updateTargets = () => {
+        const rect = runway.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const travel = Math.max(1, runway.offsetHeight - vh);
+
+        // Reveal as headline scrolls up into screen center
+        const rawEntry = rect.top <= 0 ? 1 : Math.max(0, Math.min(1, 1 - rect.top / (vh * 0.58)));
+        const rawP = rect.top >= 0 ? 0 : Math.max(0, Math.min(1, -rect.top / travel));
+
+        this.targetEntryReveal = rawEntry;
+        this.targetProgress = rawP;
+      };
+
+      const renderFrame = () => {
+        this.promiseRafId = null;
+        updateTargets();
+
+        const diffP = this.targetProgress - this.currentProgress;
+        const diffE = this.targetEntryReveal - this.currentEntryReveal;
+
+        this.currentProgress = Math.abs(diffP) < 0.0005 ? this.targetProgress : this.currentProgress + diffP * 0.24;
+        this.currentEntryReveal = Math.abs(diffE) < 0.0005 ? this.targetEntryReveal : this.currentEntryReveal + diffE * 0.24;
+
+        this.applyPromiseTransforms(this.currentProgress, this.currentEntryReveal);
+
+        if (
+          this.promiseInView &&
+          (Math.abs(this.targetProgress - this.currentProgress) > 0.0005 ||
+            Math.abs(this.targetEntryReveal - this.currentEntryReveal) > 0.0005)
+        ) {
+          this.promiseRafId = requestAnimationFrame(renderFrame);
+        }
+      };
+
+      const scheduleTick = () => {
+        if (this.promiseRafId === null) {
+          this.promiseRafId = requestAnimationFrame(renderFrame);
+        }
+      };
+
+      const onScroll = () => {
+        if (this.promiseInView) {
+          scheduleTick();
+        }
+      };
+
+      const onResize = () => {
+        this.measureSplitOffsets();
+        scheduleTick();
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      this.promiseScrollUnlisten = () => window.removeEventListener('scroll', onScroll);
+      this.promiseResizeUnlisten = () => window.removeEventListener('resize', onResize);
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        this.promiseObserver = new IntersectionObserver(
+          (entries) => {
+            const isIntersecting = entries.some((e) => e.isIntersecting);
+            this.promiseInView = isIntersecting;
+            if (isIntersecting) {
+              scheduleTick();
+            }
+          },
+          { rootMargin: '220px 0px 220px 0px' }
+        );
+        this.promiseObserver.observe(runway);
+      } else {
+        this.promiseInView = true;
+        scheduleTick();
+      }
+
+      // Re-measure once web fonts finish loading so Cinzel widths are exact
+      if (typeof document !== 'undefined' && document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          this.measureSplitOffsets();
+          scheduleTick();
+        }).catch(() => {});
+      }
+
+      // Initialize current scroll position cleanly
+      updateTargets();
+      this.currentProgress = this.targetProgress;
+      this.currentEntryReveal = this.targetEntryReveal;
+      this.applyPromiseTransforms(this.currentProgress, this.currentEntryReveal);
+    });
+  }
+
+  private measureSplitOffsets(): void {
+    const leftEl = this.promiseLeftWordRef?.nativeElement;
+    const rightEl = this.promiseRightWordRef?.nativeElement;
+    const centerEl = this.promiseCenterColRef?.nativeElement;
+    const wordsRow = this.promiseWordsRowRef?.nativeElement;
+    const runwayEl = this.promiseRunwayRef?.nativeElement;
+    if (!leftEl || !rightEl || !centerEl || !wordsRow || typeof window === 'undefined') return;
+
+    const w1 = leftEl.offsetWidth || 100;
+    const w2 = rightEl.offsetWidth || 200;
+    const centerW = centerEl.offsetWidth || 260;
+    const stageW = Math.min(runwayEl?.offsetWidth || window.innerWidth, window.innerWidth || 1200);
+    const fontSize = parseFloat(window.getComputedStyle(wordsRow).fontSize) || 44;
+    const initialGap = fontSize * 0.34;
+    const totalW = w1 + initialGap + w2;
+
+    // Fit evenly beside center column without clipping runway or viewport edges
+    const maxSafeSideGap = Math.max(8, (stageW - centerW - Math.max(w1, w2) * 2) / 2 - 14);
+    const desiredSideGap = stageW < 720 ? Math.min(16, maxSafeSideGap) : Math.min(48, maxSafeSideGap);
+
+    const initialLeftRightEdge = -(totalW / 2) + w1;
+    const initialRightLeftEdge = -(totalW / 2) + w1 + initialGap;
+
+    this.cachedLeftShift = -(centerW / 2 + desiredSideGap) - initialLeftRightEdge;
+    this.cachedRightShift = +(centerW / 2 + desiredSideGap) - initialRightLeftEdge;
+  }
+
+  private applyPromiseTransforms(p: number, entryReveal: number): void {
+    const wordsRow = this.promiseWordsRowRef?.nativeElement;
+    const leftEl = this.promiseLeftWordRef?.nativeElement;
+    const rightEl = this.promiseRightWordRef?.nativeElement;
+    const haloEl = this.promiseHaloRef?.nativeElement;
+    const row1 = this.promiseRow1Ref?.nativeElement;
+    const row2 = this.promiseRow2Ref?.nativeElement;
+    const row3 = this.promiseRow3Ref?.nativeElement;
+    const ctaWrap = this.promiseCtaWrapRef?.nativeElement;
+
+    const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smoothstep = (v: number) => {
+      const t = clamp01(v);
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (v: number) => {
+      const t = clamp01(v);
+      return 1 - Math.pow(1 - t, 3);
+    };
+
+    const entryT = easeOutCubic(entryReveal);
+    // Split opens early (0.08 -> 0.44) so side words clear center before pillars rise
+    const splitT = smoothstep((p - 0.08) / 0.36);
+
+    if (wordsRow) {
+      wordsRow.style.opacity = entryT.toFixed(3);
+      wordsRow.style.transform = `translate3d(0, ${((1 - entryT) * 26).toFixed(1)}px, 0)`;
+    }
+
+    const sideAlpha = (1 - 0.56 * splitT).toFixed(3);
+    if (leftEl) {
+      leftEl.style.transform = `translate3d(${(this.cachedLeftShift * splitT).toFixed(1)}px, 0, 0)`;
+      leftEl.style.opacity = sideAlpha;
+    }
+    if (rightEl) {
+      rightEl.style.transform = `translate3d(${(this.cachedRightShift * splitT).toFixed(1)}px, 0, 0)`;
+      rightEl.style.opacity = sideAlpha;
+    }
+
+    if (haloEl && !haloEl.classList.contains('hover-bloom')) {
+      const haloAlpha = Math.sin(clamp01(splitT * 1.15) * Math.PI) * 0.14 + splitT * 0.05;
+      haloEl.style.opacity = haloAlpha.toFixed(3);
+      haloEl.style.transform = `translate3d(0, 0, 0) scale(${(0.84 + 0.16 * splitT).toFixed(3)})`;
+    }
+
+    const r1 = easeOutCubic((p - 0.24) / 0.26);
+    const r2 = easeOutCubic((p - 0.33) / 0.26);
+    const r3 = easeOutCubic((p - 0.42) / 0.26);
+    const ctaT = easeOutCubic((p - 0.60) / 0.22);
+
+    if (row1) {
+      row1.style.opacity = r1.toFixed(3);
+      row1.style.transform = `translate3d(0, ${((1 - r1) * 72).toFixed(1)}px, 0)`;
+    }
+    if (row2) {
+      row2.style.opacity = r2.toFixed(3);
+      row2.style.transform = `translate3d(0, ${((1 - r2) * 84).toFixed(1)}px, 0)`;
+    }
+    if (row3) {
+      row3.style.opacity = r3.toFixed(3);
+      row3.style.transform = `translate3d(0, ${((1 - r3) * 96).toFixed(1)}px, 0)`;
+    }
+    if (ctaWrap) {
+      ctaWrap.style.opacity = ctaT.toFixed(3);
+      ctaWrap.style.transform = `translate3d(0, ${((1 - ctaT) * 28).toFixed(1)}px, 0)`;
+    }
   }
 
   pad(num: number): string {
