@@ -4,7 +4,8 @@ import {
   OnDestroy,
   inject,
   signal,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
@@ -100,9 +101,11 @@ import { LottieVolumeIconComponent } from './components/lottie-volume-icon/lotti
 export class AppComponent implements OnInit, OnDestroy {
   readonly audioService = inject(CelebrationAudioService);
   private readonly router = inject(Router);
+  private readonly ngZone = inject(NgZone);
   readonly isPhotosRoute = signal<boolean>(false);
 
   private routerSub: { unsubscribe(): void } | null = null;
+  private protectionCleanup: (() => void) | null = null;
 
   ngOnInit(): void {
     if (typeof window !== 'undefined') {
@@ -113,6 +116,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
       this.audioService.initAutoplay();
+      this.installCopyProtection();
     }
   }
 
@@ -120,5 +124,46 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.routerSub) {
       this.routerSub.unsubscribe();
     }
+    if (this.protectionCleanup) {
+      this.protectionCleanup();
+    }
+  }
+
+  private installCopyProtection(): void {
+    this.ngZone.runOutsideAngular(() => {
+      const isEditable = (target: EventTarget | null): boolean =>
+        target instanceof Element && Boolean(target.closest('input, textarea, [contenteditable="true"]'));
+
+      const blockEvent = (e: Event) => {
+        if (!isEditable(e.target)) {
+          e.preventDefault();
+        }
+      };
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        if ((e.ctrlKey || e.metaKey) && !isEditable(e.target)) {
+          const key = e.key.toLowerCase();
+          if (key === 'c' || key === 'a' || key === 'x' || key === 's') {
+            e.preventDefault();
+          }
+        }
+      };
+
+      document.addEventListener('contextmenu', blockEvent);
+      document.addEventListener('selectstart', blockEvent);
+      document.addEventListener('copy', blockEvent);
+      document.addEventListener('cut', blockEvent);
+      document.addEventListener('dragstart', blockEvent);
+      document.addEventListener('keydown', onKeyDown);
+
+      this.protectionCleanup = () => {
+        document.removeEventListener('contextmenu', blockEvent);
+        document.removeEventListener('selectstart', blockEvent);
+        document.removeEventListener('copy', blockEvent);
+        document.removeEventListener('cut', blockEvent);
+        document.removeEventListener('dragstart', blockEvent);
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    });
   }
 }
