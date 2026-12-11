@@ -19,48 +19,105 @@ import { CommonModule } from '@angular/common';
     <section
       #runwayRef
       class="save-date-runway"
-      aria-label="Save the Date 4th April 2027 Scroll Showcase"
+      aria-label="From Kollam to Kozhikode — Save the Date 4th April 2027"
     >
       <div class="save-date-sticky-stage">
         <!-- Dynamic Studio Background Layers (GPU opacity crossfades, zero repaint) -->
         <div #bgObsidianRef class="studio-backdrop layer-obsidian" aria-hidden="true"></div>
         <div #bgTealRef class="studio-backdrop layer-peacock" aria-hidden="true"></div>
 
-        <!-- Arcord-Style Sweeping Architectural Curve Ribbon behind the Phone -->
-        <div #ribbonStageRef class="studio-ribbon-stage" aria-hidden="true">
-          <svg
-            viewBox="0 0 1440 720"
-            preserveAspectRatio="xMidYMid slice"
-            class="studio-ribbon-svg"
-          >
-            <!-- Soft Champagne Gold Rim Highlight -->
-            <path
-              d="M -60 510 C 120 140, 560 90, 720 155 C 920 235, 920 475, 1140 475 L 1520 475"
-              fill="none"
-              stroke="rgba(223, 178, 93, 0.34)"
-              stroke-width="112"
-              stroke-linecap="round"
-            />
-            <!-- Primary Bold Architectural Dark Obsidian Curve -->
-            <path
-              #ribbonPathRef
-              d="M -60 510 C 120 140, 560 90, 720 155 C 920 235, 920 475, 1140 475 L 1520 475"
-              fill="none"
-              stroke="#141011"
-              stroke-width="104"
-              stroke-linecap="round"
-              stroke-dasharray="2400"
-              stroke-dashoffset="0"
-            />
-          </svg>
+        <!-- Beat 1: Scenic Highway Journey ("KOLLAM" -> Drawing Black Road + White Dashed Center Line -> "KOZHIKODE") -->
+        <div #roadStageRef class="road-journey-stage" aria-hidden="true">
+          <div class="road-canvas-wrap">
+            <svg
+              viewBox="0 0 1000 500"
+              preserveAspectRatio="xMidYMid meet"
+              class="road-journey-svg"
+            >
+              <defs>
+                <!-- Smooth Mask so crisp white broken dashes uncover along the road without sliding -->
+                <mask id="roadDashRevealMask" maskUnits="userSpaceOnUse">
+                  <path
+                    #roadDashMaskRef
+                    d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-width="24"
+                    stroke-linecap="butt"
+                  />
+                </mask>
+              </defs>
+
+              <!-- Warm Gold Road Shoulder Edge -->
+              <path
+                #roadBorderRef
+                d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                fill="none"
+                stroke="rgba(212, 165, 88, 0.58)"
+                stroke-width="58"
+                stroke-linecap="round"
+              />
+
+              <!-- Primary Obsidian Black Asphalt Road -->
+              <path
+                #roadAsphaltRef
+                d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                fill="none"
+                stroke="#151212"
+                stroke-width="48"
+                stroke-linecap="round"
+              />
+
+              <!-- Center Broken White Highway Stripes Drawing from Kollam to Kozhikode -->
+              <path
+                d="M 115 355 C 245 110, 415 110, 515 260 C 615 410, 745 155, 885 155"
+                fill="none"
+                stroke="rgba(255, 250, 240, 0.94)"
+                stroke-width="3.6"
+                stroke-dasharray="20 16"
+                stroke-linecap="round"
+                mask="url(#roadDashRevealMask)"
+              />
+
+              <!-- Start Junction Marker (Kollam) -->
+              <g #kollamDotRef class="road-node-group">
+                <circle cx="115" cy="355" r="15" fill="rgba(223, 178, 93, 0.25)" />
+                <circle cx="115" cy="355" r="8" fill="#dfb25d" stroke="#151212" stroke-width="2.5" />
+              </g>
+
+              <!-- End Junction Marker (Kozhikode) -->
+              <g #kozhikodeDotRef class="road-node-group" style="opacity: 0;">
+                <circle cx="885" cy="155" r="17" fill="rgba(223, 178, 93, 0.28)" />
+                <circle cx="885" cy="155" r="8.5" fill="#dfb25d" stroke="#151212" stroke-width="2.5" />
+              </g>
+            </svg>
+
+            <!-- Start Label: KOLLAM (Bride's Hometown) -->
+            <div #kollamPinRef class="milestone-pin pin-kollam">
+              <div class="pin-card">
+                <span class="pin-kicker">FROM</span>
+                <span class="pin-city">KOLLAM</span>
+              </div>
+              <span class="pin-stem"></span>
+            </div>
+
+            <!-- Destination Label: KOZHIKODE (Groom's Hometown) -->
+            <div #kozhikodePinRef class="milestone-pin pin-kozhikode">
+              <div class="pin-card dest">
+                <span class="pin-kicker">TO</span>
+                <span class="pin-city">KOZHIKODE</span>
+              </div>
+              <span class="pin-stem"></span>
+            </div>
+          </div>
         </div>
 
         <!-- Ambient Luxury Halo behind the Phone -->
         <div #haloRef class="ambient-date-halo" aria-hidden="true"></div>
 
-        <!-- Beat 2 Giant Marquee Typography ("FOURTH • APRIL • 2027") scrolling BEHIND the Phone -->
+        <!-- Beat 3 Marquee Pass 1: "FOURTH • APRIL • 2027" scrolling BEHIND the Phone -->
         <div class="marquee-clip-plane" aria-hidden="true">
-          <div #marqueeTrackRef class="marquee-bg-text">
+          <div #marqueeTrack1Ref class="marquee-bg-text pass-date">
             <span class="marquee-word">FOURTH</span>
             <span class="marquee-sep">&bull;</span>
             <span class="marquee-word accent">APRIL</span>
@@ -69,11 +126,13 @@ import { CommonModule } from '@angular/common';
           </div>
         </div>
 
-        <!-- Beat 3 Terracotta Editorial Display Word ("AJITH & AMMU") anchored BEHIND the Phone during Peacock Mood -->
-        <div #editorialBgRef class="editorial-backdrop-word" aria-hidden="true">
-          <span>AJITH</span>
-          <span class="ed-amp">&amp;</span>
-          <span>AMMU</span>
+        <!-- Beat 4 Marquee Pass 2: "AJITH • & • AMMU" completely passing BEHIND the Phone before next reveal -->
+        <div class="marquee-clip-plane" aria-hidden="true">
+          <div #marqueeTrack2Ref class="marquee-bg-text pass-couple">
+            <span class="marquee-word couple">AJITH</span>
+            <span class="marquee-amp">&amp;</span>
+            <span class="marquee-word couple">AMMU</span>
+          </div>
         </div>
 
         <!-- Centered Flagship Sleek Titanium-Black iPhone Mockup IN FRONT (z-index: 6) -->
@@ -108,7 +167,7 @@ import { CommonModule } from '@angular/common';
               <!-- Tactile Gorilla-Glass Diagonal Specular Sheen -->
               <div class="screen-ambient-sheen" aria-hidden="true"></div>
 
-              <!-- State A (Visible while phone enters & background "FOURTH APRIL 2027" passes): ONLY "SAVE THE DATE" -->
+              <!-- State A (Visible when phone pops up & until BOTH "FOURTH APRIL 2027" AND "AJITH AMMU" finish passing): ONLY "SAVE THE DATE" -->
               <div #screenIntroRef class="phone-screen-panel panel-intro">
                 <span class="intro-micro-tag">A &amp; A &bull; INVITATION</span>
                 <span class="intro-hairline" aria-hidden="true"></span>
@@ -124,14 +183,14 @@ import { CommonModule } from '@angular/common';
                 </div>
               </div>
 
-              <!-- State B (Reveals cleanly AFTER background "FOURTH APRIL 2027" passes): Pastel Editorial Bento inside Phone -->
+              <!-- State B (Reveals ONLY AFTER "AJITH & AMMU" completely goes through behind the phone): Bento Date Showcase -->
               <div #screenRevealRef class="phone-screen-panel panel-reveal">
                 <div class="reveal-header-bar">
                   <img
                     src="assets/images/logo-crest.webp"
                     alt=""
-                    width="30"
-                    height="30"
+                    width="28"
+                    height="28"
                     class="mini-crest-img"
                   />
                   <span class="reveal-kicker">SAVE THE DATE</span>
@@ -153,7 +212,7 @@ import { CommonModule } from '@angular/common';
                   </div>
                 </div>
 
-                <!-- 2-Column Editorial Pastel Tiles inside Phone (Inspired by Modern App Bento Cards) -->
+                <!-- 2-Column Editorial Pastel Tiles inside Phone -->
                 <div class="reveal-bento-grid">
                   <div class="bento-tile tile-blush">
                     <span class="tile-tag">MUHURTHAM</span>
@@ -189,8 +248,8 @@ import { CommonModule } from '@angular/common';
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-right: calc(50% - 50vw);
-      height: calc(100vh + 1750px);
-      height: calc(100dvh + 1750px);
+      height: calc(100vh + 2600px);
+      height: calc(100dvh + 2600px);
       pointer-events: none;
     }
 
@@ -235,22 +294,98 @@ import { CommonModule } from '@angular/common';
       );
     }
 
-    /* Architectural Curved Ribbon Stage behind Phone */
-    .studio-ribbon-stage {
+    /* Beat 1: Scenic Highway Stage (Kollam -> Kozhikode) */
+    .road-journey-stage {
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
       will-change: opacity, transform;
       pointer-events: none;
+    }
 
-      .studio-ribbon-svg {
+    .road-canvas-wrap {
+      position: relative;
+      width: min(1060px, 94vw);
+      aspect-ratio: 2 / 1;
+
+      .road-journey-svg {
         width: 100%;
         height: 100%;
-        min-width: 960px;
+        overflow: visible;
+        filter: drop-shadow(0 16px 28px rgba(42, 18, 12, 0.16));
       }
+    }
+
+    .milestone-pin {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, opacity;
+
+      .pin-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: clamp(5px, 0.9vw, 8px) clamp(11px, 1.8vw, 18px);
+        border-radius: 999px;
+        background: #171211;
+        border: 1.5px solid rgba(223, 178, 93, 0.72);
+        box-shadow: 0 12px 28px rgba(24, 14, 12, 0.25);
+        white-space: nowrap;
+
+        &.dest {
+          background: linear-gradient(145deg, #2a120c, #171010);
+          border-color: #f3ce83;
+        }
+      }
+
+      .pin-kicker {
+        font-family: var(--font-sans);
+        font-size: clamp(7px, 0.9vw, 8.5px);
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        color: rgba(243, 206, 131, 0.85);
+        line-height: 1;
+        margin-bottom: 2px;
+      }
+
+      .pin-city {
+        font-family: var(--font-royal);
+        font-size: clamp(11px, 1.65vw, 17px);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #fff6e6;
+        line-height: 1.05;
+      }
+
+      .pin-stem {
+        width: 2px;
+        height: clamp(12px, 2vw, 22px);
+        background: linear-gradient(180deg, #dfb25d, rgba(223, 178, 93, 0.2));
+      }
+    }
+
+    .pin-kollam {
+      left: 11.5%;
+      top: 74.5%;
+      flex-direction: column-reverse;
+      transform: translate(-34%, 0);
+      opacity: 0;
+
+      .pin-stem {
+        background: linear-gradient(0deg, #dfb25d, rgba(223, 178, 93, 0.25));
+      }
+    }
+
+    .pin-kozhikode {
+      left: 88.5%;
+      top: 28.5%;
+      transform: translate(-72%, -100%) scale(0.75);
+      opacity: 0;
     }
 
     .ambient-date-halo {
@@ -265,7 +400,7 @@ import { CommonModule } from '@angular/common';
         rgba(228, 138, 91, 0.08) 46%,
         transparent 72%
       );
-      opacity: 0.45;
+      opacity: 0;
       transform: scale(0.92);
       will-change: transform, opacity;
     }
@@ -304,38 +439,21 @@ import { CommonModule } from '@angular/common';
         color: #dfb25d;
       }
 
+      .marquee-word.couple {
+        color: #e48a5b;
+      }
+
+      .marquee-amp {
+        font-family: var(--font-handwriting);
+        font-size: clamp(68px, 12vw, 168px);
+        color: #fae09a;
+        font-weight: 400;
+      }
+
       .marquee-sep {
         font-size: clamp(32px, 5vw, 68px);
         color: rgba(223, 178, 93, 0.65);
         transform: translateY(-0.18em);
-      }
-    }
-
-    /* Beat 3 Editorial Terracotta Backdrop Word anchored BEHIND the Phone */
-    .editorial-backdrop-word {
-      position: absolute;
-      z-index: 3;
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: clamp(18px, 3vw, 44px);
-      white-space: nowrap;
-      font-family: var(--font-royal);
-      font-size: clamp(64px, 11.5vw, 158px);
-      font-weight: 800;
-      letter-spacing: 0.07em;
-      line-height: 0.95;
-      color: #e48a5b;
-      opacity: 0;
-      will-change: transform, opacity;
-      pointer-events: none;
-      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.25);
-
-      .ed-amp {
-        font-family: var(--font-handwriting);
-        font-size: 0.92em;
-        color: #fae09a;
-        font-weight: 400;
       }
     }
 
@@ -346,7 +464,7 @@ import { CommonModule } from '@angular/common';
       width: clamp(246px, 26vw, 296px);
       aspect-ratio: 9 / 19.3;
       will-change: transform, opacity;
-      transform: translate3d(0, 90px, 0) scale(0.72);
+      transform: translate3d(0, 96px, 0) scale(0.72);
       opacity: 0;
       filter: drop-shadow(0 30px 58px rgba(0, 0, 0, 0.48))
               drop-shadow(0 10px 20px rgba(0, 0, 0, 0.28));
@@ -372,7 +490,6 @@ import { CommonModule } from '@angular/common';
         inset 0 -2px 4px rgba(0, 0, 0, 0.85);
     }
 
-    /* Precision Machined Titanium Side Hardware Buttons */
     .hw-btn {
       position: absolute;
       border-radius: 2px;
@@ -510,7 +627,6 @@ import { CommonModule } from '@angular/common';
       }
     }
 
-    /* Fine Gold Hairline Architectural Inner Border */
     .screen-inner-frame {
       position: absolute;
       inset: 9px;
@@ -520,7 +636,6 @@ import { CommonModule } from '@angular/common';
       z-index: 4;
     }
 
-    /* Tactile Diagonal Glass Reflection */
     .screen-ambient-sheen {
       position: absolute;
       inset: 0;
@@ -740,7 +855,6 @@ import { CommonModule } from '@angular/common';
         }
       }
 
-      /* 2-Column Editorial Pastel Tiles */
       .reveal-bento-grid {
         width: 100%;
         display: grid;
@@ -817,11 +931,17 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
   @ViewChild('runwayRef') private runwayRef?: ElementRef<HTMLElement>;
   @ViewChild('bgObsidianRef') private bgObsidianRef?: ElementRef<HTMLElement>;
   @ViewChild('bgTealRef') private bgTealRef?: ElementRef<HTMLElement>;
-  @ViewChild('ribbonStageRef') private ribbonStageRef?: ElementRef<HTMLElement>;
-  @ViewChild('ribbonPathRef') private ribbonPathRef?: ElementRef<SVGPathElement>;
+  @ViewChild('roadStageRef') private roadStageRef?: ElementRef<HTMLElement>;
+  @ViewChild('roadBorderRef') private roadBorderRef?: ElementRef<SVGPathElement>;
+  @ViewChild('roadAsphaltRef') private roadAsphaltRef?: ElementRef<SVGPathElement>;
+  @ViewChild('roadDashMaskRef') private roadDashMaskRef?: ElementRef<SVGPathElement>;
+  @ViewChild('kollamDotRef') private kollamDotRef?: ElementRef<SVGGElement>;
+  @ViewChild('kozhikodeDotRef') private kozhikodeDotRef?: ElementRef<SVGGElement>;
+  @ViewChild('kollamPinRef') private kollamPinRef?: ElementRef<HTMLElement>;
+  @ViewChild('kozhikodePinRef') private kozhikodePinRef?: ElementRef<HTMLElement>;
   @ViewChild('haloRef') private haloRef?: ElementRef<HTMLElement>;
-  @ViewChild('marqueeTrackRef') private marqueeTrackRef?: ElementRef<HTMLElement>;
-  @ViewChild('editorialBgRef') private editorialBgRef?: ElementRef<HTMLElement>;
+  @ViewChild('marqueeTrack1Ref') private marqueeTrack1Ref?: ElementRef<HTMLElement>;
+  @ViewChild('marqueeTrack2Ref') private marqueeTrack2Ref?: ElementRef<HTMLElement>;
   @ViewChild('phoneRigRef') private phoneRigRef?: ElementRef<HTMLElement>;
   @ViewChild('screenIntroRef') private screenIntroRef?: ElementRef<HTMLElement>;
   @ViewChild('screenRevealRef') private screenRevealRef?: ElementRef<HTMLElement>;
@@ -833,7 +953,9 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
   private inView = false;
   private vw = 1280;
-  private marqueeW = 1400;
+  private marquee1W = 1400;
+  private marquee2W = 1100;
+  private roadLen = 1040;
 
   private targetP = 0;
   private currentP = 0;
@@ -848,14 +970,15 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     if (!runway) return;
 
     this.ngZone.runOutsideAngular(() => {
-      this.measureTrack();
+      this.initRoadGeometry();
+      this.measureTracks();
 
       const updateTargets = () => {
         const rect = runway.getBoundingClientRect();
         const vh = window.innerHeight || 800;
         const maxTravel = Math.max(1, rect.height - vh);
         this.targetP = Math.max(0, Math.min(1, -rect.top / maxTravel));
-        this.targetEntryT = Math.max(0, Math.min(1, (vh * 0.92 - rect.top) / (vh * 0.72)));
+        this.targetEntryT = Math.max(0, Math.min(1, (vh * 0.90 - rect.top) / (vh * 0.72)));
       };
 
       const tick = (now: number) => {
@@ -896,7 +1019,7 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
       };
 
       const onResize = () => {
-        this.measureTrack();
+        this.measureTracks();
         scheduleTick();
       };
 
@@ -922,7 +1045,7 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
       if (typeof document !== 'undefined' && document.fonts?.ready) {
         document.fonts.ready.then(() => {
-          this.measureTrack();
+          this.measureTracks();
           scheduleTick();
         }).catch(() => {});
       }
@@ -941,12 +1064,33 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
     if (this.resizeUnlisten) this.resizeUnlisten();
   }
 
-  private measureTrack(): void {
-    this.vw = window.innerWidth || 1280;
-    const trackEl = this.marqueeTrackRef?.nativeElement;
-    if (trackEl) {
-      this.marqueeW = trackEl.offsetWidth || 1400;
+  private initRoadGeometry(): void {
+    const asphalt = this.roadAsphaltRef?.nativeElement;
+    const border = this.roadBorderRef?.nativeElement;
+    const maskPath = this.roadDashMaskRef?.nativeElement;
+    if (asphalt && typeof asphalt.getTotalLength === 'function') {
+      const len = Math.ceil(asphalt.getTotalLength()) + 4;
+      this.roadLen = len;
+      const lenStr = `${len}`;
+      asphalt.style.strokeDasharray = lenStr;
+      asphalt.style.strokeDashoffset = lenStr;
+      if (border) {
+        border.style.strokeDasharray = lenStr;
+        border.style.strokeDashoffset = lenStr;
+      }
+      if (maskPath) {
+        maskPath.style.strokeDasharray = lenStr;
+        maskPath.style.strokeDashoffset = lenStr;
+      }
     }
+  }
+
+  private measureTracks(): void {
+    this.vw = window.innerWidth || 1280;
+    const t1 = this.marqueeTrack1Ref?.nativeElement;
+    const t2 = this.marqueeTrack2Ref?.nativeElement;
+    if (t1) this.marquee1W = t1.offsetWidth || 1400;
+    if (t2) this.marquee2W = t2.offsetWidth || 1100;
   }
 
   private applyTransforms(p: number, entryT: number): void {
@@ -964,80 +1108,116 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
     const obsidianEl = this.bgObsidianRef?.nativeElement;
     const tealEl = this.bgTealRef?.nativeElement;
-    const ribbonStageEl = this.ribbonStageRef?.nativeElement;
-    const ribbonPathEl = this.ribbonPathRef?.nativeElement;
+    const roadStageEl = this.roadStageRef?.nativeElement;
+    const borderEl = this.roadBorderRef?.nativeElement;
+    const asphaltEl = this.roadAsphaltRef?.nativeElement;
+    const maskEl = this.roadDashMaskRef?.nativeElement;
+    const kollamDotEl = this.kollamDotRef?.nativeElement;
+    const kozhikodeDotEl = this.kozhikodeDotRef?.nativeElement;
+    const kollamPinEl = this.kollamPinRef?.nativeElement;
+    const kozhikodePinEl = this.kozhikodePinRef?.nativeElement;
     const phoneEl = this.phoneRigRef?.nativeElement;
-    const marqueeEl = this.marqueeTrackRef?.nativeElement;
-    const editorialBgEl = this.editorialBgRef?.nativeElement;
+    const marquee1El = this.marqueeTrack1Ref?.nativeElement;
+    const marquee2El = this.marqueeTrack2Ref?.nativeElement;
     const introEl = this.screenIntroRef?.nativeElement;
     const revealEl = this.screenRevealRef?.nativeElement;
     const haloEl = this.haloRef?.nativeElement;
 
-    // Seamless Studio Mood Crossfades:
-    // 0.00 -> 0.16: Parchment with Bold Sweeping Curved Ribbon behind Phone
-    // 0.12 -> 0.68: Velvet Obsidian Charcoal with Ivory/Gold "FOURTH • APRIL • 2027" behind Phone
-    // 0.64 -> 0.90: Deep Peacock Teal with Terracotta "AJITH & AMMU" + Bento Date Inside Phone
-    // 0.88 -> 1.00: Smoothly returns to transparent parchment into Countdown
-    const obsIn = smooth((p - 0.09) / 0.14);
-    const obsOut = smooth((p - 0.60) / 0.12);
-    const obsOp = clamp01(obsIn * (1 - obsOut));
+    // -----------------------------------------------------------------------
+    // BEAT 1 (p = 0.00 -> 0.28): Road Journey from KOLLAM to KOZHIKODE
+    // -----------------------------------------------------------------------
+    const roadDraw = smooth(p / 0.24);
+    const dashDraw = smooth((p - 0.01) / 0.23);
+    const kozhArriveT = smooth((p - 0.19) / 0.055);
+    const roadFadeOut = smooth((p - 0.29) / 0.10);
 
-    const tealIn = smooth((p - 0.62) / 0.12);
-    const tealOut = smooth((p - 0.88) / 0.10);
-    const tealOp = clamp01(tealIn * (1 - tealOut));
-
-    if (obsidianEl) {
-      obsidianEl.style.opacity = obsOp.toFixed(3);
-    }
-    if (tealEl) {
-      tealEl.style.opacity = tealOp.toFixed(3);
+    if (roadStageEl) {
+      const roadStageOp = clamp01(entryT * 1.4) * (1 - roadFadeOut);
+      roadStageEl.style.opacity = roadStageOp.toFixed(3);
+      roadStageEl.style.transform = `translate3d(0, ${(-roadFadeOut * 34).toFixed(1)}px, 0) scale(${(1 - roadFadeOut * 0.05).toFixed(4)})`;
     }
 
-    // Beat 1 Curved Ribbon behind Phone (visible on entry parchment & sweeps out cleanly as Obsidian fades in)
-    const ribbonDraw = smooth(entryT * 1.15);
-    const ribbonExit = smooth((p - 0.12) / 0.14);
-    if (ribbonStageEl) {
-      const rOp = clamp01(entryT * 1.3) * (1 - ribbonExit);
-      ribbonStageEl.style.opacity = rOp.toFixed(3);
-      ribbonStageEl.style.transform = `translate3d(${(-ribbonExit * 90).toFixed(1)}px, ${(ribbonExit * 28).toFixed(1)}px, 0)`;
-    }
-    if (ribbonPathEl) {
-      ribbonPathEl.style.strokeDashoffset = (2400 * (1 - ribbonDraw)).toFixed(0);
+    const roadOffset = (this.roadLen * (1 - roadDraw)).toFixed(1);
+    const dashOffset = (this.roadLen * (1 - dashDraw)).toFixed(1);
+    if (borderEl) borderEl.style.strokeDashoffset = roadOffset;
+    if (asphaltEl) asphaltEl.style.strokeDashoffset = roadOffset;
+    if (maskEl) maskEl.style.strokeDashoffset = dashOffset;
+
+    if (kollamDotEl) kollamDotEl.style.opacity = clamp01(entryT * 1.5).toFixed(3);
+    if (kollamPinEl) {
+      const kScale = 0.85 + 0.15 * easeOutBack(clamp01(entryT * 1.25));
+      kollamPinEl.style.opacity = clamp01(entryT * 1.5).toFixed(3);
+      kollamPinEl.style.transform = `translate(-34%, 0) scale(${kScale.toFixed(3)})`;
     }
 
-    // Phone Entry & Exit Lift Choreography
-    const popT = easeOutBack(entryT);
-    const exitLiftT = smooth((p - 0.88) / 0.12);
-    const popScale = (0.70 + 0.30 * popT) * (1 - 0.06 * exitLiftT);
-    const popY = (1 - smooth(entryT)) * 90 - exitLiftT * 58;
-    const phoneOp = clamp01(entryT * 1.45) * (1 - 0.25 * exitLiftT);
+    if (kozhikodeDotEl) kozhikodeDotEl.style.opacity = kozhArriveT.toFixed(3);
+    if (kozhikodePinEl) {
+      const zScale = 0.72 + 0.28 * easeOutBack(kozhArriveT);
+      kozhikodePinEl.style.opacity = kozhArriveT.toFixed(3);
+      kozhikodePinEl.style.transform = `translate(-72%, -100%) scale(${zScale.toFixed(3)})`;
+    }
+
+    // -----------------------------------------------------------------------
+    // BEAT 2 (p = 0.27 -> 0.37): Phone Pops Up AFTER Road Reaches Kozhikode
+    // -----------------------------------------------------------------------
+    const phoneInT = smooth((p - 0.27) / 0.10);
+    const exitLiftT = smooth((p - 0.92) / 0.08);
+    const popScale = (0.72 + 0.28 * easeOutBack(phoneInT)) * (1 - 0.06 * exitLiftT);
+    const popY = (1 - phoneInT) * 96 - exitLiftT * 58;
+    const phoneOp = clamp01(phoneInT * 1.35) * (1 - 0.25 * exitLiftT);
 
     if (phoneEl) {
       phoneEl.style.opacity = phoneOp.toFixed(3);
       phoneEl.style.transform = `translate3d(0, ${popY.toFixed(1)}px, 0) scale(${popScale.toFixed(4)})`;
     }
 
-    // Beat 2: Background "FOURTH • APRIL • 2027" travels right-to-left BEHIND the phone (p = 0.08 -> 0.70)
-    const passT = clamp01((p - 0.08) / 0.62);
-    if (marqueeEl) {
+    // -----------------------------------------------------------------------
+    // BACKDROP CROSSFADES:
+    //   Obsidian Charcoal (p = 0.30 -> 0.62) for "FOURTH • APRIL • 2027"
+    //   Deep Peacock Teal (p = 0.58 -> 0.92) for "AJITH & AMMU" + Bento Reveal
+    //   Clean fade back to parchment (p = 0.90 -> 1.00) before Countdown
+    // -----------------------------------------------------------------------
+    const obsIn = smooth((p - 0.30) / 0.10);
+    const obsOut = smooth((p - 0.56) / 0.10);
+    const obsOp = clamp01(obsIn * (1 - obsOut));
+
+    const tealIn = smooth((p - 0.56) / 0.10);
+    const tealOut = smooth((p - 0.86) / 0.08);
+    const tealOp = clamp01(tealIn * (1 - tealOut));
+
+    if (obsidianEl) obsidianEl.style.opacity = obsOp.toFixed(3);
+    if (tealEl) tealEl.style.opacity = tealOp.toFixed(3);
+
+    // -----------------------------------------------------------------------
+    // BEAT 3 (p = 0.35 -> 0.60): "FOURTH • APRIL • 2027" passes behind phone
+    // -----------------------------------------------------------------------
+    const pass1T = clamp01((p - 0.35) / 0.25);
+    if (marquee1El) {
       const startX = this.vw * 0.96;
-      const endX = -(this.marqueeW + this.vw * 0.14);
-      const x = startX + (endX - startX) * passT;
-      const visOp = passT <= 0.01 || passT >= 0.99 ? 0 : Math.min(1, passT * 14, (1 - passT) * 12);
-      marqueeEl.style.opacity = (visOp * 0.94).toFixed(3);
-      marqueeEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+      const endX = -(this.marquee1W + this.vw * 0.14);
+      const x1 = startX + (endX - startX) * pass1T;
+      const vis1 = pass1T <= 0.01 || pass1T >= 0.99 ? 0 : Math.min(1, pass1T * 14, (1 - pass1T) * 12);
+      marquee1El.style.opacity = (vis1 * 0.94).toFixed(3);
+      marquee1El.style.transform = `translate3d(${x1.toFixed(1)}px, 0, 0)`;
     }
 
-    // Beat 3: Terracotta Editorial Display "AJITH & AMMU" glides behind phone during Peacock Mood
-    const swapT = smooth((p - 0.70) / 0.13);
-    if (editorialBgEl) {
-      const edOp = swapT * (1 - exitLiftT);
-      const edX = (1 - swapT) * 120 - exitLiftT * 70;
-      editorialBgEl.style.opacity = (edOp * 0.92).toFixed(3);
-      editorialBgEl.style.transform = `translate3d(${edX.toFixed(1)}px, 0, 0)`;
+    // -----------------------------------------------------------------------
+    // BEAT 4 (p = 0.59 -> 0.82): "AJITH • & • AMMU" completely passes behind phone
+    // -----------------------------------------------------------------------
+    const pass2T = clamp01((p - 0.59) / 0.23);
+    if (marquee2El) {
+      const startX2 = this.vw * 0.96;
+      const endX2 = -(this.marquee2W + this.vw * 0.14);
+      const x2 = startX2 + (endX2 - startX2) * pass2T;
+      const vis2 = pass2T <= 0.01 || pass2T >= 0.99 ? 0 : Math.min(1, pass2T * 14, (1 - pass2T) * 12);
+      marquee2El.style.opacity = (vis2 * 0.94).toFixed(3);
+      marquee2El.style.transform = `translate3d(${x2.toFixed(1)}px, 0, 0)`;
     }
 
-    // Inside Phone Screen Transition: ZERO overlap — Intro exits before Reveal enters
+    // -----------------------------------------------------------------------
+    // BEAT 5 (p >= 0.82): ONLY AFTER "AJITH & AMMU" completely gone behind phone -> Reveal 4th April 2027 Bento!
+    // -----------------------------------------------------------------------
+    const swapT = smooth((p - 0.82) / 0.09);
     const introOutOp = clamp01(1 - swapT * 2.2);
     const revealInOp = clamp01((swapT - 0.32) / 0.68);
     if (introEl) {
@@ -1051,7 +1231,7 @@ export class SaveTheDatePhoneComponent implements AfterViewInit, OnDestroy {
 
     if (haloEl) {
       const haloScale = 0.88 + 0.18 * Math.sin(p * Math.PI) + 0.12 * swapT;
-      haloEl.style.opacity = (0.35 + 0.40 * swapT - 0.25 * exitLiftT).toFixed(3);
+      haloEl.style.opacity = (phoneOp * (0.28 + 0.44 * swapT) * (1 - exitLiftT)).toFixed(3);
       haloEl.style.transform = `scale(${haloScale.toFixed(3)})`;
     }
   }
