@@ -18,6 +18,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { INVITE_CONFIG } from '../../invite.config';
 import { CelebrationAudioService } from '../../services/celebration-audio.service';
+import { SaveTheDatePhoneComponent } from '../save-the-date-phone/save-the-date-phone.component';
 
 interface PhotoItem {
   id: number;
@@ -39,7 +40,7 @@ interface Blessing {
 @Component({
   selector: 'app-details-section',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SaveTheDatePhoneComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="luxury-details-container" aria-label="Event Details, Countdown & Gallery">
@@ -100,6 +101,9 @@ interface Blessing {
           <span class="divider-line"></span>
         </div>
       </header>
+
+      <!-- Scroll-Driven Save The Date Phone Showcase (before Countdown) -->
+      <app-save-the-date-phone />
 
       <!-- Section 2: Redesigned Royal Astrological Chronometer -->
       <div
