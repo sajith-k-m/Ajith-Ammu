@@ -9,39 +9,33 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
 import { CelebrationAudioService } from './services/celebration-audio.service';
+import { LottieVolumeIconComponent } from './components/lottie-volume-icon/lottie-volume-icon.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterOutlet],
+  imports: [CommonModule, RouterOutlet, LottieVolumeIconComponent],
   template: `
     <router-outlet />
 
-    <!-- Global Top-Left Audio Mute/Unmute Control on Invitation Page (never collides with top-right Skip button) -->
+    <!-- Global Top-Left Lottie Volume Mute/Unmute Control on Invitation Page -->
     @if (!isPhotosRoute()) {
       <button
         type="button"
         class="global-audio-mute-btn"
         [class.playing]="audioService.isPlaying()"
+        [class.is-muted]="!audioService.isPlaying()"
         (click)="audioService.toggleMute()"
         [attr.aria-label]="audioService.isPlaying() ? 'Mute background music' : 'Unmute background music'"
       >
-        @if (audioService.isPlaying()) {
-          <span class="mini-eq" aria-hidden="true">
-            <span class="eq-bar b1"></span>
-            <span class="eq-bar b2"></span>
-            <span class="eq-bar b3"></span>
-          </span>
-          <span class="mute-label">Mute</span>
-        } @else {
-          <svg viewBox="0 0 24 24" class="mute-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <span class="mute-label">{{ audioService.waitingForGesture() ? 'Unmute' : 'Muted' }}</span>
-        }
+        <app-lottie-volume-icon
+          [muted]="!audioService.isPlaying()"
+          [size]="20"
+        />
+        <span class="mute-label">
+          {{ audioService.isPlaying() ? 'Mute' : (audioService.waitingForGesture() ? 'Unmute' : 'Muted') }}
+        </span>
       </button>
     }
   `,
@@ -60,67 +54,44 @@ import { CelebrationAudioService } from './services/celebration-audio.service';
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 15px;
+      padding: 7px 14px 7px 11px;
       border-radius: 999px;
-      background: rgba(28, 12, 17, 0.84);
+      background: rgba(24, 10, 14, 0.86);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(223, 178, 93, 0.45);
+      border: 1px solid rgba(223, 178, 93, 0.42);
       color: #fbf3e6;
       font-family: var(--font-sans);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
 
       &:hover {
         transform: translateY(-1px);
         background: rgba(43, 16, 24, 0.94);
-        border-color: rgba(223, 178, 93, 0.85);
+        border-color: rgba(223, 178, 93, 0.88);
       }
 
       &.playing {
-        border-color: rgba(223, 178, 93, 0.72);
-      }
-    }
-
-    .mute-svg {
-      width: 14px;
-      height: 14px;
-      color: #dfb25d;
-    }
-
-    .mini-eq {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-
-      .eq-bar {
-        width: 2.5px;
-        height: 12px;
-        border-radius: 2px;
-        background: #dfb25d;
-        transform-origin: bottom center;
-        animation: eqPulse 0.65s ease-in-out infinite alternate;
+        border-color: rgba(223, 178, 93, 0.78);
+        box-shadow: 0 8px 26px rgba(223, 178, 93, 0.18), 0 4px 12px rgba(0, 0, 0, 0.24);
       }
 
-      .b2 { animation-delay: 0.18s; }
-      .b3 { animation-delay: 0.36s; }
-    }
-
-    @keyframes eqPulse {
-      0% { transform: scaleY(0.32); }
-      100% { transform: scaleY(1); }
+      &.is-muted {
+        background: rgba(20, 10, 13, 0.74);
+        border-color: rgba(255, 240, 220, 0.24);
+        color: rgba(251, 243, 230, 0.75);
+      }
     }
 
     @media (max-width: 600px) {
       .global-audio-mute-btn {
         top: 14px;
         left: 14px;
-        padding: 7px 12px;
+        padding: 6px 12px 6px 9px;
         font-size: 10.5px;
       }
     }

@@ -46,6 +46,9 @@
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
+            "allowedCommonJsDependencies": [
+              "lottie-web/build/player/lottie_light"
+            ],
             "inlineStyleLanguage": "scss",
             "assets": [
               {

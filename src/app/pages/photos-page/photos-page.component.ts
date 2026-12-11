@@ -13,6 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CelebrationAudioService } from '../../services/celebration-audio.service';
+import { LottieVolumeIconComponent } from '../../components/lottie-volume-icon/lottie-volume-icon.component';
 
 interface GalleryPhoto {
   id: number;
@@ -30,7 +31,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
   selector: 'app-photos-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, LottieVolumeIconComponent],
   template: `
     <div class="photos-page-shell">
       <!-- Minimal Crisp Top Bar (No expensive backdrop-filter over animated canvas) -->
@@ -63,9 +64,15 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
           <button
             type="button"
             class="topbar-mute-btn"
+            [class.playing]="audioService.isPlaying()"
+            [class.is-muted]="!audioService.isPlaying()"
             (click)="audioService.toggleMute()"
             [attr.aria-label]="audioService.isPlaying() ? 'Mute background music' : 'Unmute background music'"
           >
+            <app-lottie-volume-icon
+              [muted]="!audioService.isPlaying()"
+              [size]="16"
+            />
             <span>{{ audioService.isPlaying() ? 'Mute' : 'Unmute' }}</span>
           </button>
         </div>
@@ -367,21 +374,30 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
       }
 
       .topbar-mute-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         background: rgba(223, 178, 93, 0.14);
-        border: 1px solid rgba(223, 178, 93, 0.45);
+        border: 1px solid rgba(223, 178, 93, 0.48);
         color: #fbf3e6;
         border-radius: 999px;
-        padding: 4px 10px;
+        padding: 4px 10px 4px 8px;
         font-size: 10.5px;
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         cursor: pointer;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 
         &:hover {
           background: rgba(223, 178, 93, 0.28);
           border-color: rgba(223, 178, 93, 0.85);
+        }
+
+        &.is-muted {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: rgba(255, 240, 220, 0.2);
+          color: rgba(251, 243, 230, 0.72);
         }
       }
     }
