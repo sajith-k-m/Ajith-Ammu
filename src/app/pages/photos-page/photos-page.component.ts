@@ -25,8 +25,6 @@ interface GalleryPhoto {
   customImgUrl?: string;
 }
 
-type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
-
 @Component({
   selector: 'app-photos-page',
   standalone: true,
@@ -34,7 +32,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
   imports: [CommonModule, RouterLink, LottieVolumeIconComponent],
   template: `
     <div class="photos-page-shell">
-      <!-- Minimal Crisp Top Bar (No expensive backdrop-filter over animated canvas) -->
+      <!-- Minimal Crisp Top Bar -->
       <header class="lens-topbar">
         <a routerLink="/" class="back-invite-btn">
           <span class="back-arrow">&larr;</span>
@@ -78,15 +76,10 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
         </div>
       </header>
 
-      <!-- Fixed Cinema Lens Stage (kept mounted to guarantee instant synchronous canvas draw) -->
-      <div
-        class="cinema-fixed-overlay"
-        [class.fading-out]="phase() === 'revealing'"
-        [class.is-hidden]="phase() === 'gallery'"
-        [style.pointer-events]="phase() === 'scroll' ? 'none' : 'auto'"
-        aria-hidden="true"
-      >
-          <!-- Full-Viewport Retina Canvas: 100% stutter-free 8-blade iris, calibrated dial, zoom & blackout -->
+      <!-- Reversible Sticky Camera Lens Runway (Scroll forward auto-completes; scrolling backward reverses smoothly through the lens) -->
+      <section #lensRunway class="lens-cinema-runway" aria-label="Camera Lens Scroll Experience">
+        <div #lensStickyStage class="lens-sticky-stage">
+          <!-- Full-Viewport Retina Canvas -->
           <canvas #lensCanvas class="lens-retina-canvas"></canvas>
 
           <!-- Editorial Framing Overlay -->
@@ -99,7 +92,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
               <p class="media-subcopy">
                 Every glance held a promise, every moment framed in 35mm glass.
                 Scroll smoothly to stop down the shutter and zoom into the lens &mdash;
-                once aligned, it pulls you straight inside.
+                and scroll back up anytime to travel back out.
               </p>
 
               <div class="scroll-cue-row">
@@ -124,24 +117,12 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
               </ul>
             </div>
           </div>
+        </div>
+      </section>
 
-          <!-- Pure Black Curtain overlay for smooth gallery cross-fade -->
-          <div
-            #pureBlackVeil
-            class="pure-black-veil"
-            [class.visible]="phase() === 'revealing'"
-          ></div>
-      </div>
-
-      <!-- Scroll Trigger Runway (active only during initial scroll-control phase) -->
-      @if (phase() === 'scroll' || phase() === 'auto-zoom') {
-        <div #scrollTriggerTrack class="lens-scroll-trigger-track" aria-hidden="true"></div>
-      }
-
-      <!-- Darkroom Exhibition Gallery (Revealed immediately after smooth blackout) -->
+      <!-- Darkroom Exhibition Gallery (Starts directly behind sticky blackout fade-out at y = 1000px) -->
       <section
         class="darkroom-gallery-stage"
-        [class.ready]="phase() === 'gallery' || phase() === 'revealing'"
         aria-label="Curated Wedding Photo Gallery"
       >
         <div class="darkroom-container">
@@ -149,7 +130,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
             <span class="gallery-eyebrow">AJITH &amp; AMMU GALLERY</span>
             <h2 class="gallery-title">Our Story in Frames</h2>
             <p class="gallery-sub">
-              Tap any photograph frame below to inspect or preview your own cherished photographs.
+              Tap any photograph frame below to inspect or preview your own cherished photographs &mdash; or scroll back up to reverse out through the lens.
             </p>
           </div>
 
@@ -197,7 +178,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
 
           <div class="darkroom-footer-actions">
             <button type="button" class="replay-lens-btn" (click)="replayLensIntro()">
-              <span>&uarr; Replay Camera Lens Intro</span>
+              <span>&uarr; Scroll Back to Lens</span>
             </button>
             <a routerLink="/" class="return-home-btn">
               <span>&larr; Return to Wedding Invitation</span>
@@ -265,7 +246,7 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
       overflow-x: clip;
     }
 
-    /* Crisp Translucent Topbar (zero backdrop-filter overhead during 60fps canvas animation) */
+    /* Crisp Translucent Topbar */
     .lens-topbar {
       position: fixed;
       top: 16px;
@@ -411,30 +392,30 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
       }
     }
 
-    /* Fixed Cinema Stage Overlay */
-    .cinema-fixed-overlay {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
+    /* Sticky Runway: total travel = 1000px */
+    .lens-cinema-runway {
+      position: relative;
+      width: 100%;
+      height: calc(100vh + 1000px);
+      height: calc(100dvh + 1000px);
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .lens-sticky-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
       height: 100vh;
       height: 100dvh;
       background: #120e0d;
-      z-index: 60;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 1;
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-
-      &.fading-out {
-        opacity: 0;
-        pointer-events: none !important;
-      }
-
-      &.is-hidden {
-        display: none;
-      }
+      will-change: opacity;
+      pointer-events: none;
     }
 
     .lens-retina-canvas {
@@ -596,35 +577,16 @@ type LensPhase = 'scroll' | 'auto-zoom' | 'revealing' | 'gallery';
       }
     }
 
-    .pure-black-veil {
-      position: absolute;
-      inset: 0;
-      background: #040304;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 15;
-
-      &.visible {
-        opacity: 1;
-      }
-    }
-
-    /* Compact scroll trigger track: ~500px scroll engages auto-zoom takeover */
-    .lens-scroll-trigger-track {
-      position: relative;
-      width: 100%;
-      height: calc(100vh + 520px);
-      pointer-events: none;
-    }
-
-    /* Darkroom Photo Gallery Stage */
+    /* Darkroom Photo Gallery Stage: overlaps 100vh behind sticky lens so y = 1000px aligns its top cleanly at viewport top */
     .darkroom-gallery-stage {
       position: relative;
       width: 100%;
       min-height: 100vh;
+      margin-top: -100vh;
+      margin-top: -100dvh;
       background: radial-gradient(ellipse 80% 55% at 50% 10%, #1c0f13 0%, #0d0709 62%, #070405 100%);
       padding: 112px 24px 110px;
-      z-index: 10;
+      z-index: 15;
     }
 
     .darkroom-container {
@@ -982,6 +944,8 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   readonly audioService = inject(CelebrationAudioService);
 
+  @ViewChild('lensRunway') private runwayRef?: ElementRef<HTMLElement>;
+  @ViewChild('lensStickyStage') private stickyStageRef?: ElementRef<HTMLElement>;
   @ViewChild('lensCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('lensAnchor') private anchorRef?: ElementRef<HTMLElement>;
   @ViewChild('leftEditorial') private leftColRef?: ElementRef<HTMLElement>;
@@ -989,8 +953,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('hudFocal') private hudFocalRef?: ElementRef<HTMLElement>;
   @ViewChild('hudAperture') private hudApertureRef?: ElementRef<HTMLElement>;
   @ViewChild('hudIntensityFill') private hudIntensityFillRef?: ElementRef<HTMLElement>;
-
-  readonly phase = signal<LensPhase>('scroll');
 
   readonly photos = signal<GalleryPhoto[]>([
     { id: 1, title: 'The Groom & Bride', subtitle: 'Ajith & Ammu • Eternal Promise', chapter: 'Chapter I', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
@@ -1007,7 +969,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private scrollUnlisten: (() => void) | null = null;
   private wheelUnlisten: (() => void) | null = null;
   private resizeUnlisten: (() => void) | null = null;
-  private revealTimerId: number | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
   private ctx: CanvasRenderingContext2D | null = null;
@@ -1018,11 +979,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private anchorCy = 400;
   private baseRadius = 180;
 
-  // Normalized total progress:
-  // 0.00 -> 0.42: Scroll & scroll-intensity controlled stop-down + zoom build-up
-  // 0.42 -> 1.00: Automatic cinema zoom-in -> smooth pure blackout -> reveal photos!
-  private readonly AUTO_TRIGGER_P = 0.42;
-  private readonly SCROLL_TRIGGER_DISTANCE = 440; // px scrolled before auto-takeover kicks in
+  // Runway scroll travel distance in pixels
+  private readonly TOTAL_TRAVEL = 1000;
+  private readonly AUTO_THRESHOLD_P = 0.40; // ~400px down triggers smooth auto-completion
 
   private currentP = 0;
   private targetScrollP = 0;
@@ -1031,8 +990,14 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private signedVelocity = 0;
   private lastScrollY = 0;
   private lastTime = 0;
+
+  // Auto-zoom forward state: triggers only when crossing downward; completely reversible on scroll back!
+  private autoArmed = true;
+  private isAutoAnimating = false;
   private autoStartTime = 0;
-  private autoStartP = 0.42;
+  private autoStartP = 0.40;
+  private ignoreNextScrollSync = false;
+
   private lastHudFocal = '';
   private lastHudFstop = '';
   private needsRender = true;
@@ -1064,16 +1029,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   replayLensIntro(): void {
     if (typeof window === 'undefined') return;
-    this.teardownListeners();
-    this.currentP = 0;
-    this.targetScrollP = 0;
-    this.targetIntensity = 0;
-    this.smoothedIntensity = 0;
-    this.signedVelocity = 0;
-    this.lastScrollY = 0;
-    this.phase.set('scroll');
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    requestAnimationFrame(() => this.initLensEngine());
+    this.autoArmed = true;
+    this.isAutoAnimating = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   openLightbox(photo: GalleryPhoto): void {
@@ -1124,26 +1082,10 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-    if (this.revealTimerId !== null) {
-      clearTimeout(this.revealTimerId);
-      this.revealTimerId = null;
-    }
-    if (this.scrollUnlisten) {
-      this.scrollUnlisten();
-      this.scrollUnlisten = null;
-    }
-    if (this.wheelUnlisten) {
-      this.wheelUnlisten();
-      this.wheelUnlisten = null;
-    }
-    if (this.resizeUnlisten) {
-      this.resizeUnlisten();
-      this.resizeUnlisten = null;
-    }
-    if (this.resizeObserver) {
-      this.resizeObserver.disconnect();
-      this.resizeObserver = null;
-    }
+    if (this.scrollUnlisten) this.scrollUnlisten();
+    if (this.wheelUnlisten) this.wheelUnlisten();
+    if (this.resizeUnlisten) this.resizeUnlisten();
+    if (this.resizeObserver) this.resizeObserver.disconnect();
   }
 
   private initLensEngine(): void {
@@ -1154,18 +1096,15 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReduced) {
-      this.phase.set('gallery');
-      return;
-    }
-
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.measureCanvas();
 
-    // Draw initial frame synchronously so lens never blinks or half-renders on page entry
-    this.drawAndSyncUI(0, 0);
+    if (prefersReduced) {
+      this.drawAndSyncUI(1, 0);
+      return;
+    }
 
-    // Ensure accurate geometry right after layout/fonts settle
+    this.drawAndSyncUI(0, 0);
     requestAnimationFrame(() => {
       this.measureCanvas();
       this.drawAndSyncUI(this.currentP, this.smoothedIntensity);
@@ -1186,10 +1125,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         const dtMs = Math.min(34, Math.max(8, now - this.lastTime));
         this.lastTime = now;
 
-        const currentPhase = this.phase();
-        if (currentPhase === 'revealing' || currentPhase === 'gallery') return;
-
-        // Smooth asymmetric scroll intensity spring
         const attack = this.targetIntensity > this.smoothedIntensity ? 0.3 : 0.085;
         this.smoothedIntensity += (this.targetIntensity - this.smoothedIntensity) * attack;
         this.targetIntensity *= Math.pow(0.84, dtMs / 16);
@@ -1197,71 +1132,82 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.smoothedIntensity < 0.002) this.smoothedIntensity = 0;
         if (Math.abs(this.signedVelocity) < 0.02) this.signedVelocity = 0;
 
-        if (currentPhase === 'scroll') {
-          // Exponential frame-rate-independent lerp toward scroll target
-          const lerpAlpha = 1 - Math.pow(1 - 0.18, dtMs / 16);
-          const diff = this.targetScrollP - this.currentP;
-          this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
-
-          // Trigger automatic cinema zoom-in -> blackout finale once threshold zoom reached!
-          if (this.currentP >= this.AUTO_TRIGGER_P - 0.015) {
-            this.autoStartTime = now;
-            this.autoStartP = this.currentP;
-            this.ngZone.run(() => this.phase.set('auto-zoom'));
-            this.needsRender = true;
-          }
-        } else if (currentPhase === 'auto-zoom') {
-          // 1.18s silky time-driven exponential dive straight into center + blackout
+        if (this.isAutoAnimating) {
+          // 1.3s butter-smooth forward auto-zoom -> pure blackout -> gallery reveal
           const elapsed = now - this.autoStartTime;
-          const autoT = Math.min(1, elapsed / 1180);
-          // Smooth quintic acceleration into the lens
-          const eased = autoT < 0.5
-            ? 4 * autoT * autoT * autoT
-            : 1 - Math.pow(-2 * autoT + 2, 3) / 2;
+          const t = Math.min(1, elapsed / 1320);
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
           this.currentP = this.autoStartP + (1 - this.autoStartP) * eased;
-          this.smoothedIntensity = Math.max(this.smoothedIntensity, Math.sin(autoT * Math.PI) * 0.72);
+          this.smoothedIntensity = Math.max(this.smoothedIntensity, Math.sin(t * Math.PI) * 0.7);
 
-          if (autoT >= 1) {
-            this.drawAndSyncUI(1, 0);
-            // Smooth pure black beat -> cross-fade directly into photos at y=0
-            this.revealTimerId = window.setTimeout(() => {
-              this.ngZone.run(() => {
-                this.phase.set('revealing');
-                window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-                this.revealTimerId = window.setTimeout(() => {
-                  this.phase.set('gallery');
-                }, 620);
-              });
-            }, 130);
-            return;
+          if (t >= 1) {
+            this.isAutoAnimating = false;
+            this.currentP = 1;
+            this.targetScrollP = 1;
+            // Sync scrollY cleanly to gallery start (1000px) so scrolling back UP immediately reverses out!
+            if (window.scrollY < this.TOTAL_TRAVEL) {
+              this.ignoreNextScrollSync = true;
+              window.scrollTo({ top: this.TOTAL_TRAVEL, behavior: 'instant' as ScrollBehavior });
+              this.lastScrollY = this.TOTAL_TRAVEL;
+            }
           }
+        } else {
+          const lerpAlpha = 1 - Math.pow(1 - 0.19, dtMs / 16);
+          const diff = this.targetScrollP - this.currentP;
+          this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
         }
 
         this.drawAndSyncUI(this.currentP, this.smoothedIntensity);
 
-        const activeAuto = this.phase() === 'auto-zoom';
-        const unsettledScroll =
+        const unsettled =
+          this.isAutoAnimating ||
           Math.abs(this.targetScrollP - this.currentP) > 0.0004 ||
           this.smoothedIntensity > 0.003 ||
           this.targetIntensity > 0.003 ||
           this.needsRender;
         this.needsRender = false;
 
-        if (activeAuto || unsettledScroll) {
+        if (unsettled) {
           this.rafId = requestAnimationFrame(tick);
         }
       };
 
       const onScroll = () => {
-        if (this.phase() !== 'scroll') return;
+        if (this.ignoreNextScrollSync) {
+          this.ignoreNextScrollSync = false;
+          return;
+        }
+
         const now = performance.now();
         const y = window.scrollY;
         const dt = Math.max(8, now - this.lastTime);
         const dy = y - this.lastScrollY;
         const vel = dy / dt;
 
-        this.targetScrollP = Math.min(this.AUTO_TRIGGER_P, Math.max(0, y / this.SCROLL_TRIGGER_DISTANCE) * this.AUTO_TRIGGER_P);
+        // If user scrolls sharply upward during auto-zoom, smoothly cancel auto-zoom and hand back control
+        if (this.isAutoAnimating && dy < -18) {
+          this.isAutoAnimating = false;
+          this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
+        }
+
+        if (!this.isAutoAnimating) {
+          this.targetScrollP = Math.max(0, Math.min(1, y / this.TOTAL_TRAVEL));
+
+          // Re-arm auto-zoom whenever user scrolls back into the early lens opening zone
+          if (this.targetScrollP < 0.28) {
+            this.autoArmed = true;
+          }
+
+          // Trigger forward auto-zoom ONLY when scrolling downward past threshold while armed
+          if (this.autoArmed && dy > 0 && this.targetScrollP >= this.AUTO_THRESHOLD_P) {
+            this.autoArmed = false;
+            this.isAutoAnimating = true;
+            this.autoStartTime = now;
+            this.autoStartP = this.currentP;
+          }
+        }
+
         this.targetIntensity = Math.max(this.targetIntensity, Math.min(1.5, Math.abs(vel) * 1.15));
         this.signedVelocity = Math.max(-28, Math.min(28, vel * 14));
 
@@ -1270,10 +1216,11 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       };
 
       const onWheel = (e: WheelEvent) => {
-        if (this.phase() !== 'scroll') return;
-        const burst = Math.min(1.4, Math.abs(e.deltaY) / 130);
-        this.targetIntensity = Math.max(this.targetIntensity, burst);
-        ensureLoop();
+        if (window.scrollY <= this.TOTAL_TRAVEL + 60) {
+          const burst = Math.min(1.4, Math.abs(e.deltaY) / 130);
+          this.targetIntensity = Math.max(this.targetIntensity, burst);
+          ensureLoop();
+        }
       };
 
       const onResize = () => {
@@ -1337,8 +1284,17 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       return t * t * t;
     };
 
-    // 1. Fade editorial side copy cleanly away as zoom builds
-    const textFadeT = easeInOut((p - 0.16) / 0.24);
+    // Fade entire sticky stage smoothly between p = 0.88 -> 1.00 right into/out of gallery!
+    const stageFadeOut = easeInOut((p - 0.88) / 0.12);
+    const stageEl = this.stickyStageRef?.nativeElement;
+    if (stageEl) {
+      const op = 1 - stageFadeOut;
+      stageEl.style.opacity = op.toFixed(3);
+      stageEl.style.visibility = op <= 0.005 ? 'hidden' : 'visible';
+    }
+
+    // 1. Editorial columns part & fade as zoom builds (p = 0.14 -> 0.38)
+    const textFadeT = easeInOut((p - 0.14) / 0.24);
     const leftEl = this.leftColRef?.nativeElement;
     const rightEl = this.rightColRef?.nativeElement;
     if (leftEl) {
@@ -1350,30 +1306,29 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       rightEl.style.transform = `translate3d(${(textFadeT * 75).toFixed(1)}px, 0, 0)`;
     }
 
-    // 2. Lens parameters
-    // 0 -> 0.42: Scroll-driven iris stop-down (76 -> 16) + gentle zoom build (1x -> 2.4x)
-    // 0.42 -> 1.0: Exponential dive (2.4x -> 17x) + pure blackout
-    const zoomRaw = clamp01((p - 0.18) / 0.68);
-    const zoomExp = Math.pow(17.5, zoomRaw * 0.72 + easeInCubic(zoomRaw) * 0.28);
-    const zoomScale = zoomExp * (1 + intensity * 0.12 * (0.25 + zoomRaw));
+    // 2. Skip expensive canvas redraw while stage is completely faded out over gallery
+    if (stageFadeOut < 0.995) {
+      const zoomRaw = clamp01((p - 0.16) / 0.62);
+      const zoomExp = Math.pow(17.5, zoomRaw * 0.72 + easeInCubic(zoomRaw) * 0.28);
+      const zoomScale = zoomExp * (1 + intensity * 0.12 * (0.25 + zoomRaw));
 
-    const stopDownT = easeInOut(p / 0.34);
-    const diveOpenT = easeInOut((p - 0.46) / 0.34);
-    const holeFrac = Math.max(0.08, 0.48 - stopDownT * 0.36 + diveOpenT * 0.18 - intensity * 0.03);
-    const spinRad = p * 1.15 - this.signedVelocity * 0.012;
-    const dialAngleRad = -(p * 3.1) - this.signedVelocity * 0.016;
+      const stopDownT = easeInOut(p / 0.34);
+      const diveOpenT = easeInOut((p - 0.44) / 0.34);
+      const holeFrac = Math.max(0.08, 0.48 - stopDownT * 0.36 + diveOpenT * 0.18 - intensity * 0.03);
+      const spinRad = p * 1.15 - this.signedVelocity * 0.012;
+      const dialAngleRad = -(p * 3.1) - this.signedVelocity * 0.016;
 
-    // Smoothly center lens coordinates during mobile zoom-in so dive aims at screen center
-    const centerShiftT = easeInOut((p - 0.20) / 0.28);
-    const cx = this.anchorCx + (this.vw / 2 - this.anchorCx) * centerShiftT;
-    const cy = this.anchorCy + (this.vh / 2 - this.anchorCy) * centerShiftT;
+      const centerShiftT = easeInOut((p - 0.18) / 0.26);
+      const cx = this.anchorCx + (this.vw / 2 - this.anchorCx) * centerShiftT;
+      const cy = this.anchorCy + (this.vh / 2 - this.anchorCy) * centerShiftT;
 
-    // Pure smooth blackout near zoom finale (no overlay text)
-    const blackoutAlpha = easeInOut((p - 0.72) / 0.22);
+      // Pure blackout hits 1.0 across p = 0.66 -> 0.86 (before stageFadeOut lifts at 0.88)
+      const blackoutAlpha = easeInOut((p - 0.66) / 0.20);
 
-    this.renderLensCanvas(cx, cy, zoomScale, dialAngleRad, holeFrac, spinRad, intensity, zoomRaw, blackoutAlpha);
+      this.renderLensCanvas(cx, cy, zoomScale, dialAngleRad, holeFrac, spinRad, intensity, zoomRaw, blackoutAlpha);
+    }
 
-    // 3. Telemetry HUD (direct DOM text updates only when discrete step changes)
+    // 3. Telemetry HUD updates
     const focalList = [35, 50, 85, 135, 200];
     const focalStr = `${focalList[Math.min(focalList.length - 1, Math.floor(p * focalList.length))]}MM`;
     if (focalStr !== this.lastHudFocal && this.hudFocalRef?.nativeElement) {
@@ -1412,7 +1367,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     const h = this.vh;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // Studio background + warm crimson-amber lens glow reacting to scroll intensity
     ctx.fillStyle = '#120e0d';
     ctx.fillRect(0, 0, w, h);
 
@@ -1430,7 +1384,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Subtle intensity halo ring outside housing
     if (intensity > 0.05 && zoomRaw < 0.75) {
       ctx.save();
       ctx.beginPath();
@@ -1442,7 +1395,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.restore();
     }
 
-    // Outer metallic barrel ring
     if (R < Math.max(w, h) * 1.9) {
       const barrelGrad = ctx.createLinearGradient(-R, -R, R, R);
       barrelGrad.addColorStop(0, '#26211d');
@@ -1457,7 +1409,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.lineWidth = Math.max(1.2, 1.5 * Math.min(zoomScale, 2.5));
       ctx.stroke();
 
-      // Rotating calibrated tick ring & focal numerals
       ctx.save();
       ctx.rotate(dialAngleRad);
 
@@ -1488,7 +1439,6 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.restore();
     }
 
-    // Optical glass interior cavity + clipped 8 tangent shutter blades
     ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, glassR, 0, Math.PI * 2);
@@ -1549,18 +1499,16 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.stroke();
     }
 
-    ctx.restore(); // end glass clip
+    ctx.restore();
 
-    // Inner brass bezel ring
     ctx.beginPath();
     ctx.arc(0, 0, glassR, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(223, 178, 93, 0.34)';
     ctx.lineWidth = Math.max(1.2, 1.5 * Math.min(zoomScale, 2.5));
     ctx.stroke();
 
-    ctx.restore(); // end translate(cx, cy)
+    ctx.restore();
 
-    // Smooth pure cinema blackout (zero text)
     if (blackoutAlpha > 0.002) {
       ctx.fillStyle = `rgba(4, 3, 4, ${blackoutAlpha.toFixed(3)})`;
       ctx.fillRect(0, 0, w, h);
