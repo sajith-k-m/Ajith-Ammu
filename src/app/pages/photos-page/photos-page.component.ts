@@ -1778,7 +1778,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const topbarEl = this.topbarRef?.nativeElement;
     if (topbarEl) {
-      topbarEl.classList.toggle('cream-mode', creamP >= 0.86);
+      topbarEl.classList.toggle('cream-mode', creamP >= 0.68);
     }
   }
 
