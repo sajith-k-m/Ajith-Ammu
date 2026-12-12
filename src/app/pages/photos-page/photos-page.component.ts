@@ -135,13 +135,17 @@ interface GalleryPhoto {
         </div>
       </div>
 
-      <!-- 3. Monument-Style Rising Faceted Cream Polygon Sheet (#efe6d8) -->
-      <div #creamPolygonCurtain class="cream-polygon-curtain" aria-hidden="true"></div>
+      <!-- 3. Pure-GPU Rising Curved Cream Sheet (#efe6d8) — Zero clip-path rasterization -->
+      <div #creamPolygonCurtain class="cream-curtain-sheet" aria-hidden="true">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none" class="cream-curtain-arc">
+          <path d="M0,110 C420,8 1020,8 1440,110 L1440,112 L0,112 Z" fill="#efe6d8" />
+        </svg>
+      </div>
 
       <!-- Spacer allowing clean black-statement pause before cream cards glide up into view -->
       <div class="obsidian-runway-spacer" aria-hidden="true"></div>
 
-      <!-- 4. Editorial Cream Photo Gallery (clipped cleanly to the advancing cream polygon edge!) -->
+      <!-- 4. Editorial Cream Photo Gallery (100% GPU opacity + transform entrance, zero clip-path!) -->
       <section
         #creamGalleryStage
         class="cream-gallery-stage"
@@ -762,39 +766,53 @@ interface GalleryPhoto {
       }
     }
 
-    /* 3. Monument-Style Rising Faceted Cream Polygon Sheet */
-    .cream-polygon-curtain {
+    /* 3. Pure-GPU Rising Curved Cream Curtain Sheet (zero clip-path!) */
+    .cream-curtain-sheet {
       position: fixed;
       inset: 0;
       width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      height: 112vh;
+      height: 112dvh;
       background: #efe6d8;
       z-index: 20;
       pointer-events: none;
       visibility: hidden;
-      will-change: clip-path;
-      clip-path: polygon(0% 102%, 24% 102%, 56% 102%, 82% 102%, 100% 102%, 100% 102%, 0% 102%);
+      transform: translate3d(0, 114%, 0);
+      will-change: transform;
+
+      .cream-curtain-arc {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(100% - 2px);
+        width: 100%;
+        height: clamp(54px, 9vw, 110px);
+        display: block;
+      }
     }
 
-    /* Sits cleanly right below lens completion so obsidian black shows at y = 1000 before faceted cream sweeps up */
+    /* Sits cleanly right below lens completion so obsidian black shows at y = 1000 before cream sweeps up */
     .obsidian-runway-spacer {
       width: 100%;
-      height: 540px;
+      height: 410px;
       margin-top: -100vh;
       margin-top: -100dvh;
       pointer-events: none;
     }
 
-    /* 4. Editorial Cream Photo Gallery Stage */
+    /* 4. Editorial Cream Photo Gallery Stage (pure GPU opacity + translate3d) */
     .cream-gallery-stage {
       position: relative;
       width: 100%;
       min-height: 100vh;
-      padding: clamp(104px, 12vh, 136px) clamp(20px, 5vw, 56px) 110px;
+      padding: clamp(114px, 13.5vh, 144px) clamp(20px, 5vw, 56px) 110px;
+      background: #efe6d8;
       z-index: 25;
       color: #14110f;
-      will-change: clip-path;
+      opacity: 0;
+      transform: translate3d(0, 36px, 0);
+      will-change: transform, opacity;
+      contain: layout style;
     }
 
     .cream-gallery-container {
@@ -1278,9 +1296,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   // Runway scroll travel distances in pixels
   private readonly TOTAL_TRAVEL = 1000;
   private readonly AUTO_THRESHOLD_P = 0.36; // ~360px down triggers smooth auto-completion
-  private readonly CREAM_START_Y = 1020;
-  private readonly CREAM_END_Y = 1580;
-  private readonly CREAM_FWD_THRESHOLD = 0.24; // ~1155px auto-completes full cream gallery
+  private readonly CREAM_START_Y = 1010;
+  private readonly CREAM_END_Y = 1410;
+  private readonly CREAM_FWD_THRESHOLD = 0.22; // ~1098px smoothly completes cream gallery
   private readonly CREAM_REV_THRESHOLD = 0.78; // scrolling back up reverses cleanly to black
 
   private currentP = 0;
@@ -1473,9 +1491,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
         }
 
-        // Cream polygon threshold auto-completion (never gets stuck half-split!)
+        // Cream curtain threshold auto-completion (crisp 460ms GPU wipe)
         if (this.creamAutoDir !== 'none') {
-          const dur = this.creamAutoDir === 'forward' ? 680 : 620;
+          const dur = this.creamAutoDir === 'forward' ? 460 : 440;
           const elapsed = now - this.creamAutoStartTime;
           const t = Math.min(1, elapsed / dur);
           const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1507,10 +1525,10 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
             }
           }
         } else {
-          const creamAlpha = 1 - Math.pow(1 - 0.18, dtMs / 16);
+          const creamAlpha = 1 - Math.pow(1 - 0.24, dtMs / 16);
           const creamDiff = this.targetCreamP - this.currentCreamP;
           this.currentCreamP =
-            Math.abs(creamDiff) < 0.0003 ? this.targetCreamP : this.currentCreamP + creamDiff * creamAlpha;
+            Math.abs(creamDiff) < 0.0005 ? this.targetCreamP : this.currentCreamP + creamDiff * creamAlpha;
         }
 
         this.drawAndSyncUI(this.currentP, this.smoothedIntensity, this.currentCreamP);
@@ -1588,10 +1606,10 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
             Math.min(1, (y - this.CREAM_START_Y) / (this.CREAM_END_Y - this.CREAM_START_Y))
           );
 
-          // Cancel ongoing auto-direction if user sharply reverses mid-flight
-          if (this.creamAutoDir === 'forward' && dy < -20) {
+          // Cancel ongoing auto-direction only on deliberate reversal (avoids touch bounce stalling)
+          if (this.creamAutoDir === 'forward' && dy < -48) {
             this.creamAutoDir = 'none';
-          } else if (this.creamAutoDir === 'reverse' && dy > 20) {
+          } else if (this.creamAutoDir === 'reverse' && dy > 48) {
             this.creamAutoDir = 'none';
           }
 
@@ -1661,7 +1679,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.vw = window.innerWidth || 1280;
     this.vh = window.innerHeight || 800;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.vw < 768 ? 1.5 : 2);
 
     canvas.width = Math.round(this.vw * this.dpr);
     canvas.height = Math.round(this.vh * this.dpr);
@@ -1770,78 +1788,43 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     const curtainEl = this.creamCurtainRef?.nativeElement;
     const galleryEl = this.creamGalleryRef?.nativeElement;
 
+    const easeInOut = (v: number) => {
+      const t = Math.max(0, Math.min(1, v));
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    const curtainT = easeInOut(creamP);
+
     // Show obsidian backdrop behind the lens fadeout (lensP > 0.72) until cream covers 100%
     if (obsidianEl) {
-      const visible = lensP > 0.72 && creamP < 0.996;
+      const visible = lensP > 0.72 && creamP < 0.992;
       const fadeIn = Math.max(0, Math.min(1, (lensP - 0.72) / 0.24));
       obsidianEl.style.visibility = visible ? 'visible' : 'hidden';
-      obsidianEl.style.opacity = fadeIn.toFixed(3);
+      obsidianEl.style.opacity = (fadeIn * (1 - curtainT * 0.15)).toFixed(3);
     }
 
     if (typeEl) {
-      const liftY = (-creamP * 56).toFixed(1);
+      const liftY = (-curtainT * 52).toFixed(1);
       typeEl.style.transform = `translate3d(0, ${liftY}px, 0)`;
-      typeEl.style.opacity = (1 - creamP * 0.38).toFixed(3);
+      typeEl.style.opacity = (1 - curtainT * 0.45).toFixed(3);
     }
 
-    // 5 Monument-inspired faceted polygon keyframes sampled along creamP (0 -> 1)
-    const keys: Array<{ t: number; pts: Array<[number, number]> }> = [
-      { t: 0.0, pts: [[0, 104], [24, 104], [56, 104], [82, 104], [100, 104]] },
-      { t: 0.22, pts: [[0, 68], [22, 74], [48, 89], [74, 96], [100, 101]] },
-      { t: 0.52, pts: [[0, 34], [25, 22], [62, 44], [86, 65], [100, 82]] },
-      { t: 0.80, pts: [[0, 11], [26, 3], [70, 18], [90, 38], [100, 56]] },
-      { t: 1.0, pts: [[0, -2], [26, -2], [70, -2], [90, -2], [100, -2]] }
-    ];
-
-    let k0 = keys[0];
-    let k1 = keys[keys.length - 1];
-    for (let i = 0; i < keys.length - 1; i++) {
-      if (creamP >= keys[i].t && creamP <= keys[i + 1].t) {
-        k0 = keys[i];
-        k1 = keys[i + 1];
-        break;
-      }
-    }
-
-    const span = Math.max(0.0001, k1.t - k0.t);
-    const localT = Math.max(0, Math.min(1, (creamP - k0.t) / span));
-    const smoothT = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2;
-
-    const topVertices: Array<[number, number]> = k0.pts.map((pt, idx) => [
-      pt[0] + (k1.pts[idx][0] - pt[0]) * smoothT,
-      pt[1] + (k1.pts[idx][1] - pt[1]) * smoothT
-    ]);
-
+    // Pure-GPU translate3d sweep from +114% (below fold) to -6% (cleanly clears topbar arc!)
     if (curtainEl) {
-      curtainEl.style.visibility = creamP > 0.001 ? 'visible' : 'hidden';
-      const polyStr = [
-        ...topVertices.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`),
-        '100% 104%',
-        '0% 104%'
-      ].join(', ');
-      curtainEl.style.clipPath = `polygon(${polyStr})`;
+      const activeCurtain = creamP > 0.001 && creamP < 0.992;
+      curtainEl.style.visibility = activeCurtain ? 'visible' : 'hidden';
+      if (activeCurtain) {
+        const yPct = 114 - curtainT * 120;
+        curtainEl.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`;
+      }
     }
 
+    // Pure-GPU gallery entrance (no clip-path, no forced reflow)
     if (galleryEl) {
-      galleryEl.style.pointerEvents = creamP > 0.35 ? 'auto' : 'none';
-      if (creamP >= 0.996) {
-        galleryEl.style.clipPath = 'none';
-        galleryEl.style.background = '#efe6d8';
-      } else {
-        const rect = galleryEl.getBoundingClientRect();
-        const vh = this.vh || window.innerHeight || 800;
-        const bottomPx = Math.max(vh + 40, rect.height + 40);
-        const clippedPts = [
-          ...topVertices.map(([x, y]) => {
-            const localY = (y / 100) * vh - rect.top;
-            return `${x.toFixed(2)}% ${localY.toFixed(1)}px`;
-          }),
-          `100% ${bottomPx.toFixed(1)}px`,
-          `0% ${bottomPx.toFixed(1)}px`
-        ].join(', ');
-        galleryEl.style.background = 'transparent';
-        galleryEl.style.clipPath = `polygon(${clippedPts})`;
-      }
+      const galT = easeInOut((creamP - 0.36) / 0.64);
+      galleryEl.style.pointerEvents = creamP > 0.55 ? 'auto' : 'none';
+      galleryEl.style.opacity = galT.toFixed(3);
+      galleryEl.style.transform = `translate3d(0, ${((1 - galT) * 36).toFixed(1)}px, 0)`;
     }
   }
 
