@@ -24,6 +24,8 @@ interface PhotoItem {
   title: string;
   subtitle: string;
   placeholderTag: string;
+  src?: string;
+  objectPosition?: string;
   customImgUrl?: string;
   aspect: 'portrait' | 'landscape' | 'square';
 }
@@ -395,9 +397,15 @@ interface PhotoItem {
                 <svg viewBox="0 0 28 28" class="corner-svg"><path d="M26 26 L2 26 C12 24 22 14 26 2 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.6"/><circle cx="20" cy="20" r="2.5" fill="#dfb25d"/></svg>
               </div>
 
-              <div class="photo-frame-content">
-                @if (photo.customImgUrl) {
-                  <img [src]="photo.customImgUrl" [alt]="photo.title" class="custom-photo-img" />
+              <div class="photo-frame-content" [class.has-photo]="photo.customImgUrl || photo.src">
+                @if (photo.customImgUrl || photo.src) {
+                  <img
+                    [src]="photo.customImgUrl || photo.src"
+                    [alt]="photo.title"
+                    [style.objectPosition]="photo.objectPosition || 'center center'"
+                    class="custom-photo-img"
+                    loading="lazy"
+                  />
                 } @else {
                   <!-- Handcrafted Royal Art Silhouette Placeholders -->
                   <div class="luxury-placeholder-art artwork-frame-{{ photo.id }}">
@@ -621,8 +629,12 @@ interface PhotoItem {
             <p class="modal-sub">{{ selectedPhoto()?.subtitle }}</p>
 
             <div class="modal-preview-frame">
-              @if (selectedPhoto()?.customImgUrl) {
-                <img [src]="selectedPhoto()?.customImgUrl" alt="Preview" class="modal-img-preview" />
+              @if (selectedPhoto()?.customImgUrl || selectedPhoto()?.src) {
+                <img
+                  [src]="selectedPhoto()?.customImgUrl || selectedPhoto()?.src"
+                  [alt]="selectedPhoto()?.title || 'Preview'"
+                  class="modal-img-preview"
+                />
               } @else {
                 <div class="modal-placeholder-box">
                   <svg viewBox="0 0 64 64" class="modal-cam-svg">
@@ -644,7 +656,7 @@ interface PhotoItem {
 
               @if (selectedPhoto()?.customImgUrl) {
                 <button type="button" class="reset-photo-btn" (click)="resetCustomPhoto()">
-                  <span>Reset to Placeholder</span>
+                  <span>{{ selectedPhoto()?.src ? 'Reset to Original' : 'Reset to Placeholder' }}</span>
                 </button>
               }
             </div>
@@ -2485,6 +2497,17 @@ interface PhotoItem {
       text-align: left;
     }
 
+    .photo-frame-content.has-photo .photo-caption-bar {
+      padding-top: 38px;
+      border-top: none;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 250, 246, 0.82) 36%,
+        rgba(255, 255, 255, 0.96) 68%
+      );
+    }
+
     .photo-card-title {
       font-family: var(--font-royal);
       font-size: 18px;
@@ -3406,7 +3429,8 @@ interface PhotoItem {
 
     .modal-preview-frame {
       width: 100%;
-      height: 280px;
+      min-height: 240px;
+      max-height: 360px;
       border-radius: 16px;
       overflow: hidden;
       background: #fff7f2;
@@ -3418,9 +3442,12 @@ interface PhotoItem {
     }
 
     .modal-img-preview {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
     }
 
     .modal-placeholder-box {
@@ -3673,11 +3700,35 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Photo gallery state
   readonly photos = signal<PhotoItem[]>([
-    { id: 1, title: 'The Groom & Bride', subtitle: 'Ajith & Ammu • Eternal Promise', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
+    {
+      id: 1,
+      title: 'The Groom & Bride',
+      subtitle: 'Ajith & Ammu • Eternal Promise',
+      placeholderTag: 'Portrait Frame 01',
+      src: 'assets/images/gallery/main-groom-bride.webp',
+      objectPosition: 'center 18%',
+      aspect: 'portrait'
+    },
     { id: 2, title: 'Where Destiny Began', subtitle: 'The first smile that changed everything', placeholderTag: 'Story Frame 02', aspect: 'landscape' },
     { id: 3, title: 'Golden Sunsets', subtitle: 'Quiet moments lost in time', placeholderTag: 'Memory Frame 03', aspect: 'square' },
-    { id: 4, title: 'The Proposal', subtitle: 'Under the starlight canopy', placeholderTag: 'Romance Frame 04', aspect: 'landscape' },
-    { id: 5, title: 'Laughter & Little Things', subtitle: 'A thousand reasons to smile', placeholderTag: 'Candid Frame 05', aspect: 'square' },
+    {
+      id: 4,
+      title: 'The Proposal',
+      subtitle: 'Under the starlight canopy',
+      placeholderTag: 'Romance Frame 04',
+      src: 'assets/images/gallery/main-proposal.webp',
+      objectPosition: 'center 28%',
+      aspect: 'landscape'
+    },
+    {
+      id: 5,
+      title: 'Laughter & Little Things',
+      subtitle: 'A thousand reasons to smile',
+      placeholderTag: 'Candid Frame 05',
+      src: 'assets/images/gallery/main-laughter.webp',
+      objectPosition: 'center 42%',
+      aspect: 'square'
+    },
     { id: 6, title: 'Walking Into Forever', subtitle: 'The beginning of our greatest adventure', placeholderTag: 'Celebration Frame 06', aspect: 'portrait' }
   ]);
   readonly selectedPhoto = signal<PhotoItem | null>(null);
