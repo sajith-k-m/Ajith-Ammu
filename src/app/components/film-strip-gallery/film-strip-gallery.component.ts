@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
 export interface FilmFrameItem {
   id: number;
   src: string;
+  videoSrc?: string;
   customImgUrl?: string;
   title: string;
   subtitle: string;
@@ -96,22 +97,21 @@ const FRAG_SHADER = `
   varying float vDepth;
 
   uniform float uScrollPos;
+  uniform float uSlotBase;
   uniform float uFramePitch;
   uniform float uFrameCount;
   uniform float uTime;
   uniform mediump float uAspect;
   uniform mediump float uIsMobile;
-  uniform float uFocusY[7];
-  uniform float uImgAspect[7];
+  uniform float uFocusY[5];
+  uniform float uImgAspect[5];
   uniform mediump float uMobileZoom;
 
-  uniform sampler2D uTex0;
-  uniform sampler2D uTex1;
-  uniform sampler2D uTex2;
-  uniform sampler2D uTex3;
-  uniform sampler2D uTex4;
-  uniform sampler2D uTex5;
-  uniform sampler2D uTex6;
+  uniform sampler2D uSlotTex0;
+  uniform sampler2D uSlotTex1;
+  uniform sampler2D uSlotTex2;
+  uniform sampler2D uSlotTex3;
+  uniform sampler2D uSlotTex4;
   uniform sampler2D uMarkingsTex;
 
   // Signed distance to a rounded rectangle for crisp punched 35mm sprocket holes
@@ -120,34 +120,28 @@ const FRAG_SHADER = `
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
 
-  vec3 samplePhoto(int idx, vec2 uv) {
-    if (idx == 0) return texture2D(uTex0, uv).rgb;
-    if (idx == 1) return texture2D(uTex1, uv).rgb;
-    if (idx == 2) return texture2D(uTex2, uv).rgb;
-    if (idx == 3) return texture2D(uTex3, uv).rgb;
-    if (idx == 4) return texture2D(uTex4, uv).rgb;
-    if (idx == 5) return texture2D(uTex5, uv).rgb;
-    return texture2D(uTex6, uv).rgb;
+  vec3 sampleSlotPhoto(int slotIdx, vec2 uv) {
+    if (slotIdx == 0) return texture2D(uSlotTex0, uv).rgb;
+    if (slotIdx == 1) return texture2D(uSlotTex1, uv).rgb;
+    if (slotIdx == 2) return texture2D(uSlotTex2, uv).rgb;
+    if (slotIdx == 3) return texture2D(uSlotTex3, uv).rgb;
+    return texture2D(uSlotTex4, uv).rgb;
   }
 
-  float getFocusY(int idx) {
-    if (idx == 0) return uFocusY[0];
-    if (idx == 1) return uFocusY[1];
-    if (idx == 2) return uFocusY[2];
-    if (idx == 3) return uFocusY[3];
-    if (idx == 4) return uFocusY[4];
-    if (idx == 5) return uFocusY[5];
-    return uFocusY[6];
+  float getSlotFocusY(int slotIdx) {
+    if (slotIdx == 0) return uFocusY[0];
+    if (slotIdx == 1) return uFocusY[1];
+    if (slotIdx == 2) return uFocusY[2];
+    if (slotIdx == 3) return uFocusY[3];
+    return uFocusY[4];
   }
 
-  float getImgAspect(int idx) {
-    if (idx == 0) return uImgAspect[0];
-    if (idx == 1) return uImgAspect[1];
-    if (idx == 2) return uImgAspect[2];
-    if (idx == 3) return uImgAspect[3];
-    if (idx == 4) return uImgAspect[4];
-    if (idx == 5) return uImgAspect[5];
-    return uImgAspect[6];
+  float getSlotImgAspect(int slotIdx) {
+    if (slotIdx == 0) return uImgAspect[0];
+    if (slotIdx == 1) return uImgAspect[1];
+    if (slotIdx == 2) return uImgAspect[2];
+    if (slotIdx == 3) return uImgAspect[3];
+    return uImgAspect[4];
   }
 
   void main() {
@@ -193,9 +187,9 @@ const FRAG_SHADER = `
                      + vec3(0.22, 0.215, 0.21) * spec
                      + vec3(0.14) * holeBevel;
 
-    // Sample baked crisp film markings overlay atlas across 9 film slots (-1 .. 7)
-    float atlasSlot = clamp(frameIdxF + 1.0, 0.0, 8.0);
-    vec2 markUv = vec2((atlasSlot + localU) / 9.0, 1.0 - v);
+    // Sample baked crisp film markings overlay atlas across 12 film slots (-1 .. 10)
+    float atlasSlot = clamp(frameIdxF + 1.0, 0.0, 11.0);
+    vec2 markUv = vec2((atlasSlot + localU) / 12.0, 1.0 - v);
     vec4 markSample = texture2D(uMarkingsTex, markUv);
     vec3 filmBorderColor = mix(acetateBase, markSample.rgb, markSample.a * 0.92);
 
@@ -204,32 +198,37 @@ const FRAG_SHADER = `
     float gateV = smoothstep(0.162, 0.172, v) * (1.0 - smoothstep(0.828, 0.838, v));
     float inWindow = gateU * gateV;
 
-    int idx = int(frameIdxF);
     bool isValidFrame = (frameIdxF >= 0.0 && frameIdxF < uFrameCount);
 
     vec3 outColor = filmBorderColor;
 
     if (inWindow > 0.001 && isValidFrame) {
+      int relSlot = int(clamp(floor(frameIdxF - uSlotBase + 0.5), 0.0, 4.0));
+
       // Normalized UV inside picture frame [0..1]
       float winU = clamp((localU - 0.032) / 0.936, 0.0, 1.0);
       float winV = clamp((v - 0.167) / 0.666, 0.0, 1.0);
 
-      // Aspect-fit cover mapping so portrait photos frame faces & rings cleanly
+      // Aspect-fit cover mapping so portrait photos & landscape reels frame cleanly
       float winAspect = 1.24;
-      float imgAsp = getImgAspect(idx);
-      float fY = getFocusY(idx);
+      float imgAsp = getSlotImgAspect(relSlot);
+      float fY = getSlotFocusY(relSlot);
 
       vec2 imgUv = vec2(winU, 1.0 - winV);
+      vec3 rawCol = vec3(0.08);
       if (imgAsp < winAspect) {
-        // Photo is taller than film window: crop vertically centered near fY
+        // Portrait photo: aspect-fill crop vertically centered near fY
         float visibleH = imgAsp / winAspect;
         imgUv.y = mix(0.0, 1.0 - visibleH, fY) + imgUv.y * visibleH;
+        rawCol = sampleSlotPhoto(relSlot, clamp(imgUv, 0.004, 0.996));
       } else {
-        float visibleW = winAspect / imgAsp;
-        imgUv.x = (1.0 - visibleW) * 0.5 + imgUv.x * visibleW;
+        // Widescreen 16:9 reel: full horizontal preserve with subtle dark cinema matte bars
+        float vidH = winAspect / imgAsp;
+        float padY = (1.0 - vidH) * 0.5;
+        float inMatte = smoothstep(padY - 0.008, padY + 0.008, imgUv.y) * (1.0 - smoothstep(1.0 - padY - 0.008, 1.0 - padY + 0.008, imgUv.y));
+        vec2 fitUv = vec2(imgUv.x, clamp((imgUv.y - padY) / max(0.01, vidH), 0.004, 0.996));
+        rawCol = mix(vec3(0.055, 0.052, 0.052), sampleSlotPhoto(relSlot, fitUv), inMatte);
       }
-
-      vec3 rawCol = samplePhoto(idx, clamp(imgUv, 0.004, 0.996));
 
       // Gradual Center-of-Attraction Color <-> Silver-Halide Black & White Transition!
       float distFromCenter = abs(frameIdxF - uScrollPos);
@@ -303,6 +302,17 @@ const FRAG_SHADER = `
         </div>
       }
 
+      <!-- Tap-for-sound helper if browser blocked unmuted autoplay on reel entry -->
+      @if (videoSoundPrompt()) {
+        <button
+          type="button"
+          class="reel-sound-pill"
+          (click)="unmuteActiveVideo(); $event.stopPropagation()"
+        >
+          <span>&#9835; Tap for Reel Audio</span>
+        </button>
+      }
+
       <!-- Holmchrome-inspired Minimal Telemetry Footer -->
       <div #hudFooter class="film-hud-footer">
         <div class="hud-left">
@@ -319,6 +329,7 @@ const FRAG_SHADER = `
               type="button"
               class="hud-dot-btn"
               [class.active]="activeIndex() === i"
+              [class.is-reel]="!!f.videoSrc"
               (click)="requestJumpToFrame(i); $event.stopPropagation()"
               [attr.aria-label]="'View frame ' + (i + 1) + ': ' + f.title"
             >
@@ -486,11 +497,42 @@ const FRAG_SHADER = `
           transition: transform 0.25s ease, background-color 0.25s ease, width 0.25s ease;
         }
 
+        &.is-reel .dot-core {
+          background: rgba(158, 47, 36, 0.45);
+        }
+
         &.active .dot-core {
           width: 16px;
           border-radius: 999px;
           background: #14110f;
         }
+
+        &.is-reel.active .dot-core {
+          background: #9e2f24;
+        }
+      }
+    }
+
+    .reel-sound-pill {
+      position: relative;
+      z-index: 6;
+      margin-bottom: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(158, 47, 36, 0.45);
+      background: rgba(20, 17, 15, 0.9);
+      color: #efe6d8;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(20, 17, 15, 0.22);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+        background: #9e2f24;
       }
     }
 
@@ -597,8 +639,14 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     this.syncScrollTarget(1.05);
   }
 
+  @Input() set lightboxPaused(val: boolean) {
+    this.isLightboxPaused = val;
+    this.syncActiveMediaPlayback();
+  }
+
   @Output() readonly frameClicked = new EventEmitter<FilmFrameItem>();
   @Output() readonly jumpToFrame = new EventEmitter<number>();
+  @Output() readonly videoPlaybackChange = new EventEmitter<boolean>();
 
   @ViewChild('filmCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('stageWrap') private stageWrapRef?: ElementRef<HTMLElement>;
@@ -607,6 +655,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
 
   readonly webglUnavailable = signal<boolean>(false);
   readonly activeIndex = signal<number>(0);
+  readonly videoSoundPrompt = signal<boolean>(false);
 
   readonly activeFrame = computed(() => {
     const list = this.frames;
@@ -631,8 +680,13 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   private gl: WebGLRenderingContext | null = null;
   private program: WebGLProgram | null = null;
   private photoTextures: Array<WebGLTexture | null> = [];
+  private videoEls = new Map<number, HTMLVideoElement>();
+  private videoLastTime = new Map<number, number>();
   private markingsTex: WebGLTexture | null = null;
-  private imgAspects: number[] = [0.67, 0.67, 0.67, 0.83, 0.67, 0.67, 0.56];
+  private imgAspects: number[] = [];
+
+  private isLightboxPaused = false;
+  private activePlayingVideoIdx: number | null = null;
 
   private uLocAspect: WebGLUniformLocation | null = null;
   private uLocIsMobile: WebGLUniformLocation | null = null;
@@ -640,6 +694,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   private uLocWaveFlutter: WebGLUniformLocation | null = null;
   private uLocMobileZoom: WebGLUniformLocation | null = null;
   private uLocScrollPos: WebGLUniformLocation | null = null;
+  private uLocSlotBase: WebGLUniformLocation | null = null;
   private uLocFramePitch: WebGLUniformLocation | null = null;
   private uLocFrameCount: WebGLUniformLocation | null = null;
   private uLocTime: WebGLUniformLocation | null = null;
@@ -682,16 +737,28 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     if (this.resizeObserver) this.resizeObserver.disconnect();
     if (this.resizeUnlisten) this.resizeUnlisten();
+    this.teardownVideos();
   }
 
   // Re-upload custom image if user uploads inside lightbox
   refreshTextures(): void {
     if (!this.gl) return;
     this.frames.forEach((f, idx) => {
-      if (idx < 7) {
+      if (!f.videoSrc) {
         this.loadPhotoTexture(idx, f.customImgUrl || f.src);
       }
     });
+  }
+
+  unmuteActiveVideo(): void {
+    const idx = this.activePlayingVideoIdx ?? this.activeIndex();
+    const vid = this.videoEls.get(idx);
+    if (!vid) return;
+    vid.muted = false;
+    this.videoSoundPrompt.set(false);
+    this.videoPlaybackChange.emit(true);
+    vid.play().catch(() => {});
+    this.ensureLoop();
   }
 
   requestJumpToFrame(index: number): void {
@@ -780,13 +847,17 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     const rect = canvas.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
 
-    // Click center third -> inspect frame in lightbox; click side frames -> jump to them!
+    // Click center third -> unmute video if muted prompt active, else inspect frame in lightbox; click side frames -> jump!
     const current = this.activeIndex();
     if (relX < 0.30 && current > 0) {
       this.requestJumpToFrame(current - 1);
     } else if (relX > 0.70 && current < this.frames.length - 1) {
       this.requestJumpToFrame(current + 1);
     } else {
+      if (this.videoSoundPrompt() && this.frames[current]?.videoSrc) {
+        this.unmuteActiveVideo();
+        return;
+      }
       const frame = this.frames[current];
       if (frame) {
         this.frameClicked.emit(frame);
@@ -852,10 +923,24 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
       this.ngZone.run(() => this.activeIndex.set(roundedActive));
     }
 
+    this.syncActiveMediaPlayback();
+
+    if (this.activePlayingVideoIdx !== null) {
+      const activeVid = this.videoEls.get(this.activePlayingVideoIdx);
+      if (activeVid && !activeVid.paused && activeVid.readyState >= 2) {
+        const curT = activeVid.currentTime;
+        if (this.videoLastTime.get(this.activePlayingVideoIdx) !== curT) {
+          this.videoLastTime.set(this.activePlayingVideoIdx, curT);
+          this.uploadVideoFrame(this.activePlayingVideoIdx, activeVid);
+        }
+      }
+    }
+
     this.drawFrame(now * 0.001);
 
     const unsettled =
       this.dragActive ||
+      (this.activePlayingVideoIdx !== null && !this.isLightboxPaused) ||
       Math.abs(this.targetScrollPos - this.currentScrollPos) > 0.0008 ||
       Math.abs(this.springVel) > 0.002 ||
       this.waveFlutter > 0.005;
@@ -926,25 +1011,30 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     this.uLocWaveFlutter = gl.getUniformLocation(prog, 'uWaveFlutter');
     this.uLocMobileZoom = gl.getUniformLocation(prog, 'uMobileZoom');
     this.uLocScrollPos = gl.getUniformLocation(prog, 'uScrollPos');
+    this.uLocSlotBase = gl.getUniformLocation(prog, 'uSlotBase');
     this.uLocFramePitch = gl.getUniformLocation(prog, 'uFramePitch');
     this.uLocFrameCount = gl.getUniformLocation(prog, 'uFrameCount');
     this.uLocTime = gl.getUniformLocation(prog, 'uTime');
     this.uLocFocusY = gl.getUniformLocation(prog, 'uFocusY');
     this.uLocImgAspect = gl.getUniformLocation(prog, 'uImgAspect');
 
-    // Initialize 7 photo placeholders + upload crisp 2D film rail markings atlas
-    for (let i = 0; i < 7; i++) {
-      this.photoTextures[i] = this.createPlaceholderTexture(gl);
-      const texLoc = gl.getUniformLocation(prog, `uTex${i}`);
-      gl.uniform1i(texLoc, i);
-      const item = this.frames[i];
-      if (item) {
-        this.loadPhotoTexture(i, item.customImgUrl || item.src);
-      }
+    // Bind 5 sliding-window texture slots (TEXTURE0..4) + 1 markings atlas (TEXTURE5) = 6 total texture units
+    for (let slot = 0; slot < 5; slot++) {
+      gl.uniform1i(gl.getUniformLocation(prog, `uSlotTex${slot}`), slot);
     }
 
+    // Load all frame photos/posters & initialize video elements for reels
+    this.frames.forEach((item, idx) => {
+      this.photoTextures[idx] = this.createPlaceholderTexture(gl);
+      this.imgAspects[idx] = item.videoSrc ? 1.78 : 0.67;
+      this.loadPhotoTexture(idx, item.customImgUrl || item.src);
+      if (item.videoSrc) {
+        this.initVideoFrame(idx, item.videoSrc);
+      }
+    });
+
     this.markingsTex = this.createMarkingsAtlasTexture(gl);
-    gl.uniform1i(gl.getUniformLocation(prog, 'uMarkingsTex'), 7);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uMarkingsTex'), 5);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -1006,32 +1096,135 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     const mobileZoom = isMobile > 0.5 ? 1.0 : 1.04;
     const framePitch = isMobile > 0.5 ? 2.05 : 1.20;
 
+    const slotBase = Math.max(0, Math.min(Math.max(0, this.frames.length - 5), Math.floor(this.currentScrollPos) - 2));
+
     gl.uniform1f(this.uLocAspect, aspect);
     gl.uniform1f(this.uLocIsMobile, isMobile);
     gl.uniform1f(this.uLocWavePhase, this.wavePhase);
     gl.uniform1f(this.uLocWaveFlutter, this.waveFlutter);
     gl.uniform1f(this.uLocMobileZoom, mobileZoom);
     gl.uniform1f(this.uLocScrollPos, this.currentScrollPos);
+    gl.uniform1f(this.uLocSlotBase, slotBase);
     gl.uniform1f(this.uLocFramePitch, framePitch);
     gl.uniform1f(this.uLocFrameCount, Math.max(1, this.frames.length));
     gl.uniform1f(this.uLocTime, timeSec);
 
-    const focusArr = new Float32Array(7);
-    const aspectArr = new Float32Array(7);
-    for (let i = 0; i < 7; i++) {
-      focusArr[i] = this.frames[i]?.focusY ?? 0.35;
-      aspectArr[i] = this.imgAspects[i] ?? 0.67;
+    const focusArr = new Float32Array(5);
+    const aspectArr = new Float32Array(5);
+    const maxFrameIdx = Math.max(0, this.frames.length - 1);
+    for (let slot = 0; slot < 5; slot++) {
+      const fIdx = Math.min(maxFrameIdx, slotBase + slot);
+      focusArr[slot] = this.frames[fIdx]?.focusY ?? 0.35;
+      aspectArr[slot] = this.imgAspects[fIdx] ?? 0.67;
 
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, this.photoTextures[i]);
+      gl.activeTexture(gl.TEXTURE0 + slot);
+      gl.bindTexture(gl.TEXTURE_2D, this.photoTextures[fIdx] || null);
     }
     gl.uniform1fv(this.uLocFocusY, focusArr);
     gl.uniform1fv(this.uLocImgAspect, aspectArr);
 
-    gl.activeTexture(gl.TEXTURE7);
+    gl.activeTexture(gl.TEXTURE5);
     gl.bindTexture(gl.TEXTURE_2D, this.markingsTex);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 181 * 2);
+  }
+
+  private initVideoFrame(index: number, url: string): void {
+    const vid = document.createElement('video');
+    vid.src = url;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.setAttribute('playsinline', '');
+    vid.setAttribute('webkit-playsinline', '');
+    vid.preload = 'metadata';
+    vid.crossOrigin = 'anonymous';
+    vid.volume = 0.95;
+
+    vid.addEventListener('loadeddata', () => {
+      if (vid.videoWidth > 0 && vid.videoHeight > 0) {
+        this.imgAspects[index] = vid.videoWidth / vid.videoHeight;
+      }
+      if (this.activePlayingVideoIdx === index) {
+        this.uploadVideoFrame(index, vid);
+      }
+    });
+
+    this.videoEls.set(index, vid);
+  }
+
+  private uploadVideoFrame(index: number, vid: HTMLVideoElement): void {
+    const gl = this.gl;
+    if (!gl || vid.readyState < 2) return;
+    const tex = this.photoTextures[index] || gl.createTexture();
+    this.photoTextures[index] = tex;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
+
+  private syncActiveMediaPlayback(): void {
+    const centeredIdx = Math.max(0, Math.min(this.frames.length - 1, Math.round(this.currentScrollPos)));
+    const closeToCenter = Math.abs(this.currentScrollPos - centeredIdx) < 0.42;
+    const isVideoFrame = !!this.frames[centeredIdx]?.videoSrc;
+    const desiredIdx = this.revealP >= 0.85 && closeToCenter && isVideoFrame && !this.isLightboxPaused ? centeredIdx : null;
+
+    if (desiredIdx === this.activePlayingVideoIdx) return;
+
+    if (this.activePlayingVideoIdx !== null) {
+      const prevVid = this.videoEls.get(this.activePlayingVideoIdx);
+      if (prevVid) {
+        prevVid.pause();
+      }
+    }
+
+    this.activePlayingVideoIdx = desiredIdx;
+
+    if (desiredIdx !== null) {
+      const vid = this.videoEls.get(desiredIdx);
+      this.ngZone.run(() => this.videoPlaybackChange.emit(true));
+      if (vid) {
+        vid.muted = false;
+        vid.loop = true;
+        const p = vid.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            this.ngZone.run(() => this.videoSoundPrompt.set(false));
+          }).catch(() => {
+            // Browser requires user gesture before unmuted autoplay -> start visually & offer 1-tap audio pill
+            vid.muted = true;
+            vid.play().catch(() => {});
+            this.ngZone.run(() => this.videoSoundPrompt.set(true));
+          });
+        }
+      }
+      this.ensureLoop();
+    } else {
+      this.ngZone.run(() => {
+        this.videoSoundPrompt.set(false);
+        this.videoPlaybackChange.emit(false);
+      });
+    }
+  }
+
+  private teardownVideos(): void {
+    const hadActive = this.activePlayingVideoIdx !== null;
+    this.activePlayingVideoIdx = null;
+    this.videoEls.forEach((vid) => {
+      try {
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.load();
+      } catch {
+        // ignore cleanup errors
+      }
+    });
+    this.videoEls.clear();
+    if (hadActive) {
+      this.videoPlaybackChange.emit(false);
+    }
   }
 
   private compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
@@ -1083,17 +1276,17 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   // Bakes authentic sharp Kodak/Holmchrome style film rail typography onto a single transparent atlas
   private createMarkingsAtlasTexture(gl: WebGLRenderingContext): WebGLTexture | null {
     const c = document.createElement('canvas');
-    c.width = 2304;
+    c.width = 3072;
     c.height = 256;
     const ctx = c.getContext('2d');
     if (ctx) {
       ctx.clearRect(0, 0, c.width, c.height);
-      const slotW = c.width / 9; // Slots 0..8 map to frameIdx -1..7
+      const slotW = c.width / 12; // Slots 0..11 map to frameIdx -1..10
 
       ctx.fillStyle = 'rgba(242, 236, 224, 0.9)';
       ctx.textBaseline = 'middle';
 
-      for (let slot = 0; slot < 9; slot++) {
+      for (let slot = 0; slot < 12; slot++) {
         const x0 = slot * slotW;
         const frameNum = 34 + slot;
 

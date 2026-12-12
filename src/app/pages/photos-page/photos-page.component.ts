@@ -160,8 +160,10 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
 
           <app-film-strip-gallery
             [frames]="photos()"
+            [lightboxPaused]="!!activePhoto()"
             (frameClicked)="openLightbox($event)"
             (jumpToFrame)="scrollToFilmFrame($event)"
+            (videoPlaybackChange)="onVideoPlaybackChange($event)"
           />
 
           <div class="cream-footer-actions">
@@ -188,23 +190,37 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
             </div>
 
             <div class="lightbox-stage">
-              <img
-                [src]="activePhoto()?.customImgUrl || activePhoto()?.src"
-                [alt]="activePhoto()?.title"
-                class="lb-image"
-              />
+              @if (activePhoto()?.videoSrc) {
+                <video
+                  [src]="activePhoto()?.videoSrc"
+                  [poster]="activePhoto()?.src"
+                  controls
+                  autoplay
+                  loop
+                  playsinline
+                  class="lb-image"
+                ></video>
+              } @else {
+                <img
+                  [src]="activePhoto()?.customImgUrl || activePhoto()?.src"
+                  [alt]="activePhoto()?.title"
+                  class="lb-image"
+                />
+              }
             </div>
 
             <div class="lightbox-controls">
               <button type="button" class="lb-nav-btn" (click)="stepLightbox(-1)">&larr; Prev</button>
 
-              <label class="lb-upload-btn">
-                <input type="file" accept="image/*" (change)="onPhotoFileSelected($event)" hidden />
-                <span>Replace Photo</span>
-              </label>
+              @if (!activePhoto()?.videoSrc) {
+                <label class="lb-upload-btn">
+                  <input type="file" accept="image/*" (change)="onPhotoFileSelected($event)" hidden />
+                  <span>Replace Photo</span>
+                </label>
 
-              @if (activePhoto()?.customImgUrl) {
-                <button type="button" class="lb-clear-btn" (click)="clearCustomPhoto()">Reset Original</button>
+                @if (activePhoto()?.customImgUrl) {
+                  <button type="button" class="lb-clear-btn" (click)="clearCustomPhoto()">Reset Original</button>
+                }
               }
 
               <button type="button" class="lb-nav-btn" (click)="stepLightbox(1)">Next &rarr;</button>
@@ -760,8 +776,8 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
     .cream-gallery-stage {
       position: relative;
       width: 100%;
-      height: calc(100vh + 3280px);
-      height: calc(100dvh + 3280px);
+      height: calc(100vh + 4080px);
+      height: calc(100dvh + 4080px);
       background: #efe6d8;
       z-index: 25;
       color: #14110f;
@@ -1059,14 +1075,17 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly photos = signal<FilmFrameItem[]>([
     { id: 1, src: 'assets/images/gallery/frame-3.webp', title: 'Together Forever', subtitle: 'Ajith & Ammu • Engagement Celebration', chapter: 'Chapter I', tag: 'FRAME 35', isoSpec: 'ISO 400 • F/2.8 • 1/250', focusY: 0.28 },
     { id: 2, src: 'assets/images/gallery/frame-1.webp', title: 'The Sacred Promise', subtitle: 'Exchanging rings & endless smiles', chapter: 'Chapter II', tag: 'FRAME 36', isoSpec: 'ISO 400 • F/1.8 • 1/500', focusY: 0.22 },
-    { id: 3, src: 'assets/images/gallery/frame-6.webp', title: 'Quiet Glances', subtitle: 'Intimate moments filled with warmth', chapter: 'Chapter III', tag: 'FRAME 37', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.24 },
-    { id: 4, src: 'assets/images/gallery/frame-2.webp', title: 'Engaged In Grace', subtitle: 'Two rings engraved with our names', chapter: 'Chapter IV', tag: 'FRAME 38', isoSpec: 'ISO 400 • F/2.8 • 1/400', focusY: 0.36 },
-    { id: 5, src: 'assets/images/gallery/frame-5.webp', title: 'Hand In Hand', subtitle: 'Walking together into our forever', chapter: 'Chapter V', tag: 'FRAME 39', isoSpec: 'ISO 400 • F/4.0 • 1/500', focusY: 0.24 },
-    { id: 6, src: 'assets/images/gallery/frame-4.webp', title: 'One Eternal Circle', subtitle: 'Bound together in love & devotion', chapter: 'Chapter VI', tag: 'FRAME 40', isoSpec: 'ISO 400 • F/2.2 • 1/640', focusY: 0.45 },
-    { id: 7, src: 'assets/images/gallery/frame-7.webp', title: 'Warmth & Smiles', subtitle: 'Cherished closeness before the big day', chapter: 'Chapter VII', tag: 'FRAME 41', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.34 }
+    { id: 3, src: 'assets/videos/reel-1-poster.webp', videoSrc: 'assets/videos/reel-1.mp4', title: 'The Engagement Reel', subtitle: 'Engagement highlights • auto-looping reel', chapter: 'Reel I', tag: 'REEL 37', isoSpec: 'REEL • 33S • AUTO-AUDIO', focusY: 0.35 },
+    { id: 4, src: 'assets/images/gallery/frame-6.webp', title: 'Quiet Glances', subtitle: 'Intimate moments filled with warmth', chapter: 'Chapter III', tag: 'FRAME 38', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.24 },
+    { id: 5, src: 'assets/images/gallery/frame-2.webp', title: 'Engaged In Grace', subtitle: 'Two rings engraved with our names', chapter: 'Chapter IV', tag: 'FRAME 39', isoSpec: 'ISO 400 • F/2.8 • 1/400', focusY: 0.36 },
+    { id: 6, src: 'assets/images/gallery/frame-5.webp', title: 'Hand In Hand', subtitle: 'Walking together into our forever', chapter: 'Chapter V', tag: 'FRAME 40', isoSpec: 'ISO 400 • F/4.0 • 1/500', focusY: 0.24 },
+    { id: 7, src: 'assets/videos/reel-2-poster.webp', videoSrc: 'assets/videos/reel-2.mp4', title: 'Us, Endlessly ❤️', subtitle: 'Cherished highlight • auto-looping reel', chapter: 'Reel II', tag: 'REEL 41', isoSpec: 'REEL • 41S • AUTO-AUDIO', focusY: 0.35 },
+    { id: 8, src: 'assets/images/gallery/frame-4.webp', title: 'One Eternal Circle', subtitle: 'Bound together in love & devotion', chapter: 'Chapter VI', tag: 'FRAME 42', isoSpec: 'ISO 400 • F/2.2 • 1/640', focusY: 0.45 },
+    { id: 9, src: 'assets/images/gallery/frame-7.webp', title: 'Warmth & Smiles', subtitle: 'Cherished closeness before the big day', chapter: 'Chapter VII', tag: 'FRAME 43', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.34 }
   ]);
 
   readonly activePhoto = signal<FilmFrameItem | null>(null);
+  private stripVideoPlaying = false;
 
   private rafId: number | null = null;
   private scrollUnlisten: (() => void) | null = null;
@@ -1088,7 +1107,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly CREAM_START_Y = 1010;
   private readonly CREAM_END_Y = 1410;
   private readonly FILM_ENTRY_TRAVEL = 480; // Scroll runway (1410 -> 1890) unreeling film in from right side
-  private readonly FILM_TRAVEL = 2800; // Vertical scroll budget for scrubbing frames 01 -> 07 (1890 -> 4690)
+  private readonly FILM_TRAVEL = 3600; // Vertical scroll budget for scrubbing frames 01 -> 09 (1890 -> 5490)
   private readonly CREAM_FWD_THRESHOLD = 0.22; // ~1098px smoothly completes cream gallery
   private readonly CREAM_REV_THRESHOLD = 0.78; // scrolling back up reverses cleanly to black
 
@@ -1144,6 +1163,21 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.teardownListeners();
+    this.audioService.resumeAfterVideoReel();
+  }
+
+  onVideoPlaybackChange(isPlaying: boolean): void {
+    this.stripVideoPlaying = isPlaying;
+    this.syncAudioWithMedia();
+  }
+
+  private syncAudioWithMedia(): void {
+    const modalVideoActive = !!this.activePhoto()?.videoSrc;
+    if (this.stripVideoPlaying || modalVideoActive) {
+      this.audioService.pauseForVideoReel();
+    } else {
+      this.audioService.resumeAfterVideoReel();
+    }
   }
 
   replayLensIntro(): void {
@@ -1158,6 +1192,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openLightbox(photo: FilmFrameItem): void {
     this.activePhoto.set(photo);
+    this.syncAudioWithMedia();
   }
 
   scrollToFilmFrame(index: number): void {
@@ -1169,6 +1204,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   closeLightbox(): void {
     this.activePhoto.set(null);
+    this.syncAudioWithMedia();
   }
 
   stepLightbox(dir: 1 | -1): void {
@@ -1178,6 +1214,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     const idx = list.findIndex((p) => p.id === current.id);
     if (idx < 0) return;
     this.activePhoto.set(list[(idx + dir + list.length) % list.length]);
+    this.syncAudioWithMedia();
   }
 
   onPhotoFileSelected(event: Event): void {

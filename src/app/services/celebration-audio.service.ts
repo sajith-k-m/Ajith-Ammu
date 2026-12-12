@@ -5,6 +5,8 @@ export class CelebrationAudioService {
   private readonly ngZone = inject(NgZone);
   private audio: HTMLAudioElement | null = null;
   private userExplicitlyMuted = false;
+  private pausedByVideo = false;
+  private wasPlayingBeforeVideo = false;
   private unlockListenersAttached = false;
   private unlockUnlisten: (() => void) | null = null;
 
@@ -111,6 +113,35 @@ export class CelebrationAudioService {
   }
 
   /**
+   * Automatically pauses site background music when an embedded video reel plays.
+   */
+  pauseForVideoReel(): void {
+    const el = this.audio;
+    if (!this.pausedByVideo) {
+      this.pausedByVideo = true;
+      this.wasPlayingBeforeVideo = !!el && !el.paused && !this.userExplicitlyMuted;
+    }
+    this.clearUnlockListeners();
+    if (el && !el.paused) {
+      el.pause();
+    }
+  }
+
+  /**
+   * Restores site background music after scrolling away from a video reel
+   * (only if it had been playing or user did not explicitly mute it).
+   */
+  resumeAfterVideoReel(): void {
+    if (!this.pausedByVideo) return;
+    this.pausedByVideo = false;
+    if (this.userExplicitlyMuted || !this.wasPlayingBeforeVideo) return;
+    const el = this.ensureAudio();
+    if (el) {
+      this.tryPlayAudio(el, true);
+    }
+  }
+
+  /**
    * Toggle between audible playback and muted/paused state from any audio button.
    */
   toggleMute(): void {
@@ -125,6 +156,7 @@ export class CelebrationAudioService {
       el.pause();
     } else {
       this.userExplicitlyMuted = false;
+      this.pausedByVideo = false;
       this.isMuted.set(false);
       this.tryPlayAudio(el, false);
     }
