@@ -742,8 +742,8 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
     .cream-gallery-stage {
       position: relative;
       width: 100%;
-      height: calc(100vh + 2400px);
-      height: calc(100dvh + 2400px);
+      height: calc(100vh + 2800px);
+      height: calc(100dvh + 2800px);
       background: #efe6d8;
       z-index: 25;
       color: #14110f;
@@ -1019,7 +1019,8 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     { id: 3, src: 'assets/images/gallery/frame-6.webp', title: 'Quiet Glances', subtitle: 'Intimate moments filled with warmth', chapter: 'Chapter III', tag: 'FRAME 37', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.24 },
     { id: 4, src: 'assets/images/gallery/frame-2.webp', title: 'Engaged In Grace', subtitle: 'Two rings engraved with our names', chapter: 'Chapter IV', tag: 'FRAME 38', isoSpec: 'ISO 400 • F/2.8 • 1/400', focusY: 0.36 },
     { id: 5, src: 'assets/images/gallery/frame-5.webp', title: 'Hand In Hand', subtitle: 'Walking together into our forever', chapter: 'Chapter V', tag: 'FRAME 39', isoSpec: 'ISO 400 • F/4.0 • 1/500', focusY: 0.24 },
-    { id: 6, src: 'assets/images/gallery/frame-4.webp', title: 'One Eternal Circle', subtitle: 'Bound together in love & devotion', chapter: 'Chapter VI', tag: 'FRAME 40', isoSpec: 'ISO 400 • F/2.2 • 1/640', focusY: 0.45 }
+    { id: 6, src: 'assets/images/gallery/frame-4.webp', title: 'One Eternal Circle', subtitle: 'Bound together in love & devotion', chapter: 'Chapter VI', tag: 'FRAME 40', isoSpec: 'ISO 400 • F/2.2 • 1/640', focusY: 0.45 },
+    { id: 7, src: 'assets/images/gallery/frame-7.webp', title: 'Warmth & Smiles', subtitle: 'Cherished closeness before the big day', chapter: 'Chapter VII', tag: 'FRAME 41', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.34 }
   ]);
 
   readonly activePhoto = signal<FilmFrameItem | null>(null);
@@ -1043,7 +1044,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly AUTO_THRESHOLD_P = 0.36; // ~360px down triggers smooth auto-completion
   private readonly CREAM_START_Y = 1010;
   private readonly CREAM_END_Y = 1410;
-  private readonly FILM_TRAVEL = 2400; // Vertical scroll budget for scrubbing frames 01 -> 06
+  private readonly FILM_TRAVEL = 2800; // Vertical scroll budget for scrubbing frames 01 -> 07
   private readonly CREAM_FWD_THRESHOLD = 0.22; // ~1098px smoothly completes cream gallery
   private readonly CREAM_REV_THRESHOLD = 0.78; // scrolling back up reverses cleanly to black
 

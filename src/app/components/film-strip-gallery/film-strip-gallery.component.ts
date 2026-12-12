@@ -96,8 +96,8 @@ const FRAG_SHADER = `
   uniform float uFrameCount;
   uniform float uTime;
   uniform float uAspect;
-  uniform float uFocusY[6];
-  uniform float uImgAspect[6];
+  uniform float uFocusY[7];
+  uniform float uImgAspect[7];
   uniform mediump float uMobileZoom;
 
   uniform sampler2D uTex0;
@@ -106,6 +106,7 @@ const FRAG_SHADER = `
   uniform sampler2D uTex3;
   uniform sampler2D uTex4;
   uniform sampler2D uTex5;
+  uniform sampler2D uTex6;
   uniform sampler2D uMarkingsTex;
 
   // Signed distance to a rounded rectangle for crisp punched 35mm sprocket holes
@@ -120,7 +121,8 @@ const FRAG_SHADER = `
     if (idx == 2) return texture2D(uTex2, uv).rgb;
     if (idx == 3) return texture2D(uTex3, uv).rgb;
     if (idx == 4) return texture2D(uTex4, uv).rgb;
-    return texture2D(uTex5, uv).rgb;
+    if (idx == 5) return texture2D(uTex5, uv).rgb;
+    return texture2D(uTex6, uv).rgb;
   }
 
   float getFocusY(int idx) {
@@ -129,7 +131,8 @@ const FRAG_SHADER = `
     if (idx == 2) return uFocusY[2];
     if (idx == 3) return uFocusY[3];
     if (idx == 4) return uFocusY[4];
-    return uFocusY[5];
+    if (idx == 5) return uFocusY[5];
+    return uFocusY[6];
   }
 
   float getImgAspect(int idx) {
@@ -138,7 +141,8 @@ const FRAG_SHADER = `
     if (idx == 2) return uImgAspect[2];
     if (idx == 3) return uImgAspect[3];
     if (idx == 4) return uImgAspect[4];
-    return uImgAspect[5];
+    if (idx == 5) return uImgAspect[5];
+    return uImgAspect[6];
   }
 
   void main() {
@@ -183,9 +187,9 @@ const FRAG_SHADER = `
                      + vec3(0.22, 0.215, 0.21) * spec
                      + vec3(0.14) * holeBevel;
 
-    // Sample baked crisp film markings overlay atlas across 8 film slots (-1 .. 6)
-    float atlasSlot = clamp(frameIdxF + 1.0, 0.0, 7.0);
-    vec2 markUv = vec2((atlasSlot + localU) / 8.0, 1.0 - v);
+    // Sample baked crisp film markings overlay atlas across 9 film slots (-1 .. 7)
+    float atlasSlot = clamp(frameIdxF + 1.0, 0.0, 8.0);
+    vec2 markUv = vec2((atlasSlot + localU) / 9.0, 1.0 - v);
     vec4 markSample = texture2D(uMarkingsTex, markUv);
     vec3 filmBorderColor = mix(acetateBase, markSample.rgb, markSample.a * 0.92);
 
@@ -572,7 +576,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   private program: WebGLProgram | null = null;
   private photoTextures: Array<WebGLTexture | null> = [];
   private markingsTex: WebGLTexture | null = null;
-  private imgAspects: number[] = [0.67, 0.67, 0.67, 0.83, 0.67, 0.67];
+  private imgAspects: number[] = [0.67, 0.67, 0.67, 0.83, 0.67, 0.67, 0.56];
 
   private uLocAspect: WebGLUniformLocation | null = null;
   private uLocWavePhase: WebGLUniformLocation | null = null;
@@ -625,7 +629,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   refreshTextures(): void {
     if (!this.gl) return;
     this.frames.forEach((f, idx) => {
-      if (idx < 6) {
+      if (idx < 7) {
         this.loadPhotoTexture(idx, f.customImgUrl || f.src);
       }
     });
@@ -833,8 +837,8 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     this.uLocFocusY = gl.getUniformLocation(prog, 'uFocusY');
     this.uLocImgAspect = gl.getUniformLocation(prog, 'uImgAspect');
 
-    // Initialize 6 photo placeholders + upload crisp 2D film rail markings atlas
-    for (let i = 0; i < 6; i++) {
+    // Initialize 7 photo placeholders + upload crisp 2D film rail markings atlas
+    for (let i = 0; i < 7; i++) {
       this.photoTextures[i] = this.createPlaceholderTexture(gl);
       const texLoc = gl.getUniformLocation(prog, `uTex${i}`);
       gl.uniform1i(texLoc, i);
@@ -845,7 +849,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     }
 
     this.markingsTex = this.createMarkingsAtlasTexture(gl);
-    gl.uniform1i(gl.getUniformLocation(prog, 'uMarkingsTex'), 6);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uMarkingsTex'), 7);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -910,9 +914,9 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     gl.uniform1f(this.uLocFrameCount, Math.max(1, this.frames.length));
     gl.uniform1f(this.uLocTime, timeSec);
 
-    const focusArr = new Float32Array(6);
-    const aspectArr = new Float32Array(6);
-    for (let i = 0; i < 6; i++) {
+    const focusArr = new Float32Array(7);
+    const aspectArr = new Float32Array(7);
+    for (let i = 0; i < 7; i++) {
       focusArr[i] = this.frames[i]?.focusY ?? 0.35;
       aspectArr[i] = this.imgAspects[i] ?? 0.67;
 
@@ -922,7 +926,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     gl.uniform1fv(this.uLocFocusY, focusArr);
     gl.uniform1fv(this.uLocImgAspect, aspectArr);
 
-    gl.activeTexture(gl.TEXTURE6);
+    gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, this.markingsTex);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 181 * 2);
@@ -977,17 +981,17 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   // Bakes authentic sharp Kodak/Holmchrome style film rail typography onto a single transparent atlas
   private createMarkingsAtlasTexture(gl: WebGLRenderingContext): WebGLTexture | null {
     const c = document.createElement('canvas');
-    c.width = 2048;
+    c.width = 2304;
     c.height = 256;
     const ctx = c.getContext('2d');
     if (ctx) {
       ctx.clearRect(0, 0, c.width, c.height);
-      const slotW = c.width / 8; // Slots 0..7 map to frameIdx -1..6
+      const slotW = c.width / 9; // Slots 0..8 map to frameIdx -1..7
 
       ctx.fillStyle = 'rgba(242, 236, 224, 0.9)';
       ctx.textBaseline = 'middle';
 
-      for (let slot = 0; slot < 8; slot++) {
+      for (let slot = 0; slot < 9; slot++) {
         const x0 = slot * slotW;
         const frameNum = 34 + slot;
 
