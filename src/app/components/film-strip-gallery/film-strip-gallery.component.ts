@@ -30,6 +30,7 @@ export interface FilmFrameItem {
 const VERT_SHADER = `
   attribute vec2 aPos;
   uniform mediump float uAspect;
+  uniform mediump float uIsMobile;
   uniform float uWavePhase;
   uniform float uWaveFlutter;
   uniform mediump float uMobileZoom;
@@ -43,24 +44,25 @@ const VERT_SHADER = `
     float v = (aPos.y - 0.5) * 2.0; // -1.0 .. +1.0 height of film strip
 
     // Signature undulating S-wave curve matching 35mm celluloid ribbon physics
+    float waveAmp = mix(0.24, 0.25, uIsMobile);
     float worldX = u * 2.35;
-    float wY = sin(u * 2.65 - 0.45 + uWavePhase * 0.35) * (0.24 + uWaveFlutter * 0.08)
+    float wY = sin(u * 2.65 - 0.45 + uWavePhase * 0.35) * (waveAmp + uWaveFlutter * 0.08)
              + cos(u * 1.35 + uWavePhase * 0.2) * 0.06;
     float wZ = sin(u * 2.15 + 0.9 - uWavePhase * 0.3) * 0.34
              - pow(abs(u), 2.1) * 0.38;
 
     // Slight gentle bank tilt along the curve tangent + realistic torsional twist
-    float dYdu = cos(u * 2.65 - 0.45 + uWavePhase * 0.35) * 2.65 * (0.24 + uWaveFlutter * 0.08)
+    float dYdu = cos(u * 2.65 - 0.45 + uWavePhase * 0.35) * 2.65 * (waveAmp + uWaveFlutter * 0.08)
                - sin(u * 1.35 + uWavePhase * 0.2) * 1.35 * 0.06;
     float dZdu = cos(u * 2.15 + 0.9 - uWavePhase * 0.3) * 2.15 * 0.34
                - 2.1 * pow(max(0.001, abs(u)), 1.1) * sign(u) * 0.38;
 
     float twist = sin(u * 2.2 - 0.3) * 0.19 + uWaveFlutter * sin(u * 3.0) * 0.07;
 
-    float stripHalfH = 0.43 * uMobileZoom;
+    float stripHalfH = mix(0.43 * uMobileZoom, 0.50, uIsMobile);
     vec3 pos = vec3(
-      worldX * uMobileZoom,
-      (wY + v * stripHalfH * cos(twist)) * uMobileZoom,
+      worldX * mix(uMobileZoom, 1.0, uIsMobile),
+      wY * mix(uMobileZoom, 1.0, uIsMobile) + v * stripHalfH * cos(twist),
       wZ + v * stripHalfH * sin(twist) * 0.85
     );
 
@@ -69,16 +71,18 @@ const VERT_SHADER = `
     vec3 tangentV = normalize(vec3(0.0, cos(twist), sin(twist)));
     vNormal = normalize(cross(tangentU, tangentV));
 
-    // Perspective projection calibrated for realistic close-up lens feel
+    // Perspective projection: desktop fills widescreen, mobile keeps full S-curve visible across portrait width
     float camDist = 2.65;
     float persp = camDist / max(0.75, camDist - pos.z * 0.72);
     vDepth = persp;
 
-    float fovY = uAspect < 0.85 ? 0.98 : 1.18;
-    vec2 projected = vec2(
-      (pos.x / max(0.45, uAspect)) * fovY * persp,
-      pos.y * fovY * persp
-    );
+    float desktopProjX = (pos.x / max(0.45, uAspect)) * 1.18 * persp;
+    float desktopProjY = pos.y * 1.18 * persp;
+
+    float mobileProjX = pos.x * 0.48 * persp;
+    float mobileProjY = pos.y * 1.05 * persp;
+
+    vec2 projected = mix(vec2(desktopProjX, desktopProjY), vec2(mobileProjX, mobileProjY), uIsMobile);
 
     gl_Position = vec4(projected, -pos.z * 0.1, 1.0);
   }
@@ -95,7 +99,8 @@ const FRAG_SHADER = `
   uniform float uFramePitch;
   uniform float uFrameCount;
   uniform float uTime;
-  uniform float uAspect;
+  uniform mediump float uAspect;
+  uniform mediump float uIsMobile;
   uniform float uFocusY[7];
   uniform float uImgAspect[7];
   uniform mediump float uMobileZoom;
@@ -148,14 +153,14 @@ const FRAG_SHADER = `
   void main() {
     float xCentered = (vMeshUv.x - 0.5) * 2.0; // -1 .. 1
     // Map world horizontal coordinate into continuous frame coordinate centered on uScrollPos
-    float filmU = (xCentered * 2.35 * uMobileZoom) / uFramePitch + uScrollPos + 0.5;
+    float filmU = (xCentered * 2.35 * mix(uMobileZoom, 1.0, uIsMobile)) / uFramePitch + uScrollPos + 0.5;
     float v = vMeshUv.y; // 0 bottom .. 1 top
 
-    // Taper smoothly beyond film roll ends (-0.55 .. 6.55)
+    // Taper smoothly beyond film roll ends (-0.55 .. 7.55)
     float rollMask = smoothstep(-0.62, -0.46, filmU) * (1.0 - smoothstep(uFrameCount + 0.46, uFrameCount + 0.62, filmU));
-    // Soft translucent mist fade on far left curl; extend cleanly across right side
-    float leftFade = uAspect < 0.85 ? smoothstep(-1.0, -0.92, xCentered) : smoothstep(-0.99, -0.82, xCentered);
-    float rightFade = 1.0 - smoothstep(0.95, 1.0, xCentered);
+    // Soft translucent mist fade on left & right film curls
+    float leftFade = uIsMobile > 0.5 ? smoothstep(-0.98, -0.76, xCentered) : smoothstep(-0.99, -0.82, xCentered);
+    float rightFade = uIsMobile > 0.5 ? (1.0 - smoothstep(0.76, 0.98, xCentered)) : (1.0 - smoothstep(0.95, 1.0, xCentered));
     float masterAlpha = rollMask * leftFade * rightFade;
     if (masterAlpha < 0.01) discard;
 
@@ -168,9 +173,10 @@ const FRAG_SHADER = `
     float botHoleDist = sdRoundBox(vec2(perfCellU * 0.18, v - 0.098), vec2(0.044, 0.036), 0.009);
     float holeDist = min(topHoleDist, botHoleDist);
 
-    // Cut out crisp transparent perforations showing cream backdrop straight through
-    if (holeDist < 0.0) discard;
-    float holeBevel = 1.0 - smoothstep(0.0, 0.007, holeDist);
+    // Cut out crisp anti-aliased perforations showing cream backdrop straight through without stair-stepping
+    float holeAlpha = smoothstep(-0.004, 0.004, holeDist);
+    if (holeAlpha < 0.01) discard;
+    float holeBevel = (1.0 - smoothstep(0.0, 0.008, holeDist)) * holeAlpha;
 
     // Celluloid Acetate Lighting & Specular Sheen
     vec3 N = normalize(vNormal);
@@ -252,9 +258,9 @@ const FRAG_SHADER = `
       outColor = mix(filmBorderColor, leaderCol, inWindow * 0.72);
     }
 
-    // Smooth anti-aliased edge on top & bottom film strip trim
+    // Smooth anti-aliased edge on top & bottom film strip trim & sprocket cutouts
     float topBotEdge = smoothstep(0.0, 0.012, v) * smoothstep(1.0, 0.988, v);
-    gl_FragColor = vec4(outColor, masterAlpha * topBotEdge);
+    gl_FragColor = vec4(outColor, masterAlpha * topBotEdge * holeAlpha);
   }
 `;
 
@@ -304,6 +310,8 @@ const FRAG_SHADER = `
           <span class="hud-sep">&bull;</span>
           <span class="hud-title">{{ activeFrame().title }}</span>
         </div>
+
+        <p class="hud-mobile-subtitle">{{ activeFrame().subtitle }}</p>
 
         <div class="hud-dots" aria-label="Select frame">
           @for (f of frames; track f.id; let i = $index) {
@@ -492,6 +500,17 @@ const FRAG_SHADER = `
       color: rgba(20, 17, 15, 0.62);
     }
 
+    .hud-mobile-subtitle {
+      display: none;
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: rgba(20, 17, 15, 0.62);
+    }
+
     .film-gesture-hint {
       position: relative;
       z-index: 5;
@@ -512,7 +531,19 @@ const FRAG_SHADER = `
 
     @media (max-width: 720px) {
       .film-strip-viewport {
-        height: clamp(330px, 50vh, 420px);
+        height: auto;
+        padding: 4px 0 4px;
+      }
+
+      .film-webgl-canvas {
+        height: clamp(290px, 44dvh, 385px);
+      }
+
+      .strip-floor-shadow {
+        bottom: 92px;
+        left: 12%;
+        right: 12%;
+        height: 20px;
       }
 
       .film-hud-footer {
@@ -520,11 +551,31 @@ const FRAG_SHADER = `
         justify-items: center;
         text-align: center;
         gap: 6px;
-        margin-top: 0;
+        margin-top: 2px;
+        font-size: 11px;
+      }
+
+      .hud-mobile-subtitle {
+        display: block;
+      }
+
+      .hud-dots {
+        gap: 4px;
+
+        .hud-dot-btn {
+          width: 24px;
+          height: 24px;
+        }
       }
 
       .hud-right {
         display: none;
+      }
+
+      .film-gesture-hint {
+        margin-top: 4px;
+        font-size: 9px;
+        letter-spacing: 0.16em;
       }
     }
   `]
@@ -579,6 +630,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   private imgAspects: number[] = [0.67, 0.67, 0.67, 0.83, 0.67, 0.67, 0.56];
 
   private uLocAspect: WebGLUniformLocation | null = null;
+  private uLocIsMobile: WebGLUniformLocation | null = null;
   private uLocWavePhase: WebGLUniformLocation | null = null;
   private uLocWaveFlutter: WebGLUniformLocation | null = null;
   private uLocMobileZoom: WebGLUniformLocation | null = null;
@@ -827,6 +879,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
 
     // Uniform locations
     this.uLocAspect = gl.getUniformLocation(prog, 'uAspect');
+    this.uLocIsMobile = gl.getUniformLocation(prog, 'uIsMobile');
     this.uLocWavePhase = gl.getUniformLocation(prog, 'uWavePhase');
     this.uLocWaveFlutter = gl.getUniformLocation(prog, 'uWaveFlutter');
     this.uLocMobileZoom = gl.getUniformLocation(prog, 'uMobileZoom');
@@ -880,10 +933,10 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     const wrap = this.stageWrapRef?.nativeElement;
     if (!canvas || !wrap || typeof window === 'undefined') return;
 
-    const rect = wrap.getBoundingClientRect();
-    this.vw = Math.max(320, Math.round(rect.width || window.innerWidth));
-    this.vh = Math.max(280, Math.round(rect.height || 460));
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.vw < 768 ? 1.5 : 2);
+    const rect = canvas.getBoundingClientRect();
+    this.vw = Math.max(300, Math.round(rect.width || wrap.clientWidth || window.innerWidth));
+    this.vh = Math.max(260, Math.round(rect.height || 380));
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.vw < 768 ? 1.75 : 2);
 
     canvas.width = Math.round(this.vw * this.dpr);
     canvas.height = Math.round(this.vh * this.dpr);
@@ -902,10 +955,12 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     gl.useProgram(prog);
 
     const aspect = this.vw / Math.max(1, this.vh);
-    const mobileZoom = aspect < 0.85 ? 1.15 : 1.04;
-    const framePitch = aspect < 0.85 ? 1.24 : 1.20;
+    const isMobile = this.vw < 720 ? 1.0 : 0.0;
+    const mobileZoom = isMobile > 0.5 ? 1.0 : 1.04;
+    const framePitch = isMobile > 0.5 ? 2.05 : 1.20;
 
     gl.uniform1f(this.uLocAspect, aspect);
+    gl.uniform1f(this.uLocIsMobile, isMobile);
     gl.uniform1f(this.uLocWavePhase, this.wavePhase);
     gl.uniform1f(this.uLocWaveFlutter, this.waveFlutter);
     gl.uniform1f(this.uLocMobileZoom, mobileZoom);

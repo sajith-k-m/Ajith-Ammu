@@ -294,9 +294,23 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
             border-color: rgba(20, 17, 15, 0.24);
             color: #14110f;
 
+            app-lottie-volume-icon {
+              filter: brightness(0.14);
+            }
+
+            &.is-muted {
+              background: rgba(20, 17, 15, 0.06);
+              border-color: rgba(20, 17, 15, 0.22);
+              color: #14110f;
+            }
+
             &:hover {
               background: #14110f;
               color: #efe6d8;
+
+              app-lottie-volume-icon {
+                filter: brightness(1.4);
+              }
             }
           }
         }
@@ -427,6 +441,10 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
         padding: 8px 12px;
         gap: 6px;
         width: calc(100vw - 20px);
+
+        &.cream-mode .lens-telemetry-hud .hud-chip {
+          display: none;
+        }
       }
       .back-invite-btn {
         font-size: 10.5px;
@@ -809,13 +827,6 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
       }
     }
 
-    @media (max-width: 720px) {
-      .cream-sticky-viewport {
-        padding-top: 74px;
-        padding-bottom: 12px;
-      }
-    }
-
     .cream-footer-actions {
       display: flex;
       flex-wrap: wrap;
@@ -860,6 +871,38 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
         transform: translateY(-2px);
         background: #9e2f24;
         border-color: #9e2f24;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .cream-sticky-viewport {
+        padding: 68px 14px 16px;
+        justify-content: space-evenly;
+      }
+
+      .editorial-cream-hero {
+        padding-bottom: 10px;
+      }
+
+      .cream-display-headline {
+        font-size: clamp(24px, 6.8vw, 32px);
+        gap: 4px 10px;
+      }
+
+      .cream-footer-actions {
+        width: min(360px, 100%);
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding-top: 4px;
+      }
+
+      .replay-lens-btn,
+      .return-home-btn {
+        flex: 1;
+        padding: 10px 10px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
       }
     }
 
