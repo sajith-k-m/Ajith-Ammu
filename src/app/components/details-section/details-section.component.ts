@@ -257,15 +257,29 @@ interface PhotoItem {
           <div class="card-spotlight-layer" aria-hidden="true"></div>
           <div class="card-glare-overlay" aria-hidden="true"></div>
 
-          <!-- Gilded Kerala Cathedral Facade Artwork -->
+          <!-- Gilded Royal Kerala Wedding Mandapam Pavilion Artwork -->
           <div class="venue-facade-banner" aria-hidden="true">
             <svg viewBox="0 0 280 90" class="venue-facade-svg">
-              <path d="M140 10 L160 40 L260 40 L260 85 L20 85 L20 40 L120 40 Z" fill="rgba(223, 178, 93, 0.08)" stroke="url(#crestGoldGrad)" stroke-width="1.2"/>
-              <path d="M140 5 L140 25 M133 12 L147 12" stroke="url(#crestGoldGrad)" stroke-width="1.5"/>
-              <path d="M130 50 C130 40 150 40 150 50 L150 85 L130 85 Z" fill="rgba(150, 96, 26, 0.2)" stroke="url(#crestGoldGrad)" stroke-width="1"/>
-              <circle cx="140" cy="30" r="6" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.9"/>
-              <path d="M45 55 C45 48 65 48 65 55 L65 85 L45 85 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.8"/>
-              <path d="M215 55 C215 48 235 48 235 55 L235 85 L215 85 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.8"/>
+              <!-- Tiered Sloping Kerala Mandapam Roof Canopy -->
+              <path d="M52 38 L140 16 L228 38 Z" fill="rgba(223, 178, 93, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M26 46 L254 46 L246 38 L34 38 Z" fill="rgba(223, 178, 93, 0.08)" stroke="url(#crestGoldGrad)" stroke-width="1.1" stroke-linejoin="round" />
+              <!-- Ornamental Diamond Finial (No Cross) -->
+              <polygon points="140,6 144,11 140,16 136,11" fill="#dfb25d" />
+              <!-- Fluted Banquet Hall Pillars -->
+              <rect x="44" y="46" width="8" height="38" rx="1" fill="rgba(223, 178, 93, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <rect x="92" y="46" width="7" height="38" rx="1" fill="rgba(223, 178, 93, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="0.8" />
+              <rect x="181" y="46" width="7" height="38" rx="1" fill="rgba(223, 178, 93, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="0.8" />
+              <rect x="228" y="46" width="8" height="38" rx="1" fill="rgba(223, 178, 93, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <!-- Central Ornate Mandapam Arch & Floral Garland Swags -->
+              <path d="M116 84 L116 62 C116 49 164 49 164 62 L164 84" fill="rgba(150, 96, 26, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="1.2" />
+              <path d="M52 50 Q72 62 92 50 M99 50 Q140 65 181 50 M188 50 Q208 62 228 50" fill="none" stroke="#d89c45" stroke-width="1.3" stroke-dasharray="2.2 2.2" />
+              <!-- Hanging Ornamental Bells / Pearl Drops -->
+              <circle cx="72" cy="58" r="2.2" fill="#dfb25d" />
+              <circle cx="140" cy="60" r="2.6" fill="#dfb25d" />
+              <circle cx="208" cy="58" r="2.2" fill="#dfb25d" />
+              <!-- Platform Steps -->
+              <line x1="20" y1="84" x2="260" y2="84" stroke="url(#crestGoldGrad)" stroke-width="1.3" />
+              <line x1="30" y1="88" x2="250" y2="88" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.65" />
             </svg>
           </div>
 
