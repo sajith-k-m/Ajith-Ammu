@@ -216,7 +216,7 @@ interface PhotoItem {
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span>Add Auspicious Day to Calendar</span>
+              <span>Save the Date to Calendar</span>
             </button>
           </div>
         </div>
