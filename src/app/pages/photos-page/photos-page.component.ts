@@ -14,22 +14,13 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CelebrationAudioService } from '../../services/celebration-audio.service';
 import { LottieVolumeIconComponent } from '../../components/lottie-volume-icon/lottie-volume-icon.component';
-
-interface GalleryPhoto {
-  id: number;
-  title: string;
-  subtitle: string;
-  chapter: string;
-  placeholderTag: string;
-  aspect: 'portrait' | 'landscape' | 'square';
-  customImgUrl?: string;
-}
+import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-strip-gallery/film-strip-gallery.component';
 
 @Component({
   selector: 'app-photos-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, LottieVolumeIconComponent],
+  imports: [CommonModule, RouterLink, LottieVolumeIconComponent, FilmStripGalleryComponent],
   template: `
     <div class="photos-page-shell">
       <!-- Minimal Crisp Top Bar -->
@@ -145,13 +136,13 @@ interface GalleryPhoto {
       <!-- Spacer allowing clean black-statement pause before cream cards glide up into view -->
       <div class="obsidian-runway-spacer" aria-hidden="true"></div>
 
-      <!-- 4. Editorial Cream Photo Gallery (100% GPU opacity + transform entrance, zero clip-path!) -->
+      <!-- 4. Editorial Cream Photo Gallery (3D Undulating 35mm Film Strip with Color-to-B&W Scroll Physics) -->
       <section
         #creamGalleryStage
         class="cream-gallery-stage"
-        aria-label="Curated Wedding Photo Gallery"
+        aria-label="Curated Wedding Film Strip Gallery"
       >
-        <div class="cream-gallery-container">
+        <div class="cream-sticky-viewport">
           <div class="editorial-cream-hero">
             <h2 class="cream-display-headline">
               <span class="line-top">BIG LOVE.</span>
@@ -167,68 +158,18 @@ interface GalleryPhoto {
             </h2>
           </div>
 
-          <div class="editorial-archive-layout">
-            <aside class="archive-sidebar-col">
-              <span class="cream-kicker">AJITH &amp; AMMU &bull; ARCHIVE</span>
-              <h3 class="sidebar-serif-title">The latest in Frames</h3>
-              <p class="sidebar-copy">
-                Timeless captures, candid glances, and behind-the-scenes stories from our wedding celebration.
-                Tap any frame to inspect or upload your own photographs.
-              </p>
-              <button type="button" class="cream-replay-btn" (click)="replayLensIntro()">
-                <span>&uarr; Back to Lens</span>
-              </button>
-            </aside>
-
-            <div class="cream-cards-grid">
-              @for (photo of photos(); track photo.id) {
-                <article
-                  class="cream-photo-card {{ photo.aspect }}"
-                  (click)="openLightbox(photo)"
-                  tabindex="0"
-                  (keydown.enter)="openLightbox(photo)"
-                >
-                  <div class="card-media-box">
-                    @if (photo.customImgUrl) {
-                      <img [src]="photo.customImgUrl" [alt]="photo.title" class="uploaded-photo" />
-                    } @else {
-                      <div class="cream-placeholder frame-{{ photo.id }}">
-                        <div class="viewfinder-marks" aria-hidden="true">
-                          <span class="vf-tl"></span>
-                          <span class="vf-tr"></span>
-                          <span class="vf-bl"></span>
-                          <span class="vf-br"></span>
-                        </div>
-                        <span class="film-frame-no">FRAME 0{{ photo.id }}</span>
-                        <svg viewBox="0 0 80 80" class="film-crest-svg" aria-hidden="true">
-                          <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(164, 58, 42, 0.35)" stroke-width="1" stroke-dasharray="3 3" />
-                          <circle cx="40" cy="40" r="14" fill="none" stroke="rgba(164, 58, 42, 0.55)" stroke-width="1.2" />
-                          <circle cx="40" cy="40" r="3" fill="#a43a2a" />
-                        </svg>
-                        <span class="placeholder-chapter">{{ photo.chapter }}</span>
-                      </div>
-                    }
-                  </div>
-
-                  <div class="card-caption">
-                    <div class="caption-meta">
-                      <span class="frame-tag">{{ photo.placeholderTag }}</span>
-                      <span class="open-cue">Inspect / Upload &rsaquo;</span>
-                    </div>
-                    <h3 class="caption-title">{{ photo.title }}</h3>
-                    <p class="caption-sub">{{ photo.subtitle }}</p>
-                  </div>
-                </article>
-              }
-            </div>
-          </div>
+          <app-film-strip-gallery
+            [frames]="photos()"
+            (frameClicked)="openLightbox($event)"
+            (jumpToFrame)="scrollToFilmFrame($event)"
+          />
 
           <div class="cream-footer-actions">
             <button type="button" class="replay-lens-btn" (click)="replayLensIntro()">
-              <span>&uarr; Scroll Back to Lens</span>
+              <span>&uarr; Back to Lens</span>
             </button>
             <a routerLink="/" class="return-home-btn">
-              <span>&larr; Return to Wedding Invitation</span>
+              <span>&larr; Wedding Invitation</span>
             </a>
           </div>
         </div>
@@ -241,20 +182,17 @@ interface GalleryPhoto {
             <button type="button" class="lightbox-close" (click)="closeLightbox()" aria-label="Close viewer">&times;</button>
 
             <div class="lightbox-header">
-              <span class="lb-chapter">{{ activePhoto()?.chapter }}</span>
+              <span class="lb-chapter">{{ activePhoto()?.chapter }} &bull; {{ activePhoto()?.isoSpec }}</span>
               <h3 class="lb-title">{{ activePhoto()?.title }}</h3>
               <p class="lb-sub">{{ activePhoto()?.subtitle }}</p>
             </div>
 
             <div class="lightbox-stage">
-              @if (activePhoto()?.customImgUrl) {
-                <img [src]="activePhoto()?.customImgUrl" [alt]="activePhoto()?.title" class="lb-image" />
-              } @else {
-                <div class="lb-empty-preview">
-                  <span class="lb-tag">{{ activePhoto()?.placeholderTag }}</span>
-                  <p>Upload a wedding photograph below to preview it inside this frame.</p>
-                </div>
-              }
+              <img
+                [src]="activePhoto()?.customImgUrl || activePhoto()?.src"
+                [alt]="activePhoto()?.title"
+                class="lb-image"
+              />
             </div>
 
             <div class="lightbox-controls">
@@ -262,11 +200,11 @@ interface GalleryPhoto {
 
               <label class="lb-upload-btn">
                 <input type="file" accept="image/*" (change)="onPhotoFileSelected($event)" hidden />
-                <span>Upload Photo</span>
+                <span>Replace Photo</span>
               </label>
 
               @if (activePhoto()?.customImgUrl) {
-                <button type="button" class="lb-clear-btn" (click)="clearCustomPhoto()">Reset</button>
+                <button type="button" class="lb-clear-btn" (click)="clearCustomPhoto()">Reset Original</button>
               }
 
               <button type="button" class="lb-nav-btn" (click)="stepLightbox(1)">Next &rarr;</button>
@@ -800,12 +738,12 @@ interface GalleryPhoto {
       pointer-events: none;
     }
 
-    /* 4. Editorial Cream Photo Gallery Stage (pure GPU opacity + translate3d) */
+    /* 4. Editorial Cream Photo Gallery Runway (Sticky 3D Film Strip Showcase) */
     .cream-gallery-stage {
       position: relative;
       width: 100%;
-      min-height: 100vh;
-      padding: clamp(114px, 13.5vh, 144px) clamp(20px, 5vw, 56px) 110px;
+      height: calc(100vh + 2400px);
+      height: calc(100dvh + 2400px);
       background: #efe6d8;
       z-index: 25;
       color: #14110f;
@@ -815,45 +753,51 @@ interface GalleryPhoto {
       contain: layout style;
     }
 
-    .cream-gallery-container {
+    .cream-sticky-viewport {
+      position: sticky;
+      top: 0;
       width: 100%;
-      max-width: 1220px;
-      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      padding: clamp(78px, 10.5vh, 102px) clamp(16px, 4vw, 48px) clamp(12px, 2.2vh, 22px);
       display: flex;
       flex-direction: column;
-      gap: clamp(36px, 5vw, 64px);
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
     }
 
     .editorial-cream-hero {
-      padding-bottom: clamp(16px, 2.5vw, 28px);
-      border-bottom: 1.5px solid rgba(35, 86, 116, 0.35);
+      width: min(1220px, 100%);
+      padding-bottom: clamp(10px, 1.4vw, 16px);
+      border-bottom: 1px solid rgba(35, 86, 116, 0.25);
     }
 
     .cream-display-headline {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px clamp(12px, 2vw, 24px);
       margin: 0;
       font-family: var(--font-sans);
-      font-size: clamp(38px, 7.6vw, 94px);
+      font-size: clamp(24px, 4.2vw, 52px);
       font-weight: 900;
-      line-height: 0.92;
-      letter-spacing: -0.035em;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
       text-transform: uppercase;
       color: #110e0c;
 
       .line-bottom {
         display: inline-flex;
         align-items: center;
-        gap: clamp(12px, 2.2vw, 28px);
-        flex-wrap: wrap;
+        gap: clamp(8px, 1.5vw, 18px);
       }
 
       .cream-eye-mark {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: clamp(46px, 6.8vw, 88px);
+        width: clamp(28px, 3.8vw, 48px);
         color: #2f6c88;
         flex-shrink: 0;
 
@@ -865,210 +809,10 @@ interface GalleryPhoto {
       }
     }
 
-    .editorial-archive-layout {
-      display: grid;
-      grid-template-columns: minmax(220px, 280px) 1fr;
-      gap: clamp(28px, 4vw, 54px);
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .editorial-archive-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .archive-sidebar-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-right: 16px;
-      border-right: 1px solid rgba(20, 17, 15, 0.14);
-
-      @media (max-width: 860px) {
-        border-right: none;
-        border-bottom: 1px solid rgba(20, 17, 15, 0.14);
-        padding-right: 0;
-        padding-bottom: 22px;
-      }
-
-      .cream-kicker {
-        font-size: 10.5px;
-        font-weight: 700;
-        letter-spacing: 0.2em;
-        color: #9e2f24;
-        text-transform: uppercase;
-      }
-
-      .sidebar-serif-title {
-        font-family: var(--font-serif);
-        font-size: clamp(26px, 3vw, 34px);
-        font-weight: 400;
-        line-height: 1.12;
-        color: #14110f;
-        margin: 0;
-      }
-
-      .sidebar-copy {
-        font-size: 13.5px;
-        line-height: 1.65;
-        color: rgba(20, 17, 15, 0.72);
-        margin: 0;
-      }
-
-      .cream-replay-btn {
-        align-self: flex-start;
-        margin-top: 6px;
-        display: inline-flex;
-        align-items: center;
-        padding: 10px 18px;
-        border-radius: 4px;
-        border: none;
-        background: #2f6c88;
-        color: #f8f2e8;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: transform 0.25s ease, background-color 0.25s ease;
-
-        &:hover {
-          transform: translateY(-2px);
-          background: #14110f;
-        }
-      }
-    }
-
-    .cream-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 28px 24px;
-    }
-
-    @media (max-width: 620px) {
-      .cream-cards-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .cream-photo-card {
-      background: #f7efe2;
-      border: 1px solid rgba(20, 17, 15, 0.14);
-      border-radius: 6px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
-
-      &:hover {
-        transform: translateY(-6px);
-        border-color: rgba(20, 17, 15, 0.38);
-        box-shadow: 0 22px 44px rgba(20, 17, 15, 0.12);
-      }
-    }
-
-    .card-media-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: radial-gradient(circle at 50% 45%, #e5dac7 0%, #d4c5af 100%);
-      overflow: hidden;
-
-      .uploaded-photo {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-      }
-    }
-
-    .cream-placeholder {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-
-      .film-frame-no {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.22em;
-        color: #8f3122;
-      }
-
-      .film-crest-svg {
-        width: 64px;
-        height: 64px;
-      }
-
-      .placeholder-chapter {
-        font-family: var(--font-serif);
-        font-size: 12px;
-        letter-spacing: 0.14em;
-        color: #1e1815;
-        text-transform: uppercase;
-      }
-    }
-
-    .viewfinder-marks {
-      position: absolute;
-      inset: 14px;
-      pointer-events: none;
-
-      span {
-        position: absolute;
-        width: 12px;
-        height: 12px;
-        border-color: rgba(143, 49, 34, 0.42);
-        border-style: solid;
-      }
-
-      .vf-tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
-      .vf-tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
-      .vf-bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
-      .vf-br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
-    }
-
-    .card-caption {
-      padding: 16px 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-
-      .caption-meta {
-        display: flex;
-        justify-content: space-between;
-        font-size: 10.5px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        color: #9e2f24;
-        text-transform: uppercase;
-      }
-
-      .open-cue {
-        color: rgba(20, 17, 15, 0.58);
-      }
-
-      .caption-title {
-        font-family: var(--font-sans);
-        font-size: 19px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        text-transform: uppercase;
-        color: #14110f;
-        margin: 2px 0 0;
-      }
-
-      .caption-sub {
-        font-size: 13px;
-        color: rgba(20, 17, 15, 0.68);
-        margin: 0;
+    @media (max-width: 720px) {
+      .cream-sticky-viewport {
+        padding-top: 74px;
+        padding-bottom: 12px;
       }
     }
 
@@ -1267,17 +1011,18 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('hudFocal') private hudFocalRef?: ElementRef<HTMLElement>;
   @ViewChild('hudAperture') private hudApertureRef?: ElementRef<HTMLElement>;
   @ViewChild('hudIntensityFill') private hudIntensityFillRef?: ElementRef<HTMLElement>;
+  @ViewChild(FilmStripGalleryComponent) private filmGallery?: FilmStripGalleryComponent;
 
-  readonly photos = signal<GalleryPhoto[]>([
-    { id: 1, title: 'The Groom & Bride', subtitle: 'Ajith & Ammu • Eternal Promise', chapter: 'Chapter I', placeholderTag: 'Portrait Frame 01', aspect: 'portrait' },
-    { id: 2, title: 'Where Destiny Began', subtitle: 'The first smile that changed everything', chapter: 'Chapter II', placeholderTag: 'Story Frame 02', aspect: 'landscape' },
-    { id: 3, title: 'Golden Sunsets', subtitle: 'Quiet moments lost in time', chapter: 'Chapter III', placeholderTag: 'Memory Frame 03', aspect: 'square' },
-    { id: 4, title: 'The Proposal', subtitle: 'Under the starlight canopy', chapter: 'Chapter IV', placeholderTag: 'Romance Frame 04', aspect: 'landscape' },
-    { id: 5, title: 'Laughter & Little Things', subtitle: 'A thousand reasons to smile', chapter: 'Chapter V', placeholderTag: 'Candid Frame 05', aspect: 'square' },
-    { id: 6, title: 'Walking Into Forever', subtitle: 'The beginning of our greatest adventure', chapter: 'Chapter VI', placeholderTag: 'Celebration Frame 06', aspect: 'portrait' }
+  readonly photos = signal<FilmFrameItem[]>([
+    { id: 1, src: 'assets/images/gallery/frame-3.webp', title: 'Together Forever', subtitle: 'Ajith & Ammu • Engagement Celebration', chapter: 'Chapter I', tag: 'FRAME 35', isoSpec: 'ISO 400 • F/2.8 • 1/250', focusY: 0.28 },
+    { id: 2, src: 'assets/images/gallery/frame-1.webp', title: 'The Sacred Promise', subtitle: 'Exchanging rings & endless smiles', chapter: 'Chapter II', tag: 'FRAME 36', isoSpec: 'ISO 400 • F/1.8 • 1/500', focusY: 0.22 },
+    { id: 3, src: 'assets/images/gallery/frame-6.webp', title: 'Quiet Glances', subtitle: 'Intimate moments filled with warmth', chapter: 'Chapter III', tag: 'FRAME 37', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.24 },
+    { id: 4, src: 'assets/images/gallery/frame-2.webp', title: 'Engaged In Grace', subtitle: 'Two rings engraved with our names', chapter: 'Chapter IV', tag: 'FRAME 38', isoSpec: 'ISO 400 • F/2.8 • 1/400', focusY: 0.36 },
+    { id: 5, src: 'assets/images/gallery/frame-5.webp', title: 'Hand In Hand', subtitle: 'Walking together into our forever', chapter: 'Chapter V', tag: 'FRAME 39', isoSpec: 'ISO 400 • F/4.0 • 1/500', focusY: 0.24 },
+    { id: 6, src: 'assets/images/gallery/frame-4.webp', title: 'One Eternal Circle', subtitle: 'Bound together in love & devotion', chapter: 'Chapter VI', tag: 'FRAME 40', isoSpec: 'ISO 400 • F/2.2 • 1/640', focusY: 0.45 }
   ]);
 
-  readonly activePhoto = signal<GalleryPhoto | null>(null);
+  readonly activePhoto = signal<FilmFrameItem | null>(null);
 
   private rafId: number | null = null;
   private scrollUnlisten: (() => void) | null = null;
@@ -1298,6 +1043,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly AUTO_THRESHOLD_P = 0.36; // ~360px down triggers smooth auto-completion
   private readonly CREAM_START_Y = 1010;
   private readonly CREAM_END_Y = 1410;
+  private readonly FILM_TRAVEL = 2400; // Vertical scroll budget for scrubbing frames 01 -> 06
   private readonly CREAM_FWD_THRESHOLD = 0.22; // ~1098px smoothly completes cream gallery
   private readonly CREAM_REV_THRESHOLD = 0.78; // scrolling back up reverses cleanly to black
 
@@ -1365,8 +1111,15 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  openLightbox(photo: GalleryPhoto): void {
+  openLightbox(photo: FilmFrameItem): void {
     this.activePhoto.set(photo);
+  }
+
+  scrollToFilmFrame(index: number): void {
+    if (typeof window === 'undefined') return;
+    const maxIdx = Math.max(1, this.photos().length - 1);
+    const targetY = this.CREAM_END_Y + (index / maxIdx) * this.FILM_TRAVEL;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 
   closeLightbox(): void {
@@ -1395,6 +1148,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         list.map((p) => (p.id === current.id ? { ...p, customImgUrl: dataUrl } : p))
       );
       this.activePhoto.set({ ...current, customImgUrl: dataUrl });
+      this.filmGallery?.refreshTextures();
     };
     reader.readAsDataURL(input.files[0]);
   }
@@ -1406,6 +1160,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       list.map((p) => (p.id === current.id ? { ...p, customImgUrl: undefined } : p))
     );
     this.activePhoto.set({ ...current, customImgUrl: undefined });
+    this.filmGallery?.refreshTextures();
   }
 
   private teardownListeners(): void {
@@ -1634,6 +1389,12 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.targetIntensity = Math.max(this.targetIntensity, Math.min(1.5, Math.abs(vel) * 1.15));
         this.signedVelocity = Math.max(-28, Math.min(28, vel * 14));
+
+        // Drive 3D Film Strip scroll progress directly without triggering Angular zone
+        const filmP = y <= this.CREAM_END_Y ? 0 : Math.max(0, Math.min(1, (y - this.CREAM_END_Y) / this.FILM_TRAVEL));
+        if (this.filmGallery) {
+          this.filmGallery.progress = filmP;
+        }
 
         this.lastScrollY = y;
         this.needsRender = true;
