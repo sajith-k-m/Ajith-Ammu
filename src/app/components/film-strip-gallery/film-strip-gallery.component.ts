@@ -304,7 +304,7 @@ const FRAG_SHADER = `
       }
 
       <!-- Holmchrome-inspired Minimal Telemetry Footer -->
-      <div class="film-hud-footer">
+      <div #hudFooter class="film-hud-footer">
         <div class="hud-left">
           <span class="hud-index">{{ paddedIndex() }} / {{ paddedTotal() }}</span>
           <span class="hud-sep">&bull;</span>
@@ -332,7 +332,7 @@ const FRAG_SHADER = `
         </div>
       </div>
 
-      <div class="film-gesture-hint" aria-hidden="true">
+      <div #gestureHint class="film-gesture-hint" aria-hidden="true">
         <span>SCROLL OR SWIPE FILM</span>
         <span class="hint-sep">&bull;</span>
         <span>TAP CENTER TO INSPECT</span>
@@ -587,11 +587,14 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   @Input() set progress(val: number) {
     const clamped = Math.max(0, Math.min(1, val));
     const maxIdx = Math.max(1, this.frames.length - 1);
-    const nextTarget = clamped * maxIdx;
-    const prev = this.targetScrollPos;
-    this.targetScrollPos = nextTarget;
-    this.scrollVelImpulse += (nextTarget - prev) * 1.4;
-    this.ensureLoop();
+    this.scrollFrameTarget = clamped * maxIdx;
+    this.syncScrollTarget(1.35);
+  }
+  @Input() set revealProgress(val: number) {
+    const clamped = Math.max(0, Math.min(1, val));
+    if (Math.abs(clamped - this.revealP) < 0.0005) return;
+    this.revealP = clamped;
+    this.syncScrollTarget(1.05);
   }
 
   @Output() readonly frameClicked = new EventEmitter<FilmFrameItem>();
@@ -599,6 +602,8 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('filmCanvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('stageWrap') private stageWrapRef?: ElementRef<HTMLElement>;
+  @ViewChild('hudFooter') private hudFooterRef?: ElementRef<HTMLElement>;
+  @ViewChild('gestureHint') private gestureHintRef?: ElementRef<HTMLElement>;
 
   readonly webglUnavailable = signal<boolean>(false);
   readonly activeIndex = signal<number>(0);
@@ -649,9 +654,11 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   private rafId: number | null = null;
   private lastTickMs = 0;
 
-  // Real spring-damper physics state for celluloid film strip motion
-  private targetScrollPos = 0;
-  private currentScrollPos = 0;
+  // Real spring-damper physics state for celluloid film strip motion (starts peeking on right edge to unreel on scroll)
+  private scrollFrameTarget = 0;
+  private revealP = 0;
+  private targetScrollPos = -1.71;
+  private currentScrollPos = -1.71;
   private springVel = 0;
   private wavePhase = 0;
   private waveFlutter = 0;
@@ -690,8 +697,9 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
   requestJumpToFrame(index: number): void {
     this.dragManualOverride = false;
     this.jumpToFrame.emit(index);
-    this.targetScrollPos = Math.max(0, Math.min(this.frames.length - 1, index));
-    this.ensureLoop();
+    this.scrollFrameTarget = Math.max(0, Math.min(this.frames.length - 1, index));
+    this.revealP = 1;
+    this.syncScrollTarget(1.2);
   }
 
   selectFrame(idx: number): void {
@@ -727,7 +735,9 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     const deltaFrames = -dx / pixelsPerFrame;
     const maxIdx = Math.max(0, this.frames.length - 1);
 
-    this.targetScrollPos = Math.max(0, Math.min(maxIdx, this.dragStartScrollPos + deltaFrames));
+    this.scrollFrameTarget = Math.max(0, Math.min(maxIdx, this.dragStartScrollPos + deltaFrames));
+    this.revealP = 1;
+    this.targetScrollPos = this.scrollFrameTarget;
     this.scrollVelImpulse = Math.max(-2.5, Math.min(2.5, (-stepPx / dt) * 0.45));
     this.lastDragX = e.clientX;
     this.lastDragMs = now;
@@ -743,6 +753,7 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
       // Soft magnetic snap to nearest full frame on finger release
       const projected = this.targetScrollPos + this.scrollVelImpulse * 0.35;
       const snappedIdx = Math.max(0, Math.min(maxIdx, Math.round(projected)));
+      this.scrollFrameTarget = snappedIdx;
       this.targetScrollPos = snappedIdx;
       this.dragManualOverride = false;
       this.jumpToFrame.emit(snappedIdx);
@@ -757,6 +768,12 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     }
     const target = e.target as HTMLElement | null;
     if (target?.closest('.hud-dots') || target?.closest('button')) return;
+
+    // If strip is still peeking from the right side, clicking it reels Frame 01 cleanly to center
+    if (this.revealP < 0.85) {
+      this.requestJumpToFrame(0);
+      return;
+    }
 
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
@@ -777,6 +794,31 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  private syncScrollTarget(impulseScale: number): void {
+    const easedReveal = 1 - Math.pow(1 - this.revealP, 2.4);
+    const entrySpan = this.vw < 720 ? 1.29 : 1.71;
+    const entryOffset = -(1 - easedReveal) * entrySpan;
+    const nextTarget = this.scrollFrameTarget + entryOffset;
+    const prev = this.targetScrollPos;
+    this.targetScrollPos = nextTarget;
+    this.scrollVelImpulse += (nextTarget - prev) * impulseScale;
+
+    // Fade HUD subtitle/dots subtly as the undulating film settles into center frame
+    const hudVis = Math.max(0.28, Math.min(1, 0.28 + this.revealP * 0.72));
+    const hudY = ((1 - this.revealP) * 10).toFixed(1);
+    const hudEl = this.hudFooterRef?.nativeElement;
+    if (hudEl) {
+      hudEl.style.opacity = hudVis.toFixed(3);
+      hudEl.style.transform = `translate3d(0, ${hudY}px, 0)`;
+    }
+    const hintEl = this.gestureHintRef?.nativeElement;
+    if (hintEl) {
+      hintEl.style.opacity = hudVis.toFixed(3);
+    }
+
+    this.ensureLoop();
+  }
+
   private ensureLoop(): void {
     if (this.rafId === null && this.gl) {
       this.ngZone.runOutsideAngular(() => {
@@ -792,8 +834,8 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
     this.lastTickMs = now;
 
     // Realistic Stiffness-Damping Film Spool Spring Physics
-    const stiffness = 82.0;
-    const damping = 15.5;
+    const stiffness = 68.0;
+    const damping = 13.8;
     const force = (this.targetScrollPos - this.currentScrollPos) * stiffness;
     const dampingForce = this.springVel * damping;
     this.springVel += (force - dampingForce) * dt;
@@ -924,6 +966,11 @@ export class FilmStripGalleryComponent implements AfterViewInit, OnDestroy {
         this.resizeObserver.observe(this.stageWrapRef.nativeElement);
       }
 
+      if (this.revealP === 0 && this.scrollFrameTarget === 0) {
+        const initOffset = -(this.vw < 720 ? 1.29 : 1.71);
+        this.currentScrollPos = initOffset;
+        this.targetScrollPos = initOffset;
+      }
       this.drawFrame(performance.now() * 0.001);
     });
   }

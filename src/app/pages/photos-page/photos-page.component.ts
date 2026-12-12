@@ -760,8 +760,8 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
     .cream-gallery-stage {
       position: relative;
       width: 100%;
-      height: calc(100vh + 2800px);
-      height: calc(100dvh + 2800px);
+      height: calc(100vh + 3280px);
+      height: calc(100dvh + 3280px);
       background: #efe6d8;
       z-index: 25;
       color: #14110f;
@@ -1087,7 +1087,8 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly AUTO_THRESHOLD_P = 0.36; // ~360px down triggers smooth auto-completion
   private readonly CREAM_START_Y = 1010;
   private readonly CREAM_END_Y = 1410;
-  private readonly FILM_TRAVEL = 2800; // Vertical scroll budget for scrubbing frames 01 -> 07
+  private readonly FILM_ENTRY_TRAVEL = 480; // Scroll runway (1410 -> 1890) unreeling film in from right side
+  private readonly FILM_TRAVEL = 2800; // Vertical scroll budget for scrubbing frames 01 -> 07 (1890 -> 4690)
   private readonly CREAM_FWD_THRESHOLD = 0.22; // ~1098px smoothly completes cream gallery
   private readonly CREAM_REV_THRESHOLD = 0.78; // scrolling back up reverses cleanly to black
 
@@ -1162,7 +1163,7 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
   scrollToFilmFrame(index: number): void {
     if (typeof window === 'undefined') return;
     const maxIdx = Math.max(1, this.photos().length - 1);
-    const targetY = this.CREAM_END_Y + (index / maxIdx) * this.FILM_TRAVEL;
+    const targetY = this.CREAM_END_Y + this.FILM_ENTRY_TRAVEL + (index / maxIdx) * this.FILM_TRAVEL;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 
@@ -1233,6 +1234,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.currentP = 1;
       this.currentCreamP = 1;
       this.drawAndSyncUI(1, 0, 1);
+      if (this.filmGallery) {
+        this.filmGallery.revealProgress = 1;
+      }
       return;
     }
 
@@ -1290,9 +1294,9 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.currentP = Math.abs(diff) < 0.0004 ? this.targetScrollP : this.currentP + diff * lerpAlpha;
         }
 
-        // Cream curtain threshold auto-completion (crisp 460ms GPU wipe)
+        // Cream curtain threshold auto-completion (silky 620ms GPU wipe + horizontal film side-spool entrance)
         if (this.creamAutoDir !== 'none') {
-          const dur = this.creamAutoDir === 'forward' ? 460 : 440;
+          const dur = this.creamAutoDir === 'forward' ? 620 : 520;
           const elapsed = now - this.creamAutoStartTime;
           const t = Math.min(1, elapsed / dur);
           const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1434,9 +1438,13 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.targetIntensity = Math.max(this.targetIntensity, Math.min(1.5, Math.abs(vel) * 1.15));
         this.signedVelocity = Math.max(-28, Math.min(28, vel * 14));
 
-        // Drive 3D Film Strip scroll progress directly without triggering Angular zone
-        const filmP = y <= this.CREAM_END_Y ? 0 : Math.max(0, Math.min(1, (y - this.CREAM_END_Y) / this.FILM_TRAVEL));
+        // Drive 3D Film Strip scroll-based horizontal side entry (1410 -> 1890) & frame scrub (1890 -> 4690)
+        const entryEndY = this.CREAM_END_Y + this.FILM_ENTRY_TRAVEL;
+        const entryP =
+          y <= this.CREAM_END_Y ? 0 : Math.max(0, Math.min(1, (y - this.CREAM_END_Y) / this.FILM_ENTRY_TRAVEL));
+        const filmP = y <= entryEndY ? 0 : Math.max(0, Math.min(1, (y - entryEndY) / this.FILM_TRAVEL));
         if (this.filmGallery) {
+          this.filmGallery.revealProgress = entryP;
           this.filmGallery.progress = filmP;
         }
 
@@ -1626,10 +1634,10 @@ export class PhotosPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Pure-GPU gallery entrance (no clip-path, no forced reflow)
     if (galleryEl) {
-      const galT = easeInOut((creamP - 0.36) / 0.64);
+      const galT = easeInOut((creamP - 0.25) / 0.70);
       galleryEl.style.pointerEvents = creamP > 0.55 ? 'auto' : 'none';
       galleryEl.style.opacity = galT.toFixed(3);
-      galleryEl.style.transform = `translate3d(0, ${((1 - galT) * 36).toFixed(1)}px, 0)`;
+      galleryEl.style.transform = `translate3d(0, ${((1 - galT) * 28).toFixed(1)}px, 0)`;
     }
   }
 
