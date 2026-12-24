@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
 import { CelebrationAudioService } from './services/celebration-audio.service';
 import { LottieVolumeIconComponent } from './components/lottie-volume-icon/lottie-volume-icon.component';
+import { INVITE_CONFIG } from './invite.config';
 
 @Component({
   selector: 'app-root',
@@ -22,22 +23,31 @@ import { LottieVolumeIconComponent } from './components/lottie-volume-icon/lotti
 
     <!-- Global Top-Left Lottie Volume Mute/Unmute Control on Invitation Page -->
     @if (!isPhotosRoute()) {
-      <button
-        type="button"
-        class="global-audio-mute-btn"
-        [class.playing]="audioService.isPlaying()"
-        [class.is-muted]="!audioService.isPlaying()"
-        (click)="audioService.toggleMute()"
-        [attr.aria-label]="audioService.isPlaying() ? 'Mute background music' : 'Unmute background music'"
-      >
-        <app-lottie-volume-icon
-          [muted]="!audioService.isPlaying()"
-          [size]="20"
-        />
-        <span class="mute-label">
-          {{ audioService.isPlaying() ? 'Mute' : (audioService.waitingForGesture() ? 'Unmute' : 'Muted') }}
-        </span>
-      </button>
+      <div class="global-audio-wrap">
+        <button
+          type="button"
+          class="global-audio-mute-btn"
+          data-audio-toggle
+          [class.playing]="audioService.isAudioOn()"
+          [class.is-muted]="audioService.isMuted()"
+          (click)="audioService.toggleMute()"
+          [attr.aria-label]="audioService.isMuted() ? 'Unmute background music' : 'Mute background music'"
+        >
+          <app-lottie-volume-icon
+            [muted]="audioService.isMuted()"
+            [size]="20"
+          />
+          <span class="mute-label">
+            {{ audioService.isMuted() ? 'Muted' : 'Mute' }}
+          </span>
+        </button>
+
+        @if (audioService.waitingForGesture() && !audioService.isMuted()) {
+          <span class="audio-gesture-hint" aria-live="polite">
+            Tap anywhere for sound
+          </span>
+        }
+      </div>
     }
   `,
   styles: [`
@@ -47,11 +57,17 @@ import { LottieVolumeIconComponent } from './components/lottie-volume-icon/lotti
       min-height: 100vh;
     }
 
-    .global-audio-mute-btn {
+    .global-audio-wrap {
       position: fixed;
       top: 18px;
       left: 18px;
       z-index: 95;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .global-audio-mute-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -88,12 +104,41 @@ import { LottieVolumeIconComponent } from './components/lottie-volume-icon/lotti
       }
     }
 
+    .audio-gesture-hint {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(24, 10, 14, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(223, 178, 93, 0.36);
+      color: #fae09a;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      animation: audioHintPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes audioHintPulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
     @media (max-width: 600px) {
-      .global-audio-mute-btn {
+      .global-audio-wrap {
         top: 14px;
         left: 14px;
+        gap: 6px;
+      }
+
+      .global-audio-mute-btn {
         padding: 6px 12px 6px 9px;
         font-size: 10.5px;
+      }
+
+      .audio-gesture-hint {
+        padding: 5px 10px;
+        font-size: 10px;
       }
     }
   `]
@@ -115,7 +160,9 @@ export class AppComponent implements OnInit, OnDestroy {
           this.isPhotosRoute.set(evt.urlAfterRedirects.startsWith('/photos'));
         }
       });
-      this.audioService.initAutoplay();
+      if (INVITE_CONFIG.musicEnabled) {
+        this.audioService.initAutoplay();
+      }
       this.installCopyProtection();
     }
   }

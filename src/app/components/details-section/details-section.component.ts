@@ -43,7 +43,8 @@ interface PhotoItem {
         <button
           type="button"
           class="audio-toggle-btn"
-          [class.playing]="isAudioPlaying()"
+          data-audio-toggle
+          [class.playing]="!isAudioMuted()"
           (click)="toggleAudio()"
           aria-label="Toggle ambient wedding melody"
         >
@@ -53,7 +54,7 @@ interface PhotoItem {
             <span class="bar bar-3"></span>
             <span class="bar bar-4"></span>
           </div>
-          <span class="audio-label">{{ isAudioPlaying() ? 'Pause Celebration Melody' : 'Play Celebration Melody' }}</span>
+          <span class="audio-label">{{ isAudioMuted() ? 'Play Celebration Melody' : 'Mute Celebration Melody' }}</span>
         </button>
 
         <a routerLink="/photos" class="photos-nav-pill" aria-label="Open Photos Page">
@@ -111,21 +112,52 @@ interface PhotoItem {
         <div class="border-beam-ring" aria-hidden="true"></div>
         <div class="card-shimmer-highlight" aria-hidden="true"></div>
         
+        <div class="chronometer-switcher" role="tablist" aria-label="Choose event countdown">
+          <button
+            type="button"
+            role="tab"
+            class="chronometer-tab"
+            [class.active]="activeCountdownEvent() === 'wedding'"
+            [attr.aria-selected]="activeCountdownEvent() === 'wedding'"
+            (click)="selectCountdownEvent('wedding')"
+          >
+            <span class="tab-dot"></span>
+            <span>Wedding &bull; Apr 4</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="chronometer-tab"
+            [class.active]="activeCountdownEvent() === 'reception'"
+            [attr.aria-selected]="activeCountdownEvent() === 'reception'"
+            (click)="selectCountdownEvent('reception')"
+          >
+            <span class="tab-dot"></span>
+            <span>Reception &bull; Apr 7</span>
+          </button>
+        </div>
+
         <div class="chronometer-badge">
           <span class="badge-dot"></span>
-          <span>Auspicious Muhurtham Countdown</span>
+          <span>{{ activeCountdownEvent() === 'wedding' ? 'Auspicious Muhurtham Countdown' : 'Grand Reception Countdown' }}</span>
           <span class="badge-dot"></span>
         </div>
 
-        <h2 class="chronometer-heading shiny-text">Counting Down To Our Forever</h2>
+        <h2 class="chronometer-heading shiny-text">
+          {{ activeCountdownEvent() === 'wedding' ? 'Counting Down To Our Forever' : 'Counting Down To Reception' }}
+        </h2>
         <p class="chronometer-date-str">
           <span class="date-ornament">✦</span>
-          Sunday, April 4, 2027 &bull; Kottarakkara, Kerala
+          @if (activeCountdownEvent() === 'wedding') {
+            Sunday, April 4, 2027 &bull; Kottarakkara, Kerala
+          } @else {
+            Wednesday, April 7, 2027 &bull; Kottivattath Meethal, Omassery, Kozhikode
+          }
           <span class="date-ornament">✦</span>
         </p>
 
         <!-- 4 Grand Architectural Cathedral Arch Dials -->
-        <div class="dials-grid" role="timer" aria-live="polite">
+        <div class="dials-grid" [class.dial-switching]="isCountdownSwitching()" role="timer" aria-live="polite">
           
           <!-- Days Arch Dial -->
           <div
@@ -218,7 +250,7 @@ interface PhotoItem {
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span>Save the Date to Calendar</span>
+              <span>{{ activeCountdownEvent() === 'wedding' ? 'Save Wedding Date to Calendar' : 'Save Reception Date to Calendar' }}</span>
             </button>
           </div>
         </div>
@@ -230,23 +262,23 @@ interface PhotoItem {
         
         <div class="velocity-track track-1">
           <div class="track-inner">
-            <span class="ribbon-phrase">✦ AJITH &amp; AMMU ✦ APRIL 4, 2027 ✦ MEENAM 21 ✦ KOTTARAKKARA ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦ TWO HEARTS BECOMING ONE ✦</span>
-            <span class="ribbon-phrase">✦ AJITH &amp; AMMU ✦ APRIL 4, 2027 ✦ MEENAM 21 ✦ KOTTARAKKARA ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦ TWO HEARTS BECOMING ONE ✦</span>
+            <span class="ribbon-phrase">✦ AJITH &amp; AMMU ✦ WEDDING APRIL 4, KOTTARAKKARA ✦ RECEPTION APRIL 7, OMASSERY, KOZHIKODE ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦</span>
+            <span class="ribbon-phrase">✦ AJITH &amp; AMMU ✦ WEDDING APRIL 4, KOTTARAKKARA ✦ RECEPTION APRIL 7, OMASSERY, KOZHIKODE ✦ A CELEBRATION OF ETERNAL LOVE ✦ ശുഭ മുഹൂർത്തം ✦</span>
           </div>
         </div>
 
         <div class="velocity-track track-2">
           <div class="track-inner">
-            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ TWO SOULS UNITED ✦ SAVING THE AUSPICIOUS DATE ✦ ETERNAL DEVOTION ✦</span>
-            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ TWO SOULS UNITED ✦ SAVING THE AUSPICIOUS DATE ✦ ETERNAL DEVOTION ✦</span>
+            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ KOTTIVATTATH MEETHAL ✦ TWO CITIES, TWO CELEBRATIONS ✦ ETERNAL DEVOTION ✦</span>
+            <span class="ribbon-phrase sub-phrase">🕊️ WITH ROYAL BLESSINGS ✦ ST. PAUL'S AUDITORIUM ✦ KOTTIVATTATH MEETHAL ✦ TWO CITIES, TWO CELEBRATIONS ✦ ETERNAL DEVOTION ✦</span>
           </div>
         </div>
 
         <div class="ribbon-glow-line bottom-line"></div>
       </div>
 
-      <!-- Section 3: Cathedral Sanctuary Venue & Navigation -->
-      <div class="action-suite-grid reveal-item">
+      <!-- Section 3: Ceremony & Reception Venues -->
+      <div #venuesGridRef class="action-suite-grid reveal-item" [class.is-revealed]="venuesVisible()">
 
         <!-- Cathedral Sanctuary Venue & Navigation Card -->
         <div
@@ -348,6 +380,133 @@ interface PhotoItem {
 
             <button type="button" class="copy-address-btn" (click)="copyAddress()">
               <span>{{ addressCopied() ? '✓ Address Copied!' : 'Copy Venue Address' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Reception Venue Card: Groom's Residence (Kottivattath Meethal, Omassery) -->
+        <div
+          class="suite-card venue-suite-card reception-venue-card spotlight-card"
+          (mousemove)="onCardTilt($event, receptionVenueRef)"
+          (mouseleave)="onCardLeave(receptionVenueRef)"
+          #receptionVenueRef
+        >
+          <!-- ReactBits Spotlight & Glare Layers -->
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div class="card-glare-overlay" aria-hidden="true"></div>
+
+          <!-- Animated Kerala Tharavadu Courtyard Canopy & Swaying Brass Hanging Lamps Artwork -->
+          <div class="venue-facade-banner reception-facade-banner" aria-hidden="true">
+            <svg viewBox="0 0 280 96" class="venue-facade-svg">
+              <!-- Traditional Nalukettu / Tharavadu Tiered Sloping Roof -->
+              <path d="M40 40 L140 14 L240 40 Z" fill="rgba(223, 178, 93, 0.12)" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M62 28 L140 8 L218 28" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.9" opacity="0.7" />
+              <!-- Carved Peak Mucukuda Finial -->
+              <polygon points="140,3 144,8 140,13 136,8" fill="#dfb25d" />
+              <!-- Draped Courtyard Festoons / Warm Fairy String Lights -->
+              <path d="M48 42 Q94 58 140 44 Q186 58 232 42" fill="none" stroke="#d89c45" stroke-width="1.2" stroke-dasharray="2.5 2.5" />
+              <circle cx="71" cy="49" r="2.1" fill="#ffe699" class="fairy-light l1" />
+              <circle cx="94" cy="51" r="2.4" fill="#fff3c4" class="fairy-light l2" />
+              <circle cx="117" cy="49" r="2.1" fill="#ffe699" class="fairy-light l3" />
+              <circle cx="163" cy="49" r="2.1" fill="#ffe699" class="fairy-light l4" />
+              <circle cx="186" cy="51" r="2.4" fill="#fff3c4" class="fairy-light l5" />
+              <circle cx="209" cy="49" r="2.1" fill="#ffe699" class="fairy-light l6" />
+
+              <!-- Swaying Left & Right Hanging Brass Thookuvilakku Oil Lamps -->
+              <g class="hanging-lamp-group lamp-left">
+                <line x1="68" y1="40" x2="68" y2="57" stroke="#b57424" stroke-width="1" />
+                <ellipse cx="68" cy="59" rx="5.5" ry="2.2" fill="url(#crestGoldGrad)" />
+                <path d="M63 59 Q68 65 73 59" fill="rgba(212, 155, 80, 0.7)" />
+                <ellipse cx="68" cy="55.5" rx="1.6" ry="3.2" fill="#ffb84d" class="lamp-flame" />
+                <circle cx="68" cy="55.5" r="5" fill="rgba(255, 200, 90, 0.28)" class="lamp-glow" />
+              </g>
+              <g class="hanging-lamp-group lamp-right">
+                <line x1="212" y1="40" x2="212" y2="57" stroke="#b57424" stroke-width="1" />
+                <ellipse cx="212" cy="59" rx="5.5" ry="2.2" fill="url(#crestGoldGrad)" />
+                <path d="M207 59 Q212 65 217 59" fill="rgba(212, 155, 80, 0.7)" />
+                <ellipse cx="212" cy="55.5" rx="1.6" ry="3.2" fill="#ffb84d" class="lamp-flame" />
+                <circle cx="212" cy="55.5" r="5" fill="rgba(255, 200, 90, 0.28)" class="lamp-glow" />
+              </g>
+
+              <!-- Carved Wooden Tharavadu Pillars & Open Welcome Courtyard Door -->
+              <rect x="48" y="40" width="7" height="46" rx="1" fill="rgba(166, 101, 27, 0.16)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <rect x="225" y="40" width="7" height="46" rx="1" fill="rgba(166, 101, 27, 0.16)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <path d="M116 86 L116 58 C116 46 164 46 164 58 L164 86" fill="rgba(110, 35, 51, 0.12)" stroke="url(#crestGoldGrad)" stroke-width="1.2" />
+              <!-- Standing Nilavilakku Lamp in Center Doorway -->
+              <line x1="140" y1="84" x2="140" y2="66" stroke="#b57424" stroke-width="1.5" />
+              <ellipse cx="140" cy="84" rx="5" ry="1.4" fill="#b57424" />
+              <ellipse cx="140" cy="66" rx="4.5" ry="1.6" fill="#dfb25d" />
+              <circle cx="140" cy="62" r="2.2" fill="#ffcf6b" class="lamp-flame" />
+
+              <!-- Courtyard Steps -->
+              <line x1="22" y1="86" x2="258" y2="86" stroke="url(#crestGoldGrad)" stroke-width="1.3" />
+              <line x1="34" y1="90" x2="246" y2="90" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.65" />
+            </svg>
+          </div>
+
+          <div class="suite-badge emerald-badge">
+            <svg viewBox="0 0 24 24" class="badge-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>Reception Venue &bull; Groom's Residence</span>
+          </div>
+
+          <h3 class="suite-title shiny-text">Kottivattath Meethal</h3>
+          <p class="suite-venue-address">Kathiyode&ndash;Nadukil Road, Omassery &bull; Kozhikode District</p>
+          <p class="suite-desc">Join us at the Groom's family home on Wednesday, 7 April 2027 to celebrate the wedding reception together.</p>
+
+          <!-- Reception Highlights & Details -->
+          <div class="venue-highlights-pill-box">
+            <div class="venue-hl-row">
+              <span class="hl-badge reception-badge-pill">APRIL 7, 2027</span>
+              <span class="hl-desc">Wednesday &bull; Wedding Reception Celebration</span>
+            </div>
+            <div class="venue-hl-row">
+              <span class="hl-badge reception-badge-pill">RESIDENCE</span>
+              <span class="hl-desc">Kottivattath Meethal &bull; Kathiyode&ndash;Nadukil Road, Omassery</span>
+            </div>
+          </div>
+
+          <!-- Stylized Mini Venue Map Preview Card -->
+          <div class="venue-mini-map-preview reception-map-preview">
+            <div class="map-bg-pattern" aria-hidden="true"></div>
+            <div class="map-compass-badge">
+              <span class="compass-symbol">🧭</span>
+              <span class="compass-coords">Omassery, Kozhikode</span>
+            </div>
+            <div class="map-live-beacon reception-beacon">
+              <span class="beacon-wave wave-1"></span>
+              <span class="beacon-wave wave-2"></span>
+              <span class="beacon-pin-head">📍</span>
+            </div>
+            <div class="map-caption">
+              <strong>Kottivattath Meethal</strong> &bull; Groom's Residence, Omassery
+            </div>
+          </div>
+
+          <div class="venue-action-row">
+            <div class="star-border-btn-wrap">
+              <div class="star-border-beam" aria-hidden="true"></div>
+              <a
+                [href]="receptionMapsUrl()"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="primary-venue-btn specular-btn"
+                (mousemove)="onBtnMouseMove($event, recVenueBtnRef)"
+                (mouseleave)="onBtnMouseLeave(recVenueBtnRef)"
+                #recVenueBtnRef
+              >
+                <div class="btn-shine-sweep" aria-hidden="true"></div>
+                <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+                <span>Navigate in Google Maps</span>
+              </a>
+            </div>
+
+            <button type="button" class="copy-address-btn" (click)="copyReceptionAddress()">
+              <span>{{ receptionAddressCopied() ? '✓ Address Copied!' : 'Copy Venue Address' }}</span>
             </button>
           </div>
         </div>
@@ -562,6 +721,167 @@ interface PhotoItem {
             </div>
           </div>
         </div>
+
+        <!-- Animated Journey Bridge: Kollam (Apr 4) -> Kozhikode (Apr 7) -->
+        <div
+          #journeyBridgeRef
+          class="functions-journey-bridge"
+          [class.is-revealed]="receptionVisible()"
+          aria-hidden="true"
+        >
+          <div class="bridge-stop stop-start">
+            <span class="stop-dot"></span>
+            <span class="stop-text">Apr 4 &bull; Kottarakkara</span>
+          </div>
+          <div class="bridge-rail">
+            <div class="bridge-line"></div>
+            <div class="bridge-traveler">✦</div>
+          </div>
+          <div class="bridge-stop stop-end">
+            <span class="stop-text">Apr 7 &bull; Omassery, Kozhikode</span>
+            <span class="stop-dot end-dot"></span>
+          </div>
+        </div>
+
+        <!-- Chapter II: Animated Grand Wedding Reception Showcase (Groom's Residence) -->
+        <div
+          #receptionCardRef
+          id="reception-function"
+          class="ceremony-card reception-showcase-card spotlight-card"
+          [class.is-revealed]="receptionVisible()"
+          (mousemove)="onCardTilt($event, receptionCardEl)"
+          (mouseleave)="onCardLeave(receptionCardEl)"
+          #receptionCardEl
+        >
+          <!-- Animated Orbiting Gold Trim & Specular Spotlight Layers -->
+          <div class="reception-orbit-glow" aria-hidden="true"></div>
+          <div class="card-spotlight-layer" aria-hidden="true"></div>
+          <div class="card-glare-overlay" aria-hidden="true"></div>
+
+          <!-- Drifting Golden Celebration Sparks (GPU composited) -->
+          <div class="reception-sparks-layer" aria-hidden="true">
+            <span class="rec-spark s1">✦</span>
+            <span class="rec-spark s2">✦</span>
+            <span class="rec-spark s3">•</span>
+            <span class="rec-spark s4">✦</span>
+            <span class="rec-spark s5">•</span>
+            <span class="rec-spark s6">✦</span>
+          </div>
+
+          <!-- Swaying Brass Lantern Corners -->
+          <svg class="corner-lantern left-lantern" viewBox="0 0 60 90" aria-hidden="true">
+            <line x1="30" y1="0" x2="30" y2="34" stroke="rgba(250, 224, 154, 0.72)" stroke-width="1.3" />
+            <circle cx="30" cy="36" r="3.2" fill="#dfb25d" />
+            <path d="M22 44 L38 44 L35 66 L25 66 Z" fill="rgba(250, 224, 154, 0.16)" stroke="#dfb25d" stroke-width="1.2" />
+            <path d="M20 44 Q30 35 40 44 Z" fill="#dfb25d" />
+            <ellipse cx="30" cy="56" rx="2.6" ry="5" fill="#ffd97d" class="lantern-flame-pulse" />
+            <circle cx="30" cy="55" r="11" fill="rgba(255, 214, 120, 0.22)" class="lantern-aura-pulse" />
+            <path d="M25 66 L35 66 L30 74 Z" fill="#b57424" />
+          </svg>
+          <svg class="corner-lantern right-lantern" viewBox="0 0 60 90" aria-hidden="true">
+            <line x1="30" y1="0" x2="30" y2="34" stroke="rgba(250, 224, 154, 0.72)" stroke-width="1.3" />
+            <circle cx="30" cy="36" r="3.2" fill="#dfb25d" />
+            <path d="M22 44 L38 44 L35 66 L25 66 Z" fill="rgba(250, 224, 154, 0.16)" stroke="#dfb25d" stroke-width="1.2" />
+            <path d="M20 44 Q30 35 40 44 Z" fill="#dfb25d" />
+            <ellipse cx="30" cy="56" rx="2.6" ry="5" fill="#ffd97d" class="lantern-flame-pulse" />
+            <circle cx="30" cy="55" r="11" fill="rgba(255, 214, 120, 0.22)" class="lantern-aura-pulse" />
+            <path d="M25 66 L35 66 L30 74 Z" fill="#b57424" />
+          </svg>
+
+          <div class="reception-chapter-pill">
+            <span class="pill-spark">✦</span>
+            <span>Groom's Family Celebration</span>
+            <span class="pill-spark">✦</span>
+          </div>
+
+          <div class="auspicious-banner reception-banner">
+            <span class="malayalam-script reception-malayalam">വിവാഹ സൽക്കാരം</span>
+            <span class="banner-sub reception-banner-sub">Grand Wedding Reception</span>
+          </div>
+
+          <p class="ceremony-lead reception-lead">
+            With hearts full of gratitude and joy, the Groom's family warmly invites you to celebrate with us at home.
+          </p>
+
+          <div class="ceremony-highlights-grid reception-highlights-grid">
+            <div class="highlight-item reception-hl-item delay-1">
+              <div class="hl-icon reception-hl-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <h4 class="hl-title">The Reception Date</h4>
+              <p class="hl-value">Wednesday, 7 April 2027</p>
+              <p class="hl-note">Celebrating Newlywed Joy</p>
+            </div>
+
+            <div class="highlight-item reception-hl-item delay-2">
+              <div class="hl-icon reception-hl-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+              </div>
+              <h4 class="hl-title">Groom's Residence</h4>
+              <p class="hl-value">Kottivattath Meethal</p>
+              <p class="hl-note">Groom's Family Home</p>
+            </div>
+
+            <div class="highlight-item reception-hl-item delay-3">
+              <div class="hl-icon reception-hl-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <h4 class="hl-title">Venue Location</h4>
+              <p class="hl-value">Omassery, Kozhikode</p>
+              <p class="hl-note">Kathiyode&ndash;Nadukil Road &bull; Kozhikode District</p>
+            </div>
+          </div>
+
+          <div class="reception-actions-footer">
+            <div class="star-border-btn-wrap">
+              <div class="star-border-beam" aria-hidden="true"></div>
+              <a
+                [href]="receptionMapsUrl()"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="reception-map-cta specular-btn"
+                (mousemove)="onBtnMouseMove($event, recCtaBtn)"
+                (mouseleave)="onBtnMouseLeave(recCtaBtn)"
+                #recCtaBtn
+              >
+                <div class="btn-shine-sweep" aria-hidden="true"></div>
+                <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+                <span>Open Reception Location</span>
+              </a>
+            </div>
+
+            <button
+              type="button"
+              class="reception-cal-cta specular-btn"
+              (click)="addReceptionToCalendar()"
+              (mousemove)="onBtnMouseMove($event, recCalBtn)"
+              (mouseleave)="onBtnMouseLeave(recCalBtn)"
+              #recCalBtn
+            >
+              <div class="btn-shine-sweep" aria-hidden="true"></div>
+              <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Save Reception to Calendar</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Section 8.5: Scroll-Driven "OUR" -> Functions / Photos Choreography (Before Final Crest Logo) -->
@@ -615,7 +935,7 @@ interface PhotoItem {
 
         <p class="footer-blessing-text">We cannot wait to celebrate this milestone with you</p>
         <p class="footer-signoff-names">With love, Ajith &amp; Ammu</p>
-        <p class="footer-coordinates">08&deg;59'N, 76&deg;46'E &bull; Puthoor &bull; Kottarakkara &bull; Kerala</p>
+        <p class="footer-coordinates">Kottarakkara, Kollam &bull; Omassery, Kozhikode &bull; Kerala</p>
         <p class="footer-credit">Handcrafted with celebration &bull; April 2027</p>
       </footer>
 
@@ -1110,6 +1430,71 @@ interface PhotoItem {
       }
     }
 
+    .chronometer-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(110, 35, 51, 0.08);
+      border: 1px solid rgba(212, 155, 80, 0.38);
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 3;
+
+      .chronometer-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: #6e2333;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+
+        .tab-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: rgba(181, 116, 36, 0.45);
+          transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        &:hover:not(.active) {
+          background: rgba(255, 255, 255, 0.55);
+          color: #3b141d;
+        }
+
+        &.active {
+          background: linear-gradient(135deg, #2b0e16 0%, #581827 100%);
+          color: #fae09a;
+          box-shadow: 0 6px 18px rgba(43, 14, 22, 0.25);
+
+          .tab-dot {
+            background: #fae09a;
+            transform: scale(1.25);
+            box-shadow: 0 0 8px rgba(250, 224, 154, 0.85);
+          }
+        }
+      }
+    }
+
+    .dials-grid {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+
+      &.dial-switching {
+        opacity: 0.45;
+        transform: scale(0.97) translateY(3px);
+      }
+    }
+
     .chronometer-badge {
       display: inline-flex;
       align-items: center;
@@ -1411,13 +1796,36 @@ interface PhotoItem {
       100% { transform: translate3d(0, 0, 0); }
     }
 
-    /* Section 3: Cathedral Sanctuary Venue */
+    /* Section 3: Ceremony & Reception Venues */
     .action-suite-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 28px;
       width: 100%;
-      max-width: 580px;
+      max-width: 1040px;
+
+      @media (min-width: 901px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+      }
+
+      .suite-card {
+        opacity: 0.88;
+        transform: translate3d(0, 24px, 0);
+        transition:
+          opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.25s ease-out;
+      }
+
+      .reception-venue-card {
+        transition-delay: 0.14s;
+      }
+
+      &.is-revealed .suite-card {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
     .suite-card {
@@ -2164,8 +2572,8 @@ interface PhotoItem {
 
       .map-live-beacon {
         position: absolute;
-        top: 38%;
-        left: 50%;
+        top: 44%;
+        left: 76%;
         transform: translate(-50%, -50%);
         display: flex;
         align-items: center;
@@ -2635,6 +3043,511 @@ interface PhotoItem {
         font-family: var(--font-sans);
         font-size: 12.5px;
         color: #54212d;
+      }
+    }
+
+    /* Reception Venue Card Courtyard Artwork & Lamp Animations */
+    .reception-facade-banner {
+      .hanging-lamp-group {
+        transform-box: view-box;
+        animation: lampSway 3.6s ease-in-out infinite alternate;
+
+        &.lamp-left {
+          transform-origin: 68px 40px;
+        }
+        &.lamp-right {
+          transform-origin: 212px 40px;
+          animation-delay: -1.8s;
+        }
+      }
+
+      .lamp-flame {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: flameFlicker 1.4s ease-in-out infinite alternate;
+      }
+
+      .lamp-glow {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: flameAura 2s ease-in-out infinite alternate;
+      }
+
+      .fairy-light {
+        animation: fairyTwinkle 2.4s ease-in-out infinite alternate;
+        &.l1 { animation-delay: 0s; }
+        &.l2 { animation-delay: 0.4s; }
+        &.l3 { animation-delay: 0.8s; }
+        &.l4 { animation-delay: 1.2s; }
+        &.l5 { animation-delay: 1.6s; }
+        &.l6 { animation-delay: 2.0s; }
+      }
+    }
+
+    .reception-badge-pill {
+      background: linear-gradient(135deg, #6e1a2b 0%, #9b3044 100%) !important;
+      box-shadow: 0 2px 8px rgba(110, 26, 43, 0.28) !important;
+    }
+
+    .reception-map-preview {
+      background: linear-gradient(135deg, #f9f3eb 0%, #f5e6d3 55%, #edd4bd 100%) !important;
+    }
+
+    @keyframes lampSway {
+      0% { transform: rotate(-4.5deg); }
+      100% { transform: rotate(4.5deg); }
+    }
+
+    @keyframes flameFlicker {
+      0% { transform: scaleY(0.92) scaleX(0.95); opacity: 0.85; }
+      50% { transform: scaleY(1.12) scaleX(1.06); opacity: 1; }
+      100% { transform: scaleY(0.96) scaleX(1.02); opacity: 0.92; }
+    }
+
+    @keyframes flameAura {
+      0% { transform: scale(0.88); opacity: 0.3; }
+      100% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    @keyframes fairyTwinkle {
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+
+    /* Animated Journey Bridge between Muhurtham & Reception */
+    .functions-journey-bridge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 28px auto;
+      padding: 10px 18px;
+      max-width: 720px;
+      opacity: 0.35;
+      transform: translate3d(0, 18px, 0) scale(0.96);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+
+      &.is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+
+        .bridge-traveler {
+          animation: bridgeTraveler 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        }
+      }
+
+      .bridge-stop {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(212, 155, 80, 0.45);
+        box-shadow: 0 4px 14px rgba(184, 107, 88, 0.12);
+        font-family: var(--font-sans);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #54212d;
+        white-space: nowrap;
+
+        .stop-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #b57424;
+          box-shadow: 0 0 8px rgba(181, 116, 36, 0.55);
+
+          &.end-dot {
+            background: #6e1a2b;
+            box-shadow: 0 0 8px rgba(110, 26, 43, 0.55);
+          }
+        }
+      }
+
+      .bridge-rail {
+        position: relative;
+        flex: 1;
+        min-width: 60px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+
+        .bridge-line {
+          width: 100%;
+          height: 2px;
+          background-image: linear-gradient(90deg, rgba(181, 116, 36, 0.75) 55%, transparent 55%);
+          background-size: 12px 2px;
+          animation: routeFlow 1.6s linear infinite;
+        }
+
+        .bridge-traveler {
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translate3d(0, -50%, 0);
+          font-size: 14px;
+          color: #9e6014;
+          text-shadow: 0 0 10px rgba(223, 178, 93, 0.9);
+          pointer-events: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        flex-direction: column;
+        gap: 8px;
+
+        .bridge-rail {
+          width: 2px;
+          min-width: 2px;
+          height: 36px;
+          flex: none;
+
+          .bridge-line {
+            width: 2px;
+            height: 100%;
+            background-image: linear-gradient(180deg, rgba(181, 116, 36, 0.75) 55%, transparent 55%);
+            background-size: 2px 10px;
+          }
+
+          .bridge-traveler {
+            display: none;
+          }
+        }
+      }
+    }
+
+    @keyframes routeFlow {
+      0% { background-position: 0 0; }
+      100% { background-position: 24px 0; }
+    }
+
+    @keyframes bridgeTraveler {
+      0% { left: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: calc(100% - 12px); opacity: 0; }
+    }
+
+    /* Chapter II: Grand Wedding Reception Evening Velvet Card */
+    .ceremony-details-section {
+      max-width: 920px;
+    }
+
+    .reception-showcase-card {
+      position: relative;
+      background: linear-gradient(148deg, #270c14 0%, #3d1420 52%, #19070d 100%) !important;
+      border: 1.5px solid rgba(223, 178, 93, 0.52);
+      box-shadow:
+        0 28px 64px rgba(34, 8, 15, 0.34),
+        0 0 42px rgba(223, 178, 93, 0.16),
+        inset 0 1.5px 0 rgba(255, 240, 200, 0.22);
+      color: #fbf3e6;
+      overflow: hidden;
+      opacity: 0.78;
+      transform: translate3d(0, 34px, 0) scale(0.975);
+      transition:
+        opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s ease;
+
+      &.is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+
+        .reception-hl-item {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+
+      &:hover {
+        box-shadow:
+          0 34px 76px rgba(34, 8, 15, 0.42),
+          0 0 54px rgba(223, 178, 93, 0.26),
+          inset 0 1.5px 0 rgba(255, 240, 200, 0.32);
+      }
+    }
+
+    .reception-orbit-glow {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 1px solid rgba(250, 224, 154, 0.25);
+      box-shadow: inset 0 0 28px rgba(223, 178, 93, 0.08);
+      z-index: 1;
+    }
+
+    .reception-sparks-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+
+      .rec-spark {
+        position: absolute;
+        color: #fae09a;
+        opacity: 0;
+        will-change: transform, opacity;
+        animation: receptionSparkRise 6s ease-in-out infinite;
+
+        &.s1 { left: 12%; bottom: 10%; font-size: 10px; animation-delay: 0s; }
+        &.s2 { left: 26%; bottom: 5%; font-size: 12px; animation-delay: 1.4s; }
+        &.s3 { left: 45%; bottom: 8%; font-size: 14px; animation-delay: 2.7s; }
+        &.s4 { left: 68%; bottom: 6%; font-size: 11px; animation-delay: 0.9s; }
+        &.s5 { left: 82%; bottom: 12%; font-size: 13px; animation-delay: 3.3s; }
+        &.s6 { left: 91%; bottom: 4%; font-size: 9px; animation-delay: 4.5s; }
+      }
+    }
+
+    @keyframes receptionSparkRise {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.7);
+      }
+      25% {
+        opacity: 0.72;
+      }
+      75% {
+        opacity: 0.5;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(8px, -110px, 0) scale(1.15);
+      }
+    }
+
+    .corner-lantern {
+      position: absolute;
+      top: 0;
+      width: 52px;
+      height: 78px;
+      pointer-events: none;
+      z-index: 2;
+      transform-origin: top center;
+      animation: cornerLanternSway 4.2s ease-in-out infinite alternate;
+
+      &.left-lantern {
+        left: 22px;
+      }
+
+      &.right-lantern {
+        right: 22px;
+        animation-delay: -2.1s;
+      }
+
+      .lantern-flame-pulse {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: flameFlicker 1.3s ease-in-out infinite alternate;
+      }
+
+      .lantern-aura-pulse {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: flameAura 2s ease-in-out infinite alternate;
+      }
+
+      @media (max-width: 640px) {
+        width: 36px;
+        height: 54px;
+        &.left-lantern { left: 8px; }
+        &.right-lantern { right: 8px; }
+      }
+    }
+
+    @keyframes cornerLanternSway {
+      0% { transform: rotate(-3.5deg); }
+      100% { transform: rotate(3.5deg); }
+    }
+
+    .reception-chapter-pill {
+      position: relative;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(250, 224, 154, 0.14);
+      border: 1px solid rgba(250, 224, 154, 0.38);
+      color: #fae09a;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+
+      .pill-spark {
+        font-size: 10px;
+        color: #dfb25d;
+      }
+
+      @media (max-width: 640px) {
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        padding: 5px 12px;
+        white-space: nowrap;
+      }
+    }
+
+    .reception-banner {
+      position: relative;
+      z-index: 3;
+
+      .reception-malayalam {
+        color: #fae09a !important;
+        text-shadow: 0 2px 14px rgba(250, 224, 154, 0.25);
+      }
+
+      .reception-banner-sub {
+        color: #e6c687 !important;
+      }
+    }
+
+    .reception-lead {
+      position: relative;
+      z-index: 3;
+      color: rgba(251, 243, 230, 0.9) !important;
+    }
+
+    .reception-highlights-grid {
+      position: relative;
+      z-index: 3;
+    }
+
+    .reception-hl-item {
+      background: rgba(255, 248, 236, 0.08) !important;
+      border: 1px solid rgba(223, 178, 93, 0.34) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24) !important;
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition:
+        opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.3s ease,
+        box-shadow 0.3s ease !important;
+
+      &.delay-1 { transition-delay: 0.08s; }
+      &.delay-2 { transition-delay: 0.20s; }
+      &.delay-3 { transition-delay: 0.32s; }
+
+      &:hover {
+        background: rgba(255, 248, 236, 0.13) !important;
+        border-color: rgba(250, 224, 154, 0.65) !important;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34), 0 0 20px rgba(223, 178, 93, 0.18) !important;
+      }
+
+      .reception-hl-icon {
+        background: rgba(223, 178, 93, 0.18) !important;
+        border-color: rgba(250, 224, 154, 0.45) !important;
+
+        svg {
+          stroke: #fae09a !important;
+        }
+      }
+
+      .hl-title {
+        color: #fae09a !important;
+      }
+
+      .hl-value {
+        color: #ffffff !important;
+      }
+
+      .hl-note {
+        color: rgba(251, 243, 230, 0.78) !important;
+      }
+    }
+
+    .reception-actions-footer {
+      position: relative;
+      z-index: 3;
+      margin-top: 32px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+
+      .reception-map-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 26px;
+        border-radius: 32px;
+        background: linear-gradient(135deg, #fff5d6 0%, #f0c66f 100%);
+        border: 1px solid rgba(255, 245, 214, 0.75);
+        color: #2b0e16;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-decoration: none;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+        .nav-icon {
+          width: 17px;
+          height: 17px;
+          stroke: #2b0e16;
+        }
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 14px 34px rgba(250, 224, 154, 0.3);
+        }
+      }
+
+      .reception-cal-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 24px;
+        border-radius: 32px;
+        background: rgba(255, 248, 236, 0.1);
+        border: 1.5px solid rgba(250, 224, 154, 0.45);
+        color: #fae09a;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+
+        .nav-icon {
+          width: 17px;
+          height: 17px;
+          stroke: #fae09a;
+        }
+
+        &:hover {
+          background: rgba(255, 248, 236, 0.18);
+          border-color: #fae09a;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hanging-lamp-group,
+      .lamp-flame,
+      .lamp-glow,
+      .fairy-light,
+      .corner-lantern,
+      .rec-spark,
+      .bridge-line,
+      .bridge-traveler {
+        animation: none !important;
+      }
+
+      .reception-showcase-card,
+      .reception-hl-item,
+      .functions-journey-bridge,
+      .action-suite-grid .suite-card {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
       }
     }
 
@@ -3652,7 +4565,7 @@ interface PhotoItem {
       }
 
       .venue-mini-map-preview {
-        height: 95px;
+        height: 112px;
       }
     }
   `]
@@ -3668,8 +4581,11 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   @ViewChild('promiseCenterCol') private promiseCenterColRef?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow1') private promiseRow1Ref?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow2') private promiseRow2Ref?: ElementRef<HTMLElement>;
+  @ViewChild('venuesGridRef') private venuesGridRef?: ElementRef<HTMLElement>;
+  @ViewChild('receptionCardRef') private receptionCardRef?: ElementRef<HTMLElement>;
 
   private promiseObserver: IntersectionObserver | null = null;
+  private revealObserver: IntersectionObserver | null = null;
   private promiseRafId: number | null = null;
   private promiseInView = false;
   private promiseScrollUnlisten: (() => void) | null = null;
@@ -3684,8 +4600,15 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   readonly hoveredPillar = signal<number | null>(null);
 
   readonly mapsUrl = signal<string>(INVITE_CONFIG.mapsUrl || 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara');
+  readonly receptionMapsUrl = signal<string>(INVITE_CONFIG.receptionMapsUrl || 'https://maps.app.goo.gl/BhGnrygvAvL6khhC9');
 
-  // Live countdown state
+  // Scroll-reveal animation states for venues & reception showcase
+  readonly venuesVisible = signal<boolean>(false);
+  readonly receptionVisible = signal<boolean>(false);
+
+  // Live countdown state (supports toggling between Wedding Apr 4 & Reception Apr 7)
+  readonly activeCountdownEvent = signal<'wedding' | 'reception'>('wedding');
+  readonly isCountdownSwitching = signal<boolean>(false);
   private readonly diffMs = signal<number>(0);
   readonly days = computed(() => Math.max(0, Math.floor(this.diffMs() / (1000 * 60 * 60 * 24))));
   readonly hours = computed(() => Math.max(0, Math.floor((this.diffMs() / (1000 * 60 * 60)) % 24)));
@@ -3694,9 +4617,11 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Address copied state
   readonly addressCopied = signal<boolean>(false);
+  readonly receptionAddressCopied = signal<boolean>(false);
 
   // Audio melody state (shared singleton across Home and /photos)
   readonly isAudioPlaying = this.audioService.isPlaying;
+  readonly isAudioMuted = this.audioService.isMuted;
 
   // Photo gallery state
   readonly photos = signal<PhotoItem[]>([
@@ -3744,6 +4669,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   ngAfterViewInit(): void {
     if (typeof window !== 'undefined') {
       this.setupPromiseSplitChoreography();
+      this.setupReceptionScrollReveals();
     }
   }
 
@@ -3754,6 +4680,10 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     if (this.promiseObserver) {
       this.promiseObserver.disconnect();
       this.promiseObserver = null;
+    }
+    if (this.revealObserver) {
+      this.revealObserver.disconnect();
+      this.revealObserver = null;
     }
     if (this.promiseRafId !== null) {
       cancelAnimationFrame(this.promiseRafId);
@@ -3773,7 +4703,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     if (typeof document === 'undefined') return;
     const el = document.getElementById('ceremony-functions');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -3949,12 +4879,55 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
+  private setupReceptionScrollReveals(): void {
+    const venuesEl = this.venuesGridRef?.nativeElement;
+    const receptionEl = this.receptionCardRef?.nativeElement;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      this.venuesVisible.set(true);
+      this.receptionVisible.set(true);
+      return;
+    }
+
+    this.ngZone.runOutsideAngular(() => {
+      this.revealObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            if (entry.target === venuesEl && !this.venuesVisible()) {
+              this.ngZone.run(() => this.venuesVisible.set(true));
+              this.revealObserver?.unobserve(entry.target);
+            } else if (entry.target === receptionEl && !this.receptionVisible()) {
+              this.ngZone.run(() => this.receptionVisible.set(true));
+              this.revealObserver?.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.08, rootMargin: '60px 0px 60px 0px' }
+      );
+
+      if (venuesEl) this.revealObserver.observe(venuesEl);
+      if (receptionEl) this.revealObserver.observe(receptionEl);
+    });
+  }
+
   pad(num: number): string {
     return num.toString().padStart(2, '0');
   }
 
+  selectCountdownEvent(evt: 'wedding' | 'reception'): void {
+    if (this.activeCountdownEvent() === evt) return;
+    this.isCountdownSwitching.set(true);
+    this.activeCountdownEvent.set(evt);
+    this.updateCountdown();
+    setTimeout(() => this.isCountdownSwitching.set(false), 260);
+  }
+
   private updateCountdown(): void {
-    const target = new Date(INVITE_CONFIG.weddingDateISO).getTime();
+    const iso = this.activeCountdownEvent() === 'wedding'
+      ? INVITE_CONFIG.weddingDateISO
+      : INVITE_CONFIG.receptionDateISO;
+    const target = new Date(iso).getTime();
     const now = Date.now();
     this.diffMs.set(Math.max(0, target - now));
   }
@@ -4062,12 +5035,36 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
-  // Add to Calendar
+  // Copy Reception Venue Address (Groom's Residence)
+  copyReceptionAddress(): void {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText('Kottivattath Meethal, Kathiyode-Nadukil Road, Omassery, Kozhikode, Kerala');
+      this.receptionAddressCopied.set(true);
+      setTimeout(() => this.receptionAddressCopied.set(false), 3000);
+    }
+  }
+
+  // Add currently selected countdown event to Calendar
   addToCalendar(): void {
+    if (this.activeCountdownEvent() === 'reception') {
+      this.addReceptionToCalendar();
+      return;
+    }
     const title = encodeURIComponent('Wedding: Ajith & Ammu');
     const details = encodeURIComponent('Auspicious Wedding Muhurtham of Ajith and Ammu followed by traditional Kerala Sadhya feast.');
     const location = encodeURIComponent('St. Paul\'s Auditorium, Puthoor, Kottarakkara, Kerala');
     const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=20270404T044500Z/20270404T093000Z&details=${details}&location=${location}`;
+    if (typeof window !== 'undefined') {
+      window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  // Add Wedding Reception (April 7, 2027) to Calendar
+  addReceptionToCalendar(): void {
+    const title = encodeURIComponent('Wedding Reception: Ajith & Ammu');
+    const details = encodeURIComponent('Wedding Reception of Ajith & Ammu at the Groom\'s Residence — Kottivattath Meethal, Kathiyode-Nadukil Road, Omassery, Kozhikode.');
+    const location = encodeURIComponent('Kottivattath Meethal, Kathiyode-Nadukil Road, Omassery, Kozhikode, Kerala');
+    const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=20270407/20270408&details=${details}&location=${location}`;
     if (typeof window !== 'undefined') {
       window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
     }

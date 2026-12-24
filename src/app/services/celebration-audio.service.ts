@@ -1,4 +1,4 @@
-import { Injectable, signal, inject, NgZone } from '@angular/core';
+import { Injectable, signal, computed, inject, NgZone } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class CelebrationAudioService {
@@ -8,11 +8,13 @@ export class CelebrationAudioService {
   private pausedByVideo = false;
   private wasPlayingBeforeVideo = false;
   private unlockListenersAttached = false;
+  private unlockInFlight = false;
   private unlockUnlisten: (() => void) | null = null;
 
   readonly isPlaying = signal<boolean>(false);
   readonly isMuted = signal<boolean>(false);
   readonly waitingForGesture = signal<boolean>(false);
+  readonly isAudioOn = computed(() => !this.isMuted());
 
   private ensureAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
@@ -53,10 +55,12 @@ export class CelebrationAudioService {
       const p = el.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
+          this.unlockInFlight = false;
           this.isPlaying.set(true);
           this.waitingForGesture.set(false);
           this.clearUnlockListeners();
         }).catch(() => {
+          this.unlockInFlight = false;
           this.isPlaying.set(false);
           if (attachFallbackOnBlock) {
             this.waitingForGesture.set(true);
@@ -78,27 +82,35 @@ export class CelebrationAudioService {
     this.unlockListenersAttached = true;
 
     this.ngZone.runOutsideAngular(() => {
-      const unlock = () => {
+      const unlock = (event: Event) => {
+        if (event.target instanceof Element && event.target.closest('[data-audio-toggle]')) {
+          return;
+        }
         if (this.userExplicitlyMuted) {
           this.clearUnlockListeners();
           return;
         }
+        if (this.unlockInFlight || this.isPlaying()) {
+          return;
+        }
         const el = this.ensureAudio();
         if (!el) return;
+        this.unlockInFlight = true;
         this.ngZone.run(() => {
           this.tryPlayAudio(el, false);
         });
-        this.clearUnlockListeners();
       };
 
       const opts: AddEventListenerOptions = { capture: true, passive: true };
       window.addEventListener('pointerdown', unlock, opts);
-      window.addEventListener('touchstart', unlock, opts);
+      window.addEventListener('touchend', unlock, opts);
+      window.addEventListener('click', unlock, opts);
       window.addEventListener('keydown', unlock, opts);
 
       this.unlockUnlisten = () => {
         window.removeEventListener('pointerdown', unlock, true);
-        window.removeEventListener('touchstart', unlock, true);
+        window.removeEventListener('touchend', unlock, true);
+        window.removeEventListener('click', unlock, true);
         window.removeEventListener('keydown', unlock, true);
       };
     });
@@ -148,14 +160,17 @@ export class CelebrationAudioService {
     const el = this.ensureAudio();
     if (!el) return;
 
-    if (this.isPlaying() && !this.isMuted()) {
+    if (!this.isMuted()) {
       this.userExplicitlyMuted = true;
+      this.unlockInFlight = false;
       this.isMuted.set(true);
       this.waitingForGesture.set(false);
       this.clearUnlockListeners();
+      el.muted = true;
       el.pause();
     } else {
       this.userExplicitlyMuted = false;
+      this.unlockInFlight = false;
       this.pausedByVideo = false;
       this.isMuted.set(false);
       this.tryPlayAudio(el, false);

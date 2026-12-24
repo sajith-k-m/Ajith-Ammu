@@ -53,16 +53,17 @@ import { FilmStripGalleryComponent, FilmFrameItem } from '../../components/film-
           <button
             type="button"
             class="topbar-mute-btn"
-            [class.playing]="audioService.isPlaying()"
-            [class.is-muted]="!audioService.isPlaying()"
+            data-audio-toggle
+            [class.playing]="audioService.isAudioOn()"
+            [class.is-muted]="audioService.isMuted()"
             (click)="audioService.toggleMute()"
-            [attr.aria-label]="audioService.isPlaying() ? 'Mute background music' : 'Unmute background music'"
+            [attr.aria-label]="audioService.isMuted() ? 'Unmute background music' : 'Mute background music'"
           >
             <app-lottie-volume-icon
-              [muted]="!audioService.isPlaying()"
+              [muted]="audioService.isMuted()"
               [size]="16"
             />
-            <span>{{ audioService.isPlaying() ? 'Mute' : 'Unmute' }}</span>
+            <span>{{ audioService.isMuted() ? 'Unmute' : 'Mute' }}</span>
           </button>
         </div>
       </header>

@@ -225,14 +225,14 @@ import { CommonModule } from '@angular/common';
                 <!-- 2-Column Editorial Pastel Tiles inside Phone -->
                 <div class="reveal-bento-grid">
                   <div class="bento-tile tile-blush">
-                    <span class="tile-tag">MUHURTHAM</span>
+                    <span class="tile-tag">WEDDING • APR 4</span>
                     <strong class="tile-val">10:15 AM</strong>
-                    <span class="tile-sub">Meenam 21</span>
+                    <span class="tile-sub">St. Paul's, Kollam</span>
                   </div>
                   <div class="bento-tile tile-sage">
-                    <span class="tile-tag">SANCTUARY</span>
-                    <strong class="tile-val">St. Paul's</strong>
-                    <span class="tile-sub">Kottarakkara</span>
+                    <span class="tile-tag">RECEPTION • APR 7</span>
+                    <strong class="tile-val">Kottivattath Meethal</strong>
+                    <span class="tile-sub">Omassery, Kozhikode</span>
                   </div>
                 </div>
 
@@ -902,9 +902,9 @@ import { CommonModule } from '@angular/common';
 
         .tile-val {
           font-family: var(--font-royal);
-          font-size: 11px;
+          font-size: 9.8px;
           font-weight: 800;
-          line-height: 1.1;
+          line-height: 1.15;
         }
 
         .tile-sub {
