@@ -16,7 +16,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { INVITE_CONFIG } from '../../invite.config';
-import { CelebrationAudioService } from '../../services/celebration-audio.service';
 import { SaveTheDatePhoneComponent } from '../save-the-date-phone/save-the-date-phone.component';
 
 interface PhotoItem {
@@ -37,32 +36,6 @@ interface PhotoItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="luxury-details-container" aria-label="Event Details, Countdown & Gallery">
-
-      <!-- Ambient Audio Controller Pill (Top Floating) -->
-      <div class="audio-control-bar">
-        <button
-          type="button"
-          class="audio-toggle-btn"
-          data-audio-toggle
-          [class.playing]="!isAudioMuted()"
-          (click)="toggleAudio()"
-          aria-label="Toggle ambient wedding melody"
-        >
-          <div class="sound-wave" aria-hidden="true">
-            <span class="bar bar-1"></span>
-            <span class="bar bar-2"></span>
-            <span class="bar bar-3"></span>
-            <span class="bar bar-4"></span>
-          </div>
-          <span class="audio-label">{{ isAudioMuted() ? 'Play Celebration Melody' : 'Mute Celebration Melody' }}</span>
-        </button>
-
-        <a routerLink="/photos" class="photos-nav-pill" aria-label="Open Photos Page">
-          <span class="aperture-dot" aria-hidden="true"></span>
-          <span>Photos Gallery</span>
-          <span class="arrow">&rarr;</span>
-        </a>
-      </div>
 
       <!-- Section 1: Royal Monogram & Greeting -->
       <header class="royal-header reveal-item">
@@ -85,6 +58,11 @@ interface PhotoItem {
         <p class="family-invitation">Together with our families, we invite you to celebrate</p>
         <h1 class="couple-title shiny-text blur-text-reveal">Ajith &amp; Ammu</h1>
         <p class="wedding-tagline">A celebration of eternal love, quiet laughter &amp; two hearts becoming one</p>
+        <p class="header-wedding-date">
+          <span class="date-ornament" aria-hidden="true">&#10022;</span>
+          <span>Sunday, 4 April 2027</span>
+          <span class="date-ornament" aria-hidden="true">&#10022;</span>
+        </p>
 
         <div class="ornate-gold-divider" aria-hidden="true">
           <span class="divider-line"></span>
@@ -1019,112 +997,6 @@ interface PhotoItem {
       position: relative;
     }
 
-    /* Ambient Audio Controller Bar */
-    .audio-control-bar {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      width: 100%;
-      margin-bottom: -15px;
-    }
-
-    .photos-nav-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 10px 20px;
-      border-radius: 40px;
-      background: #2b0e16;
-      border: 1.5px solid rgba(223, 178, 93, 0.52);
-      color: #fbf3e6;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      box-shadow: 0 8px 24px rgba(43, 14, 22, 0.2);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease;
-
-      .aperture-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #dfb25d;
-        box-shadow: 0 0 8px rgba(223, 178, 93, 0.75);
-      }
-
-      &:hover {
-        transform: translateY(-2px);
-        background: #3d141e;
-        border-color: #dfb25d;
-      }
-    }
-
-    .audio-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 22px;
-      border-radius: 40px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1.5px solid rgba(212, 155, 80, 0.45);
-      color: #3b141d;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(184, 107, 88, 0.14), inset 0 1px 0 #ffffff;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-      &:hover {
-        transform: translateY(-2px);
-        border-color: rgba(212, 155, 80, 0.85);
-        box-shadow: 0 12px 30px rgba(184, 107, 88, 0.22);
-      }
-
-      &.playing {
-        border-color: #25a26b;
-        color: #0d4a2f;
-        background: rgba(255, 255, 255, 0.95);
-        box-shadow: 0 8px 24px rgba(37, 162, 107, 0.25);
-
-        .sound-wave .bar {
-          animation: wavePulse 0.65s ease-in-out infinite alternate;
-        }
-        .sound-wave .bar-2 { animation-delay: 0.16s; }
-        .sound-wave .bar-3 { animation-delay: 0.32s; }
-        .sound-wave .bar-4 { animation-delay: 0.48s; }
-      }
-    }
-
-    .sound-wave {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 14px;
-
-      .bar {
-        width: 3px;
-        background: currentColor;
-        border-radius: 2px;
-        height: 14px;
-        transform-origin: bottom center;
-        will-change: transform;
-      }
-      .bar-1 { transform: scaleY(0.42); }
-      .bar-2 { transform: scaleY(0.85); }
-      .bar-3 { transform: scaleY(0.64); }
-      .bar-4 { transform: scaleY(1); }
-    }
-
-    @keyframes wavePulse {
-      0% { transform: scaleY(0.25); }
-      100% { transform: scaleY(1); }
-    }
-
     /* Section 1: Royal Monogram & Greeting */
     .royal-header {
       display: flex;
@@ -1182,6 +1054,30 @@ interface PhotoItem {
       color: #54212d;
       max-width: 600px;
       line-height: 1.4;
+    }
+
+    .header-wedding-date {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 7px 20px;
+      border-radius: 999px;
+      background: rgba(255, 250, 244, 0.74);
+      border: 1px solid rgba(181, 116, 36, 0.38);
+      font-family: var(--font-royal);
+      font-size: clamp(13px, 2.8vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #6e2433;
+      box-shadow: 0 4px 14px rgba(181, 116, 36, 0.08);
+      margin-top: 2px;
+
+      .date-ornament {
+        color: #b57424;
+        font-size: 10px;
+      }
     }
 
     .ornate-gold-divider {
@@ -4450,7 +4346,6 @@ interface PhotoItem {
       .suite-card,
       .photo-frame-card,
       .story-card,
-      .audio-toggle-btn,
       .cathedral-arch-dial,
       .guestbook-note-card,
       .itinerary-timeline-card,
@@ -4572,7 +4467,6 @@ interface PhotoItem {
 })
 export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
-  private readonly audioService = inject(CelebrationAudioService);
   private timerId: number | null = null;
 
   @ViewChild('promiseRunway') private promiseRunwayRef?: ElementRef<HTMLElement>;
@@ -4618,10 +4512,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   // Address copied state
   readonly addressCopied = signal<boolean>(false);
   readonly receptionAddressCopied = signal<boolean>(false);
-
-  // Audio melody state (shared singleton across Home and /photos)
-  readonly isAudioPlaying = this.audioService.isPlaying;
-  readonly isAudioMuted = this.audioService.isMuted;
 
   // Photo gallery state
   readonly photos = signal<PhotoItem[]>([
@@ -5068,11 +4958,6 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     if (typeof window !== 'undefined') {
       window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
     }
-  }
-
-  // Celebration Melody Player: Mastered HTML5 Audio primary + Web Audio Synthesizer automatic fallback
-  toggleAudio(): void {
-    this.audioService.toggleMute();
   }
 
   // Photo Lightbox modal & File upload
