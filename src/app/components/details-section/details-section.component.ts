@@ -14,25 +14,15 @@ import {
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { INVITE_CONFIG } from '../../invite.config';
+import { CelebrationAudioService } from '../../services/celebration-audio.service';
 import { SaveTheDatePhoneComponent } from '../save-the-date-phone/save-the-date-phone.component';
-
-interface PhotoItem {
-  id: number;
-  title: string;
-  subtitle: string;
-  placeholderTag: string;
-  src?: string;
-  objectPosition?: string;
-  customImgUrl?: string;
-  aspect: 'portrait' | 'landscape' | 'square';
-}
+import { FilmStripGalleryComponent, FilmFrameItem } from '../film-strip-gallery/film-strip-gallery.component';
 
 @Component({
   selector: 'app-details-section',
   standalone: true,
-  imports: [CommonModule, RouterLink, SaveTheDatePhoneComponent],
+  imports: [CommonModule, SaveTheDatePhoneComponent, FilmStripGalleryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="luxury-details-container" aria-label="Event Details, Countdown & Gallery">
@@ -63,6 +53,17 @@ interface PhotoItem {
           <span>Sunday, 4 April 2027</span>
           <span class="date-ornament" aria-hidden="true">&#10022;</span>
         </p>
+
+        <div class="header-quick-actions" role="group" aria-label="Quick navigation">
+          <button type="button" class="header-quick-btn specular-btn" (click)="scrollToFunctions()">
+            <span class="btn-icon" aria-hidden="true">&#10022;</span>
+            <span>Functions</span>
+          </button>
+          <button type="button" class="header-quick-btn specular-btn is-accent" (click)="scrollToLocations()">
+            <span class="btn-icon" aria-hidden="true">&#9672;</span>
+            <span>Location</span>
+          </button>
+        </div>
 
         <div class="ornate-gold-divider" aria-hidden="true">
           <span class="divider-line"></span>
@@ -256,7 +257,7 @@ interface PhotoItem {
       </div>
 
       <!-- Section 3: Ceremony & Reception Venues -->
-      <div #venuesGridRef class="action-suite-grid reveal-item" [class.is-revealed]="venuesVisible()">
+      <div id="venue-locations" #venuesGridRef class="action-suite-grid reveal-item" [class.is-revealed]="venuesVisible()">
 
         <!-- Cathedral Sanctuary Venue & Navigation Card -->
         <div
@@ -269,29 +270,36 @@ interface PhotoItem {
           <div class="card-spotlight-layer" aria-hidden="true"></div>
           <div class="card-glare-overlay" aria-hidden="true"></div>
 
-          <!-- Gilded Royal Kerala Wedding Mandapam Pavilion Artwork -->
+          <!-- Grand Ceremonial Auditorium & Sanctuary Facade Artwork -->
           <div class="venue-facade-banner" aria-hidden="true">
             <svg viewBox="0 0 280 90" class="venue-facade-svg">
-              <!-- Tiered Sloping Kerala Mandapam Roof Canopy -->
-              <path d="M52 38 L140 16 L228 38 Z" fill="rgba(223, 178, 93, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-linejoin="round" />
-              <path d="M26 46 L254 46 L246 38 L34 38 Z" fill="rgba(223, 178, 93, 0.08)" stroke="url(#crestGoldGrad)" stroke-width="1.1" stroke-linejoin="round" />
-              <!-- Ornamental Diamond Finial (No Cross) -->
-              <polygon points="140,6 144,11 140,16 136,11" fill="#dfb25d" />
-              <!-- Fluted Banquet Hall Pillars -->
-              <rect x="44" y="46" width="8" height="38" rx="1" fill="rgba(223, 178, 93, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
-              <rect x="92" y="46" width="7" height="38" rx="1" fill="rgba(223, 178, 93, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="0.8" />
-              <rect x="181" y="46" width="7" height="38" rx="1" fill="rgba(223, 178, 93, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="0.8" />
-              <rect x="228" y="46" width="8" height="38" rx="1" fill="rgba(223, 178, 93, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
-              <!-- Central Ornate Mandapam Arch & Floral Garland Swags -->
-              <path d="M116 84 L116 62 C116 49 164 49 164 62 L164 84" fill="rgba(150, 96, 26, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="1.2" />
-              <path d="M52 50 Q72 62 92 50 M99 50 Q140 65 181 50 M188 50 Q208 62 228 50" fill="none" stroke="#d89c45" stroke-width="1.3" stroke-dasharray="2.2 2.2" />
-              <!-- Hanging Ornamental Bells / Pearl Drops -->
-              <circle cx="72" cy="58" r="2.2" fill="#dfb25d" />
-              <circle cx="140" cy="60" r="2.6" fill="#dfb25d" />
-              <circle cx="208" cy="58" r="2.2" fill="#dfb25d" />
-              <!-- Platform Steps -->
-              <line x1="20" y1="84" x2="260" y2="84" stroke="url(#crestGoldGrad)" stroke-width="1.3" />
-              <line x1="30" y1="88" x2="250" y2="88" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.65" />
+              <!-- Grand Central Cupola Dome & Sunburst Crest -->
+              <path d="M98 30 C98 11 182 11 182 30 Z" fill="rgba(223, 178, 93, 0.14)" stroke="url(#crestGoldGrad)" stroke-width="1.2" />
+              <path d="M114 30 C114 18 166 18 166 30" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.65" />
+              <polygon points="140,4 143.5,9 140,14 136.5,9" fill="#dfb25d" />
+              <!-- Classical Parapet Cornice & Side Banquet Wings -->
+              <rect x="34" y="30" width="212" height="7" rx="1.5" fill="rgba(223, 178, 93, 0.16)" stroke="url(#crestGoldGrad)" stroke-width="1.1" />
+              <rect x="42" y="37" width="196" height="47" fill="rgba(255, 250, 242, 0.65)" stroke="url(#crestGoldGrad)" stroke-width="1" />
+              <!-- Left & Right Arched Sanctuary Colonnade Windows -->
+              <path d="M54 74 L54 54 C54 45 78 45 78 54 L78 74 Z" fill="rgba(181, 116, 36, 0.08)" stroke="url(#crestGoldGrad)" stroke-width="1" />
+              <line x1="66" y1="47" x2="66" y2="74" stroke="url(#crestGoldGrad)" stroke-width="0.7" opacity="0.55" />
+              <path d="M202 74 L202 54 C202 45 226 45 226 54 L226 74 Z" fill="rgba(181, 116, 36, 0.08)" stroke="url(#crestGoldGrad)" stroke-width="1" />
+              <line x1="214" y1="47" x2="214" y2="74" stroke="url(#crestGoldGrad)" stroke-width="0.7" opacity="0.55" />
+              <!-- Fluted Grand Entrance Columns -->
+              <rect x="92" y="37" width="7" height="47" rx="1" fill="rgba(223, 178, 93, 0.18)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <rect x="181" y="37" width="7" height="47" rx="1" fill="rgba(223, 178, 93, 0.18)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <!-- Central Grand Ceremonial Archway & Rose Fanlight -->
+              <path d="M110 84 L110 56 C110 40 170 40 170 56 L170 84" fill="rgba(110, 35, 51, 0.11)" stroke="url(#crestGoldGrad)" stroke-width="1.3" />
+              <circle cx="140" cy="49" r="5" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.9" opacity="0.8" />
+              <circle cx="140" cy="49" r="1.8" fill="#dfb25d" />
+              <!-- Double Sanctuary Doors & Floral Thoranam Swag -->
+              <line x1="140" y1="57" x2="140" y2="84" stroke="url(#crestGoldGrad)" stroke-width="0.9" opacity="0.7" />
+              <path d="M99 42 Q120 53 140 45 Q160 53 181 42" fill="none" stroke="#d89c45" stroke-width="1.2" stroke-dasharray="2.2 2.2" />
+              <circle cx="120" cy="48" r="2" fill="#dfb25d" />
+              <circle cx="160" cy="48" r="2" fill="#dfb25d" />
+              <!-- Grand Auditorium Steps -->
+              <line x1="22" y1="84" x2="258" y2="84" stroke="url(#crestGoldGrad)" stroke-width="1.3" />
+              <line x1="32" y1="88" x2="248" y2="88" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.65" />
             </svg>
           </div>
 
@@ -373,22 +381,35 @@ interface PhotoItem {
           <div class="card-spotlight-layer" aria-hidden="true"></div>
           <div class="card-glare-overlay" aria-hidden="true"></div>
 
-          <!-- Animated Kerala Tharavadu Courtyard Canopy & Swaying Brass Hanging Lamps Artwork -->
+          <!-- Kerala Family Home Residence & Evening Palm Courtyard Artwork -->
           <div class="venue-facade-banner reception-facade-banner" aria-hidden="true">
             <svg viewBox="0 0 280 96" class="venue-facade-svg">
-              <!-- Traditional Nalukettu / Tharavadu Tiered Sloping Roof -->
-              <path d="M40 40 L140 14 L240 40 Z" fill="rgba(223, 178, 93, 0.12)" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-linejoin="round" />
-              <path d="M62 28 L140 8 L218 28" fill="none" stroke="url(#crestGoldGrad)" stroke-width="0.9" opacity="0.7" />
-              <!-- Carved Peak Mucukuda Finial -->
-              <polygon points="140,3 144,8 140,13 136,8" fill="#dfb25d" />
-              <!-- Draped Courtyard Festoons / Warm Fairy String Lights -->
-              <path d="M48 42 Q94 58 140 44 Q186 58 232 42" fill="none" stroke="#d89c45" stroke-width="1.2" stroke-dasharray="2.5 2.5" />
-              <circle cx="71" cy="49" r="2.1" fill="#ffe699" class="fairy-light l1" />
-              <circle cx="94" cy="51" r="2.4" fill="#fff3c4" class="fairy-light l2" />
-              <circle cx="117" cy="49" r="2.1" fill="#ffe699" class="fairy-light l3" />
-              <circle cx="163" cy="49" r="2.1" fill="#ffe699" class="fairy-light l4" />
-              <circle cx="186" cy="51" r="2.4" fill="#fff3c4" class="fairy-light l5" />
-              <circle cx="209" cy="49" r="2.1" fill="#ffe699" class="fairy-light l6" />
+              <!-- Evening Crescent Moon & Coconut Palms Framing the Family Residence -->
+              <path d="M235 12 A7 7 0 1 0 245 22 A5.5 5.5 0 1 1 235 12 Z" fill="#dfb25d" opacity="0.75" />
+              <path d="M26 86 Q24 52 34 28 M34 28 Q20 26 14 34 M34 28 Q22 18 16 20 M34 28 Q44 19 52 25 M34 28 Q46 31 50 39" fill="none" stroke="#18734c" stroke-width="1.2" stroke-linecap="round" opacity="0.55" />
+              <path d="M254 86 Q256 54 246 32 M246 32 Q234 28 228 35 M246 32 Q238 22 232 23 M246 32 Q256 23 264 29 M246 32 Q258 34 263 42" fill="none" stroke="#18734c" stroke-width="1.2" stroke-linecap="round" opacity="0.55" />
+
+              <!-- Hipped Kerala Home Roof + Welcoming Front Gable Porch -->
+              <path d="M52 40 L74 18 L206 18 L228 40 Z" fill="rgba(166, 101, 27, 0.13)" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M104 40 L140 13 L176 40 Z" fill="rgba(223, 178, 93, 0.2)" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-linejoin="round" />
+              <circle cx="140" cy="29" r="3.5" fill="rgba(255, 226, 150, 0.7)" stroke="#b57424" stroke-width="0.9" />
+              <line x1="74" y1="18" x2="206" y2="18" stroke="#b57424" stroke-width="1.6" />
+
+              <!-- Home Walls & Warm Glowing Veranda Windows -->
+              <rect x="58" y="40" width="164" height="46" fill="rgba(255, 249, 242, 0.72)" stroke="url(#crestGoldGrad)" stroke-width="1" />
+              <rect x="76" y="52" width="22" height="19" rx="2" fill="rgba(255, 210, 115, 0.38)" stroke="#b57424" stroke-width="0.9" />
+              <line x1="87" y1="52" x2="87" y2="71" stroke="#b57424" stroke-width="0.7" opacity="0.65" />
+              <rect x="182" y="52" width="22" height="19" rx="2" fill="rgba(255, 210, 115, 0.38)" stroke="#b57424" stroke-width="0.9" />
+              <line x1="193" y1="52" x2="193" y2="71" stroke="#b57424" stroke-width="0.7" opacity="0.65" />
+
+              <!-- Warm Fairy String Lights Draped Across Porch -->
+              <path d="M58 41 Q99 54 140 43 Q181 54 222 41" fill="none" stroke="#d89c45" stroke-width="1.1" stroke-dasharray="2.4 2.4" />
+              <circle cx="71" cy="46" r="2.1" fill="#ffe699" class="fairy-light l1" />
+              <circle cx="94" cy="49" r="2.4" fill="#fff3c4" class="fairy-light l2" />
+              <circle cx="117" cy="47" r="2.1" fill="#ffe699" class="fairy-light l3" />
+              <circle cx="163" cy="47" r="2.1" fill="#ffe699" class="fairy-light l4" />
+              <circle cx="186" cy="49" r="2.4" fill="#fff3c4" class="fairy-light l5" />
+              <circle cx="209" cy="46" r="2.1" fill="#ffe699" class="fairy-light l6" />
 
               <!-- Swaying Left & Right Hanging Brass Thookuvilakku Oil Lamps -->
               <g class="hanging-lamp-group lamp-left">
@@ -406,17 +427,16 @@ interface PhotoItem {
                 <circle cx="212" cy="55.5" r="5" fill="rgba(255, 200, 90, 0.28)" class="lamp-glow" />
               </g>
 
-              <!-- Carved Wooden Tharavadu Pillars & Open Welcome Courtyard Door -->
-              <rect x="48" y="40" width="7" height="46" rx="1" fill="rgba(166, 101, 27, 0.16)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
-              <rect x="225" y="40" width="7" height="46" rx="1" fill="rgba(166, 101, 27, 0.16)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
-              <path d="M116 86 L116 58 C116 46 164 46 164 58 L164 86" fill="rgba(110, 35, 51, 0.12)" stroke="url(#crestGoldGrad)" stroke-width="1.2" />
-              <!-- Standing Nilavilakku Lamp in Center Doorway -->
-              <line x1="140" y1="84" x2="140" y2="66" stroke="#b57424" stroke-width="1.5" />
+              <!-- Porch Pillars, Open Home Doorway & Standing Nilavilakku -->
+              <rect x="108" y="40" width="5.5" height="46" rx="1" fill="rgba(166, 101, 27, 0.18)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <rect x="166.5" y="40" width="5.5" height="46" rx="1" fill="rgba(166, 101, 27, 0.18)" stroke="url(#crestGoldGrad)" stroke-width="0.9" />
+              <path d="M123 86 L123 59 C123 49 157 49 157 59 L157 86" fill="rgba(24, 115, 76, 0.10)" stroke="url(#crestGoldGrad)" stroke-width="1.2" />
+              <line x1="140" y1="84" x2="140" y2="67" stroke="#b57424" stroke-width="1.5" />
               <ellipse cx="140" cy="84" rx="5" ry="1.4" fill="#b57424" />
-              <ellipse cx="140" cy="66" rx="4.5" ry="1.6" fill="#dfb25d" />
-              <circle cx="140" cy="62" r="2.2" fill="#ffcf6b" class="lamp-flame" />
+              <ellipse cx="140" cy="67" rx="4.2" ry="1.5" fill="#dfb25d" />
+              <circle cx="140" cy="63" r="2.2" fill="#ffcf6b" class="lamp-flame" />
 
-              <!-- Courtyard Steps -->
+              <!-- Home Courtyard Steps -->
               <line x1="22" y1="86" x2="258" y2="86" stroke="url(#crestGoldGrad)" stroke-width="1.3" />
               <line x1="34" y1="90" x2="246" y2="90" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.65" />
             </svg>
@@ -491,152 +511,27 @@ interface PhotoItem {
 
       </div>
 
-      <!-- Section 4: Interactive Artisanal Photo Treasury with ReactBits TrueFocus -->
-      <div class="photo-gallery-section reveal-item">
+      <!-- Section 4: 35mm Celluloid Film Strip Gallery & Engagement Reels -->
+      <section
+        #filmGallerySectionRef
+        id="film-gallery-section"
+        class="film-gallery-section"
+        aria-label="35mm Wedding Film Strip Gallery"
+      >
         <div class="section-title-wrap">
-          <span class="section-eyebrow">A TREASURY OF SACRED MEMORIES</span>
-          <h2 class="section-heading shiny-text">Our Story in Frames</h2>
-          <p class="section-subtext">Every glance held a promise, every journey brought us here. Tap any frame to preview or personalize with photos.</p>
-          <a routerLink="/photos" class="launch-lens-page-btn">
-            <span>Enter 35mm Lens Photos Page</span>
-            <span class="btn-arrow">&rarr;</span>
-          </a>
+          <span class="section-eyebrow">35MM CELLULOID ARCHIVE</span>
+          <h2 class="section-heading shiny-text">Our Story on Film</h2>
+          <p class="section-subtext">Swipe or step through our 35mm moments &amp; reels, or tap the center frame to inspect up close.</p>
         </div>
 
-        <div class="gallery-grid" [class.has-hover]="hoveredPhotoId() !== null">
-          @for (photo of photos(); track photo.id) {
-            <div
-              class="photo-card {{ photo.aspect }} spotlight-card"
-              [class.focused]="hoveredPhotoId() === photo.id"
-              [class.blurred]="hoveredPhotoId() !== null && hoveredPhotoId() !== photo.id"
-              (mouseenter)="hoveredPhotoId.set(photo.id)"
-              (mouseleave)="hoveredPhotoId.set(null)"
-              (click)="openPhotoModal(photo)"
-              (mousemove)="onCardTilt($event, cardEl)"
-              (mouseleave)="onCardLeave(cardEl)"
-              #cardEl
-            >
-              <!-- ReactBits Spotlight & Glare Layers -->
-              <div class="card-spotlight-layer" aria-hidden="true"></div>
-              <div class="card-glare-overlay" aria-hidden="true"></div>
-
-              <!-- Baroque 24K Gold Corner Rosettes -->
-              <div class="baroque-corner tl" aria-hidden="true">
-                <svg viewBox="0 0 28 28" class="corner-svg"><path d="M2 2 L26 2 C16 4 6 14 2 26 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.6"/><circle cx="8" cy="8" r="2.5" fill="#dfb25d"/></svg>
-              </div>
-              <div class="baroque-corner tr" aria-hidden="true">
-                <svg viewBox="0 0 28 28" class="corner-svg"><path d="M26 2 L2 2 C12 4 22 14 26 26 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.6"/><circle cx="20" cy="8" r="2.5" fill="#dfb25d"/></svg>
-              </div>
-              <div class="baroque-corner bl" aria-hidden="true">
-                <svg viewBox="0 0 28 28" class="corner-svg"><path d="M2 26 L26 26 C16 24 6 14 2 2 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.6"/><circle cx="8" cy="20" r="2.5" fill="#dfb25d"/></svg>
-              </div>
-              <div class="baroque-corner br" aria-hidden="true">
-                <svg viewBox="0 0 28 28" class="corner-svg"><path d="M26 26 L2 26 C12 24 22 14 26 2 Z" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1.6"/><circle cx="20" cy="20" r="2.5" fill="#dfb25d"/></svg>
-              </div>
-
-              <div class="photo-frame-content" [class.has-photo]="photo.customImgUrl || photo.src">
-                @if (photo.customImgUrl || photo.src) {
-                  <img
-                    [src]="photo.customImgUrl || photo.src"
-                    [alt]="photo.title"
-                    [style.objectPosition]="photo.objectPosition || 'center center'"
-                    class="custom-photo-img"
-                    loading="lazy"
-                  />
-                } @else {
-                  <!-- Handcrafted Royal Art Silhouette Placeholders -->
-                  <div class="luxury-placeholder-art artwork-frame-{{ photo.id }}">
-                    <div class="art-silhouette-canvas">
-                      @switch (photo.id) {
-                        @case (1) {
-                          <!-- Frame 1: Mandapam & Sacred Vows -->
-                          <svg viewBox="0 0 160 160" class="art-svg">
-                            <circle cx="80" cy="80" r="70" fill="none" stroke="url(#crestGoldGrad)" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
-                            <path d="M30 40 Q80 15 130 40 L130 46 Q80 25 30 46 Z" fill="url(#crestGoldGrad)" opacity="0.6"/>
-                            <!-- Couple Silhouette -->
-                            <ellipse cx="68" cy="72" rx="12" ry="14" fill="#6e2333" opacity="0.8"/>
-                            <path d="M52 135 C52 95 84 95 84 135 Z" fill="#6e2333" opacity="0.8"/>
-                            <ellipse cx="94" cy="74" rx="10" ry="12" fill="#8c3346" opacity="0.8"/>
-                            <path d="M82 135 C82 100 108 100 108 135 Z" fill="#8c3346" opacity="0.8"/>
-                            <circle cx="80" cy="62" r="3" fill="#dfb25d"/>
-                          </svg>
-                        }
-                        @case (2) {
-                          <!-- Frame 2: Whispers Under Starlight & Palms -->
-                          <svg viewBox="0 0 160 160" class="art-svg">
-                            <path d="M125 35 A22 22 0 1 0 145 60 A18 18 0 1 1 125 35 Z" fill="url(#crestGoldGrad)" opacity="0.75"/>
-                            <path d="M25 140 Q40 80 70 50 Q60 55 45 62 M70 50 Q85 60 90 70 M70 50 Q65 40 50 35 M70 50 Q75 35 90 35" stroke="url(#crestGoldGrad)" stroke-width="1.8" fill="none" opacity="0.6"/>
-                            <ellipse cx="95" cy="100" rx="10" ry="12" fill="#6e2333" opacity="0.8"/>
-                            <ellipse cx="115" cy="102" rx="9" ry="11" fill="#8c3346" opacity="0.8"/>
-                            <path d="M82 145 C82 118 128 118 128 145 Z" fill="#6e2333" opacity="0.75"/>
-                          </svg>
-                        }
-                        @case (3) {
-                          <!-- Frame 3: Traditional Kerala Nilavilakku (Sacred Lamp) -->
-                          <svg viewBox="0 0 160 160" class="art-svg">
-                            <ellipse cx="80" cy="142" rx="35" ry="8" fill="url(#crestGoldGrad)" opacity="0.6"/>
-                            <path d="M76 140 L76 75 L84 75 L84 140 Z" fill="url(#crestGoldGrad)" opacity="0.7"/>
-                            <ellipse cx="80" cy="75" rx="30" ry="8" fill="url(#crestGoldGrad)" opacity="0.8"/>
-                            <path d="M78 72 Q80 50 80 48 Q82 50 82 72 Z" fill="#dfb25d"/>
-                            <circle cx="80" cy="46" r="6" fill="#fae09a"/>
-                            <!-- Jasmine Garland -->
-                            <path d="M50 78 Q80 98 110 78" fill="none" stroke="#fff8db" stroke-width="3" stroke-dasharray="2 3"/>
-                          </svg>
-                        }
-                        @case (4) {
-                          <!-- Frame 4: Sunset Backwaters & Lotus -->
-                          <svg viewBox="0 0 160 160" class="art-svg">
-                            <circle cx="80" cy="65" r="28" fill="url(#crestGoldGrad)" opacity="0.4"/>
-                            <line x1="20" y1="105" x2="140" y2="105" stroke="url(#crestGoldGrad)" stroke-width="1.5" opacity="0.6"/>
-                            <line x1="35" y1="118" x2="125" y2="118" stroke="url(#crestGoldGrad)" stroke-width="1" opacity="0.4"/>
-                            <line x1="50" y1="130" x2="110" y2="130" stroke="url(#crestGoldGrad)" stroke-width="0.8" opacity="0.3"/>
-                            <!-- Couple in Kettuvallam -->
-                            <path d="M45 105 Q80 120 115 105 Z" fill="#6e2333" opacity="0.7"/>
-                            <circle cx="75" cy="95" r="5" fill="#8c3346"/>
-                            <circle cx="85" cy="96" r="4.5" fill="#6e2333"/>
-                          </svg>
-                        }
-                        @case (5) {
-                          <!-- Frame 5: Sacred Rings & Garland -->
-                          <svg viewBox="0 0 160 160" class="art-svg">
-                            <circle cx="68" cy="80" r="22" fill="none" stroke="url(#crestGoldGrad)" stroke-width="3"/>
-                            <circle cx="92" cy="80" r="22" fill="none" stroke="url(#crestGoldGrad)" stroke-width="3"/>
-                            <!-- Diamond Glint -->
-                            <polygon points="68,54 71,58 75,58 72,61 73,65 68,62 63,65 64,61 61,58 65,58" fill="#fff8db"/>
-                          </svg>
-                        }
-                        @default {
-                          <!-- Frame 6: Grand Procession & Muthukkuda -->
-                          <svg viewBox="0 0 160 160" class="art-svg">
-                            <path d="M40 70 Q80 25 120 70 Z" fill="url(#crestGoldGrad)" opacity="0.65"/>
-                            <line x1="80" y1="70" x2="80" y2="135" stroke="url(#crestGoldGrad)" stroke-width="2.5"/>
-                            <!-- Decorative umbrella tassels -->
-                            <circle cx="45" cy="74" r="3" fill="#dfb25d"/>
-                            <circle cx="62" cy="74" r="3" fill="#dfb25d"/>
-                            <circle cx="80" cy="74" r="3" fill="#dfb25d"/>
-                            <circle cx="98" cy="74" r="3" fill="#dfb25d"/>
-                            <circle cx="115" cy="74" r="3" fill="#dfb25d"/>
-                            <ellipse cx="80" cy="25" rx="5" ry="3" fill="#dfb25d"/>
-                          </svg>
-                        }
-                      }
-                    </div>
-                    <span class="placeholder-badge">{{ photo.placeholderTag }}</span>
-                  </div>
-                }
-
-                <div class="frame-shimmer" aria-hidden="true"></div>
-
-                <div class="photo-caption-bar">
-                  <h4 class="photo-card-title">{{ photo.title }}</h4>
-                  <p class="photo-card-sub">{{ photo.subtitle }}</p>
-                  <span class="tap-hint">Tap to inspect or personalize &rsaquo;</span>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      </div>
+        <app-film-strip-gallery
+          [frames]="filmFrames()"
+          [revealProgress]="filmSectionVisible() ? 1 : 0"
+          [lightboxPaused]="!!activeFilmFrame()"
+          (frameClicked)="openLightbox($event)"
+          (videoPlaybackChange)="onVideoPlaybackChange($event)"
+        />
+      </section>
 
       <!-- Section 5: The Sacred Muhurtham & Event Details -->
       <div id="ceremony-functions" class="ceremony-details-section reveal-item">
@@ -886,13 +781,14 @@ interface PhotoItem {
                 <span class="pillar-label">FUNCTIONS</span>
               </button>
 
-              <a
+              <button
                 #promiseRow2
-                routerLink="/photos"
+                type="button"
                 class="promise-pillar-row"
+                (click)="scrollToPhotos()"
               >
                 <span class="pillar-label">PHOTOS</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -917,46 +813,53 @@ interface PhotoItem {
         <p class="footer-credit">Handcrafted with celebration &bull; April 2027</p>
       </footer>
 
-      <!-- Lightbox Modal for Photo Placeholders & Image Upload -->
-      @if (selectedPhoto()) {
-        <div class="modal-backdrop" (click)="closePhotoModal()" role="dialog" aria-modal="true">
-          <div class="modal-dialog photo-modal-dialog" (click)="$event.stopPropagation()">
-            <button type="button" class="modal-close-btn" (click)="closePhotoModal()" aria-label="Close modal">&times;</button>
-            
-            <h3 class="modal-title">{{ selectedPhoto()?.title }}</h3>
-            <p class="modal-sub">{{ selectedPhoto()?.subtitle }}</p>
+      <!-- Fullscreen Darkroom Lightbox Modal for 35mm Film Strip -->
+      @if (activeFilmFrame()) {
+        <div class="film-lightbox-backdrop" (click)="closeLightbox()" role="dialog" aria-modal="true">
+          <div class="film-lightbox-dialog" (click)="$event.stopPropagation()">
+            <button type="button" class="film-lightbox-close" (click)="closeLightbox()" aria-label="Close viewer">&times;</button>
 
-            <div class="modal-preview-frame">
-              @if (selectedPhoto()?.customImgUrl || selectedPhoto()?.src) {
-                <img
-                  [src]="selectedPhoto()?.customImgUrl || selectedPhoto()?.src"
-                  [alt]="selectedPhoto()?.title || 'Preview'"
-                  class="modal-img-preview"
-                />
+            <div class="film-lightbox-header">
+              <span class="lb-chapter">{{ activeFilmFrame()?.chapter }} &bull; {{ activeFilmFrame()?.isoSpec }}</span>
+              <h3 class="lb-title">{{ activeFilmFrame()?.title }}</h3>
+              <p class="lb-sub">{{ activeFilmFrame()?.subtitle }}</p>
+            </div>
+
+            <div class="film-lightbox-stage">
+              @if (activeFilmFrame()?.videoSrc) {
+                <video
+                  [src]="activeFilmFrame()?.videoSrc"
+                  [poster]="activeFilmFrame()?.src"
+                  controls
+                  autoplay
+                  loop
+                  playsinline
+                  class="lb-image"
+                ></video>
               } @else {
-                <div class="modal-placeholder-box">
-                  <svg viewBox="0 0 64 64" class="modal-cam-svg">
-                    <circle cx="32" cy="32" r="28" stroke="url(#crestGoldGrad)" stroke-width="1.2" stroke-dasharray="4 2" fill="none" opacity="0.4"/>
-                    <path d="M22 26 L26 20 L38 20 L42 26 L50 26 C52.2 26 54 27.8 54 30 L54 48 C54 50.2 52.2 52 50 52 L14 52 C11.8 52 10 50.2 10 48 L10 30 C10 27.8 11.8 26 14 26 Z" stroke="url(#crestGoldGrad)" stroke-width="1.8" fill="rgba(223, 178, 93, 0.1)"/>
-                    <circle cx="32" cy="39" r="8" stroke="url(#crestGoldGrad)" stroke-width="1.8" fill="none"/>
-                  </svg>
-                  <p class="modal-box-tip">{{ selectedPhoto()?.placeholderTag }}</p>
-                  <span class="modal-sub-tip">Click below to upload and preview a real photo in this slot!</span>
-                </div>
+                <img
+                  [src]="activeFilmFrame()?.customImgUrl || activeFilmFrame()?.src"
+                  [alt]="activeFilmFrame()?.title"
+                  class="lb-image"
+                />
               }
             </div>
 
-            <div class="modal-upload-controls">
-              <label class="custom-file-upload-btn">
-                <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
-                <span>📷 Upload Real Photo Here</span>
-              </label>
+            <div class="film-lightbox-controls">
+              <button type="button" class="lb-nav-btn" (click)="stepLightbox(-1)">&larr; Prev</button>
 
-              @if (selectedPhoto()?.customImgUrl) {
-                <button type="button" class="reset-photo-btn" (click)="resetCustomPhoto()">
-                  <span>{{ selectedPhoto()?.src ? 'Reset to Original' : 'Reset to Placeholder' }}</span>
-                </button>
+              @if (!activeFilmFrame()?.videoSrc) {
+                <label class="lb-upload-btn">
+                  <input type="file" accept="image/*" (change)="onFilmFileSelected($event)" hidden />
+                  <span>Replace Photo</span>
+                </label>
+
+                @if (activeFilmFrame()?.customImgUrl) {
+                  <button type="button" class="lb-clear-btn" (click)="clearCustomFilmPhoto()">Reset Original</button>
+                }
               }
+
+              <button type="button" class="lb-nav-btn" (click)="stepLightbox(1)">Next &rarr;</button>
             </div>
           </div>
         </div>
@@ -1077,6 +980,56 @@ interface PhotoItem {
       .date-ornament {
         color: #b57424;
         font-size: 10px;
+      }
+    }
+
+    .header-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .header-quick-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(181, 116, 36, 0.42);
+      background: rgba(255, 250, 244, 0.86);
+      color: #5a1b28;
+      font-family: var(--font-royal);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(75, 24, 36, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+
+      .btn-icon {
+        color: #b57424;
+        font-size: 10px;
+        line-height: 1;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(75, 24, 36, 0.14);
+      }
+
+      &.is-accent {
+        background: linear-gradient(135deg, #4b1824 0%, #6e2433 100%);
+        color: #fbf3e6;
+        border-color: rgba(223, 178, 93, 0.55);
+
+        .btn-icon {
+          color: #dfb25d;
+        }
       }
     }
 
@@ -1287,14 +1240,12 @@ interface PhotoItem {
     /* ReactBits True Focus Depth Effect */
     .ceremony-highlights-grid,
     .story-cards-grid,
-    .gallery-grid,
     .timeline-container {
       transition: filter 0.3s ease;
     }
 
     .ceremony-highlights-grid:hover .highlight-item:not(:hover),
     .story-cards-grid:hover .story-card:not(:hover),
-    .gallery-grid:hover .photo-card:not(:hover),
     .timeline-container:hover .timeline-item:not(:hover) .timeline-content {
       filter: blur(1.5px) opacity(0.52);
       transform: scale(0.98);
@@ -1303,7 +1254,6 @@ interface PhotoItem {
 
     .highlight-item,
     .story-card,
-    .photo-card,
     .timeline-content {
       transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
     }
@@ -2577,13 +2527,14 @@ interface PhotoItem {
       }
     }
 
-    /* Section 4: Photo Gallery Section */
-    .photo-gallery-section {
+    /* Section 4: 35mm Celluloid Film Strip Gallery */
+    .film-gallery-section {
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 36px;
+      gap: 22px;
+      padding: 8px 0;
     }
 
     .section-title-wrap {
@@ -2612,226 +2563,11 @@ interface PhotoItem {
       letter-spacing: 0.04em;
     }
 
-    .launch-lens-page-btn {
-      margin-top: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 26px;
-      border-radius: 999px;
-      background: #2b0e16;
-      border: 1px solid rgba(223, 178, 93, 0.55);
-      color: #fbf3e6;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      text-decoration: none;
-      box-shadow: 0 10px 26px rgba(43, 14, 22, 0.18);
-      transition: transform 0.25s ease, background-color 0.25s ease;
-
-      &:hover {
-        transform: translateY(-2px);
-        background: #421622;
-      }
-    }
-
     .section-subtext {
       font-family: var(--font-sans);
       font-size: 14px;
       color: #54212d;
       line-height: 1.6;
-    }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 28px;
-      width: 100%;
-      position: relative;
-
-      .photo-card {
-        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
-      }
-
-      &.has-hover .photo-card.blurred {
-        filter: blur(2.5px) grayscale(15%);
-        opacity: 0.55;
-        transform: scale(0.97) !important;
-      }
-
-      .photo-card.focused {
-        filter: none;
-        opacity: 1;
-        z-index: 6;
-        border-color: rgba(212, 155, 80, 0.9);
-        box-shadow: 0 30px 75px rgba(184, 107, 88, 0.28), 0 0 45px rgba(223, 178, 93, 0.35);
-      }
-    }
-
-    .photo-card {
-      position: relative;
-      border-radius: 24px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 245, 240, 0.88) 100%);
-      border: 1.5px solid rgba(212, 155, 80, 0.45);
-      box-shadow: 0 18px 42px rgba(184, 107, 88, 0.14), inset 0 1.5px 0 #ffffff;
-      overflow: hidden;
-      cursor: pointer;
-      min-height: 350px;
-      content-visibility: auto;
-      contain-intrinsic-size: auto 350px;
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease, opacity 0.3s ease;
-
-      &:hover {
-        border-color: rgba(212, 155, 80, 0.85);
-
-        .custom-photo-img {
-          transform: scale(1.05);
-        }
-
-        .frame-shimmer {
-          transform: translateX(100%);
-        }
-
-        .tap-hint {
-          color: #8c4e14;
-          transform: translateX(4px);
-        }
-      }
-
-      &.portrait {
-        min-height: 390px;
-      }
-    }
-
-    /* Baroque 24K Gold Corner Rosettes */
-    .baroque-corner {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      pointer-events: none;
-      z-index: 4;
-
-      .corner-svg {
-        width: 100%;
-        height: 100%;
-      }
-
-      &.tl { top: 8px; left: 8px; }
-      &.tr { top: 8px; right: 8px; }
-      &.bl { bottom: 8px; left: 8px; }
-      &.br { bottom: 8px; right: 8px; }
-    }
-
-    .photo-frame-content {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-
-    .custom-photo-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .luxury-placeholder-art {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background: radial-gradient(circle at center, rgba(255, 248, 242, 0.98) 0%, rgba(250, 226, 215, 0.92) 100%);
-
-      .art-silhouette-canvas {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 140px;
-        height: 140px;
-      }
-
-      .art-svg {
-        width: 100%;
-        height: 100%;
-        filter: drop-shadow(0 4px 12px rgba(184, 107, 88, 0.25));
-      }
-
-      .placeholder-badge {
-        font-family: var(--font-royal);
-        font-size: 10.5px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        padding: 5px 16px;
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.85);
-        border: 1px solid rgba(190, 110, 75, 0.4);
-        color: #6e2333;
-        font-weight: 700;
-        box-shadow: 0 4px 12px rgba(184, 107, 88, 0.1);
-      }
-    }
-
-    .frame-shimmer {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-      transform: translateX(-100%);
-      transition: transform 0.8s ease-in-out;
-      pointer-events: none;
-    }
-
-    .photo-caption-bar {
-      position: relative;
-      z-index: 3;
-      padding: 28px 20px 18px;
-      background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.96) 65%);
-      border-top: 1px solid rgba(212, 155, 80, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      text-align: left;
-    }
-
-    .photo-frame-content.has-photo .photo-caption-bar {
-      padding-top: 38px;
-      border-top: none;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 250, 246, 0.82) 36%,
-        rgba(255, 255, 255, 0.96) 68%
-      );
-    }
-
-    .photo-card-title {
-      font-family: var(--font-royal);
-      font-size: 18px;
-      font-weight: 700;
-      color: #2b0e16;
-    }
-
-    .photo-card-sub {
-      font-family: var(--font-caveat);
-      font-size: 17px;
-      color: #7d3343;
-    }
-
-    .tap-hint {
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      color: #8c4e14;
-      margin-top: 4px;
-      font-weight: 700;
-      transition: all 0.25s ease;
     }
 
     /* Section 5: Ceremony Details Section */
@@ -4199,139 +3935,123 @@ interface PhotoItem {
       to { transform: scale(1) translateY(0); opacity: 1; }
     }
 
-    .photo-modal-dialog {
-      max-width: 520px;
-      text-align: center;
-    }
-
-    .modal-close-btn {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      background: none;
-      border: none;
-      color: #6e2333;
-      font-size: 28px;
-      line-height: 1;
-      cursor: pointer;
-      transition: color 0.2s ease;
-
-      &:hover {
-        color: #2b0e16;
-      }
-    }
-
-    .modal-title {
-      font-family: var(--font-royal);
-      font-size: 22px;
-      font-weight: 700;
-      color: #2b0e16;
-      margin-bottom: 4px;
-    }
-
-    .modal-sub {
-      font-family: var(--font-caveat);
-      font-size: 18px;
-      color: #6e2333;
-      margin-bottom: 20px;
-    }
-
-    .modal-preview-frame {
-      width: 100%;
-      min-height: 240px;
-      max-height: 360px;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #fff7f2;
-      border: 1.5px solid rgba(212, 155, 80, 0.35);
-      margin-bottom: 24px;
+    /* Darkroom Film Lightbox Modal */
+    .film-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 5, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 120;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 20px;
+      animation: modalFadeIn 0.25s ease;
     }
 
-    .modal-img-preview {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 360px;
-      object-fit: contain;
-    }
-
-    .modal-placeholder-box {
+    .film-lightbox-dialog {
+      position: relative;
+      width: min(640px, 100%);
+      background: #170d10;
+      border: 1px solid rgba(223, 178, 93, 0.36);
+      border-radius: 18px;
+      padding: 28px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 20px;
-
-      .modal-cam-svg {
-        width: 60px;
-        height: 60px;
-        stroke: #b57424;
-      }
-
-      .modal-box-tip {
-        font-family: var(--font-sans);
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: #8c4e14;
-      }
-
-      .modal-sub-tip {
-        font-family: var(--font-sans);
-        font-size: 12px;
-        color: #54212d;
-        max-width: 260px;
-      }
+      gap: 18px;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.75);
+      animation: modalPopUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .modal-upload-controls {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .custom-file-upload-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 24px;
-      border-radius: 30px;
-      background: linear-gradient(135deg, #18734c 0%, #0d4a2f 100%);
-      color: #ffffff;
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(26, 115, 76, 0.3);
-      transition: all 0.2s ease;
-
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 28px rgba(26, 115, 76, 0.45);
-      }
-    }
-
-    .reset-photo-btn {
-      padding: 11px 20px;
-      border-radius: 30px;
+    .film-lightbox-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
       background: none;
-      border: 1.5px solid rgba(212, 155, 80, 0.45);
-      color: #54212d;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 700;
+      border: none;
+      color: rgba(244, 236, 225, 0.75);
+      font-size: 28px;
       cursor: pointer;
+      line-height: 1;
 
       &:hover {
-        background: #fae2d6;
-        color: #2b0e16;
+        color: #ffffff;
       }
+    }
+
+    .film-lightbox-header {
+      .lb-chapter {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: #dfb25d;
+        text-transform: uppercase;
+      }
+      .lb-title {
+        font-family: var(--font-serif);
+        font-size: 24px;
+        color: #fbf3e6;
+        margin: 6px 0 4px;
+      }
+      .lb-sub {
+        font-size: 13.5px;
+        color: rgba(244, 236, 225, 0.7);
+        margin: 0;
+      }
+    }
+
+    .film-lightbox-stage {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b0607;
+      border: 1px solid rgba(223, 178, 93, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .lb-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .film-lightbox-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lb-nav-btn,
+    .lb-upload-btn,
+    .lb-clear-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lb-nav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fbf3e6;
+    }
+
+    .lb-upload-btn {
+      background: linear-gradient(135deg, #dfb25d, #b87e30);
+      color: #1f0a0e;
+      border: none;
+    }
+
+    .lb-clear-btn {
+      background: rgba(200, 75, 54, 0.18);
+      border: 1px solid rgba(200, 75, 54, 0.48);
+      color: #f8b4a6;
     }
 
     .svg-defs {
@@ -4467,6 +4187,7 @@ interface PhotoItem {
 })
 export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
+  private readonly audioService = inject(CelebrationAudioService);
   private timerId: number | null = null;
 
   @ViewChild('promiseRunway') private promiseRunwayRef?: ElementRef<HTMLElement>;
@@ -4476,10 +4197,13 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   @ViewChild('promiseRow1') private promiseRow1Ref?: ElementRef<HTMLElement>;
   @ViewChild('promiseRow2') private promiseRow2Ref?: ElementRef<HTMLElement>;
   @ViewChild('venuesGridRef') private venuesGridRef?: ElementRef<HTMLElement>;
+  @ViewChild('filmGallerySectionRef') private filmGallerySectionRef?: ElementRef<HTMLElement>;
   @ViewChild('receptionCardRef') private receptionCardRef?: ElementRef<HTMLElement>;
+  @ViewChild(FilmStripGalleryComponent) private filmGallery?: FilmStripGalleryComponent;
 
   private promiseObserver: IntersectionObserver | null = null;
   private revealObserver: IntersectionObserver | null = null;
+  private revealPollId: number | null = null;
   private promiseRafId: number | null = null;
   private promiseInView = false;
   private promiseScrollUnlisten: (() => void) | null = null;
@@ -4496,8 +4220,9 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   readonly mapsUrl = signal<string>(INVITE_CONFIG.mapsUrl || 'https://maps.google.com/?q=St+Pauls+Auditorium+Puthoor+Kottarakkara');
   readonly receptionMapsUrl = signal<string>(INVITE_CONFIG.receptionMapsUrl || 'https://maps.app.goo.gl/BhGnrygvAvL6khhC9');
 
-  // Scroll-reveal animation states for venues & reception showcase
+  // Scroll-reveal animation states for venues, film strip & reception showcase
   readonly venuesVisible = signal<boolean>(false);
+  readonly filmSectionVisible = signal<boolean>(false);
   readonly receptionVisible = signal<boolean>(false);
 
   // Live countdown state (supports toggling between Wedding Apr 4 & Reception Apr 7)
@@ -4513,41 +4238,20 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   readonly addressCopied = signal<boolean>(false);
   readonly receptionAddressCopied = signal<boolean>(false);
 
-  // Photo gallery state
-  readonly photos = signal<PhotoItem[]>([
-    {
-      id: 1,
-      title: 'The Groom & Bride',
-      subtitle: 'Ajith & Ammu • Eternal Promise',
-      placeholderTag: 'Portrait Frame 01',
-      src: 'assets/images/gallery/main-groom-bride.webp',
-      objectPosition: 'center 18%',
-      aspect: 'portrait'
-    },
-    { id: 2, title: 'Where Destiny Began', subtitle: 'The first smile that changed everything', placeholderTag: 'Story Frame 02', aspect: 'landscape' },
-    { id: 3, title: 'Golden Sunsets', subtitle: 'Quiet moments lost in time', placeholderTag: 'Memory Frame 03', aspect: 'square' },
-    {
-      id: 4,
-      title: 'The Proposal',
-      subtitle: 'Under the starlight canopy',
-      placeholderTag: 'Romance Frame 04',
-      src: 'assets/images/gallery/main-proposal.webp',
-      objectPosition: 'center 28%',
-      aspect: 'landscape'
-    },
-    {
-      id: 5,
-      title: 'Laughter & Little Things',
-      subtitle: 'A thousand reasons to smile',
-      placeholderTag: 'Candid Frame 05',
-      src: 'assets/images/gallery/main-laughter.webp',
-      objectPosition: 'center 42%',
-      aspect: 'square'
-    },
-    { id: 6, title: 'Walking Into Forever', subtitle: 'The beginning of our greatest adventure', placeholderTag: 'Celebration Frame 06', aspect: 'portrait' }
+  // 35mm Celluloid Film Strip frames & video reels
+  readonly filmFrames = signal<FilmFrameItem[]>([
+    { id: 1, src: 'assets/images/gallery/frame-3.webp', title: 'Together Forever', subtitle: 'Ajith & Ammu • Engagement Celebration', chapter: 'Chapter I', tag: 'FRAME 35', isoSpec: 'ISO 400 • F/2.8 • 1/250', focusY: 0.28 },
+    { id: 2, src: 'assets/images/gallery/frame-1.webp', title: 'The Sacred Promise', subtitle: 'Exchanging rings & endless smiles', chapter: 'Chapter II', tag: 'FRAME 36', isoSpec: 'ISO 400 • F/1.8 • 1/500', focusY: 0.22 },
+    { id: 3, src: 'assets/videos/reel-1-poster.webp', videoSrc: 'assets/videos/reel-1.mp4', title: 'The Engagement Reel', subtitle: 'Engagement highlights • auto-looping reel', chapter: 'Reel I', tag: 'REEL 37', isoSpec: 'REEL • 33S • AUTO-AUDIO', focusY: 0.35 },
+    { id: 4, src: 'assets/images/gallery/frame-6.webp', title: 'Quiet Glances', subtitle: 'Intimate moments filled with warmth', chapter: 'Chapter III', tag: 'FRAME 38', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.24 },
+    { id: 5, src: 'assets/images/gallery/frame-2.webp', title: 'Engaged In Grace', subtitle: 'Two rings engraved with our names', chapter: 'Chapter IV', tag: 'FRAME 39', isoSpec: 'ISO 400 • F/2.8 • 1/400', focusY: 0.36 },
+    { id: 6, src: 'assets/images/gallery/frame-5.webp', title: 'Hand In Hand', subtitle: 'Walking together into our forever', chapter: 'Chapter V', tag: 'FRAME 40', isoSpec: 'ISO 400 • F/4.0 • 1/500', focusY: 0.24 },
+    { id: 7, src: 'assets/videos/reel-2-poster.webp', videoSrc: 'assets/videos/reel-2.mp4', title: 'Us, Endlessly ❤️', subtitle: 'Cherished highlight • auto-looping reel', chapter: 'Reel II', tag: 'REEL 41', isoSpec: 'REEL • 41S • AUTO-AUDIO', focusY: 0.35 },
+    { id: 8, src: 'assets/images/gallery/frame-4.webp', title: 'One Eternal Circle', subtitle: 'Bound together in love & devotion', chapter: 'Chapter VI', tag: 'FRAME 42', isoSpec: 'ISO 400 • F/2.2 • 1/640', focusY: 0.45 },
+    { id: 9, src: 'assets/images/gallery/frame-7.webp', title: 'Warmth & Smiles', subtitle: 'Cherished closeness before the big day', chapter: 'Chapter VII', tag: 'FRAME 43', isoSpec: 'ISO 400 • F/2.0 • 1/320', focusY: 0.34 }
   ]);
-  readonly selectedPhoto = signal<PhotoItem | null>(null);
-  readonly hoveredPhotoId = signal<number | null>(null);
+  readonly activeFilmFrame = signal<FilmFrameItem | null>(null);
+  private stripVideoPlaying = false;
 
   ngOnInit(): void {
     this.updateCountdown();
@@ -4566,6 +4270,10 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
   ngOnDestroy(): void {
     if (this.timerId !== null) {
       clearInterval(this.timerId);
+    }
+    if (this.revealPollId !== null) {
+      clearInterval(this.revealPollId);
+      this.revealPollId = null;
     }
     if (this.promiseObserver) {
       this.promiseObserver.disconnect();
@@ -4587,6 +4295,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
       this.promiseResizeUnlisten();
       this.promiseResizeUnlisten = null;
     }
+    this.audioService.resumeAfterVideoReel();
   }
 
   scrollToFunctions(): void {
@@ -4594,6 +4303,22 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     const el = document.getElementById('ceremony-functions');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  scrollToLocations(): void {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('venue-locations');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  scrollToPhotos(): void {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('film-gallery-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
@@ -4771,22 +4496,63 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
 
   private setupReceptionScrollReveals(): void {
     const venuesEl = this.venuesGridRef?.nativeElement;
+    const filmEl = this.filmGallerySectionRef?.nativeElement;
     const receptionEl = this.receptionCardRef?.nativeElement;
 
-    if (typeof IntersectionObserver === 'undefined') {
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (typeof IntersectionObserver === 'undefined' || prefersReduced) {
       this.venuesVisible.set(true);
+      this.filmSectionVisible.set(true);
       this.receptionVisible.set(true);
       return;
     }
+
+    const isContainerRevealed = (el: HTMLElement): boolean => {
+      const wrapper = el.closest('.luxury-content-wrapper') as HTMLElement | null;
+      const target = wrapper || el;
+      const st = window.getComputedStyle(target);
+      return st.visibility !== 'hidden' && parseFloat(st.opacity || '1') >= 0.2;
+    };
+
+    const filmIntersected = { value: false };
 
     this.ngZone.runOutsideAngular(() => {
       this.revealObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
+            if (entry.target === filmEl) {
+              filmIntersected.value = entry.isIntersecting;
+            }
             if (!entry.isIntersecting) continue;
             if (entry.target === venuesEl && !this.venuesVisible()) {
               this.ngZone.run(() => this.venuesVisible.set(true));
               this.revealObserver?.unobserve(entry.target);
+            } else if (entry.target === filmEl && !this.filmSectionVisible()) {
+              if (isContainerRevealed(filmEl)) {
+                this.ngZone.run(() => this.filmSectionVisible.set(true));
+                this.revealObserver?.unobserve(entry.target);
+              } else if (this.revealPollId === null) {
+                this.revealPollId = window.setInterval(() => {
+                  if (this.filmSectionVisible() || !filmIntersected.value) {
+                    if (this.revealPollId !== null) {
+                      clearInterval(this.revealPollId);
+                      this.revealPollId = null;
+                    }
+                    return;
+                  }
+                  if (isContainerRevealed(filmEl)) {
+                    if (this.revealPollId !== null) {
+                      clearInterval(this.revealPollId);
+                      this.revealPollId = null;
+                    }
+                    this.ngZone.run(() => this.filmSectionVisible.set(true));
+                    this.revealObserver?.unobserve(filmEl);
+                  }
+                }, 80);
+              }
             } else if (entry.target === receptionEl && !this.receptionVisible()) {
               this.ngZone.run(() => this.receptionVisible.set(true));
               this.revealObserver?.unobserve(entry.target);
@@ -4797,6 +4563,7 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
       );
 
       if (venuesEl) this.revealObserver.observe(venuesEl);
+      if (filmEl) this.revealObserver.observe(filmEl);
       if (receptionEl) this.revealObserver.observe(receptionEl);
     });
   }
@@ -4960,36 +4727,68 @@ export class DetailsSectionComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
-  // Photo Lightbox modal & File upload
-  openPhotoModal(photo: PhotoItem): void {
-    this.selectedPhoto.set(photo);
+  // 35mm Film Darkroom Lightbox & Reel Audio Sync
+  onVideoPlaybackChange(isPlaying: boolean): void {
+    this.stripVideoPlaying = isPlaying;
+    this.syncAudioWithMedia();
   }
 
-  closePhotoModal(): void {
-    this.selectedPhoto.set(null);
+  private syncAudioWithMedia(): void {
+    const modalVideoActive = !!this.activeFilmFrame()?.videoSrc;
+    if (this.stripVideoPlaying || modalVideoActive) {
+      this.audioService.pauseForVideoReel();
+    } else {
+      this.audioService.resumeAfterVideoReel();
+    }
   }
 
-  onFileSelected(event: Event): void {
+  openLightbox(frame: FilmFrameItem): void {
+    this.activeFilmFrame.set(frame);
+    this.syncAudioWithMedia();
+  }
+
+  closeLightbox(): void {
+    this.activeFilmFrame.set(null);
+    this.syncAudioWithMedia();
+  }
+
+  stepLightbox(dir: 1 | -1): void {
+    const current = this.activeFilmFrame();
+    if (!current) return;
+    const list = this.filmFrames();
+    const idx = list.findIndex((p) => p.id === current.id);
+    if (idx < 0) return;
+    const next = list[(idx + dir + list.length) % list.length];
+    this.activeFilmFrame.set(next);
+    this.filmGallery?.requestJumpToFrame((idx + dir + list.length) % list.length);
+    this.syncAudioWithMedia();
+  }
+
+  onFilmFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        const current = this.selectedPhoto();
-        if (current) {
-          current.customImgUrl = result;
-          this.photos.update(list => list.map(p => p.id === current.id ? { ...p, customImgUrl: result } : p));
-        }
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
+    if (!input.files || !input.files[0]) return;
+    const current = this.activeFilmFrame();
+    if (!current) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      this.filmFrames.update((list) =>
+        list.map((p) => (p.id === current.id ? { ...p, customImgUrl: result } : p))
+      );
+      this.activeFilmFrame.set({ ...current, customImgUrl: result });
+      this.filmGallery?.refreshTextures();
+    };
+    reader.readAsDataURL(input.files[0]);
   }
 
-  resetCustomPhoto(): void {
-    const current = this.selectedPhoto();
-    if (current) {
-      current.customImgUrl = undefined;
-      this.photos.update(list => list.map(p => p.id === current.id ? { ...p, customImgUrl: undefined } : p));
-    }
+  clearCustomFilmPhoto(): void {
+    const current = this.activeFilmFrame();
+    if (!current) return;
+    this.filmFrames.update((list) =>
+      list.map((p) => (p.id === current.id ? { ...p, customImgUrl: undefined } : p))
+    );
+    this.activeFilmFrame.set({ ...current, customImgUrl: undefined });
+    this.filmGallery?.refreshTextures();
   }
 }
